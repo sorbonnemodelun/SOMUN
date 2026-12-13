@@ -3134,7 +3134,9 @@ ROUTES.push("conferences");
 ROUTE_RANK.conferences=1.8;
 
 /* ===== PHOTOS : envoi depuis le site vers le stockage Supabase (dossier « somun-photos ») =====
-   Réservé au Bureau (règles du stockage dans conferences.sql). La photo est réduite dans le navigateur,
+   Réservé au Bureau (règles du stockage dans conferences.sql), sauf le dossier « histoire » : les respos
+   du pôle Relations externes peuvent y envoyer et y retirer les photos de l'Héritage (somun-heritage-photos.sql).
+   La photo est réduite dans le navigateur,
    ce qui retire aussi les données de localisation des photos de téléphone ; le site ne garde que son adresse. */
 const UP_BUCKET="somun-photos",UP_TYPES=["image/jpeg","image/png","image/webp","image/gif"],UP_LIMIT=5*1024*1024;
 /* Champs d'image du site : nom du champ → dossier de rangement et taille maximale en pixels */
@@ -3592,7 +3594,8 @@ Object.assign(I18N.fr,{
   f_hist_title:"Titre du chapitre",f_hist_body:"Récit",f_hist_photos:"Photos (deux au maximum)",f_hist_caption:"Légende (facultatif)",
   hist_ph_add:"Ajouter une photo",hist_ph_replace:"Remplacer",hist_ph_remove:"Retirer",
   hist_confirm_del:"Supprimer ce chapitre et ses photos ?",
-  hist_missing:"L'onglet Héritage n'est pas encore activé : lance somun-supabase.sql dans Supabase (SQL Editor, New query, Run)."});
+  hist_missing:"L'onglet Héritage n'est pas encore activé : lance somun-supabase.sql dans Supabase (SQL Editor, New query, Run).",
+  hist_up_rights:"Les photos de l'Héritage ne sont pas encore ouvertes aux respos Relations externes : un membre du Bureau doit lancer somun-heritage-photos.sql dans Supabase (SQL Editor, New query, Run)."});
 Object.assign(I18N.en,{
   leads_t:"Team leads",leads_s:"They run SOMUN's teams day to day.",leads_jump_b:"The Board",
   leads_add:"Add a profile",leads_mine:"Create my profile",leads_none:"No profiles yet.",leads_edit_t:"Team lead profile",
@@ -3607,7 +3610,8 @@ Object.assign(I18N.en,{
   f_hist_title:"Chapter title",f_hist_body:"Story",f_hist_photos:"Photos (two at most)",f_hist_caption:"Caption (optional)",
   hist_ph_add:"Add a photo",hist_ph_replace:"Replace",hist_ph_remove:"Remove",
   hist_confirm_del:"Delete this chapter and its photos?",
-  hist_missing:"The Legacy tab isn't set up yet: run somun-supabase.sql in Supabase (SQL Editor, New query, Run)."});
+  hist_missing:"The Legacy tab isn't set up yet: run somun-supabase.sql in Supabase (SQL Editor, New query, Run).",
+  hist_up_rights:"Legacy photos aren't open to External relations leads yet: a Board member needs to run somun-heritage-photos.sql in Supabase (SQL Editor, New query, Run)."});
 ROUTES.push("histoire");
 ROUTE_RANK.histoire=6.5;
 
@@ -3818,7 +3822,10 @@ async function hiPhUpload(inp){
     if(HIP!==g){upRemove([u],"histoire/");return} /* formulaire fermé pendant l'envoi */
     g.list[k]=u;g.added.push(u);if(g.caps[k]==null)g.caps[k]="";
     msg.className="up-msg ok";msg.textContent=t("up_done");hiPhRender();
-  }catch(e){msg.className="up-msg err";msg.textContent=upErr(e)}
+  }catch(e){
+    /* Respo Relations externes refusé par le stockage : somun-heritage-photos.sql n'a pas encore été lancé */
+    const r=upErr(e);msg.className="up-msg err";msg.textContent=r===t("up_e_rights")&&!isStaff()?t("hist_up_rights"):r;
+  }
   finally{g.busy=false;if(sub)sub.disabled=false}
 }
 function hiPhRemove(k){HIP.list.splice(k,1);HIP.caps.splice(k,1);hiPhRender();const b=$("#hiPhAdd");if(b)b.focus()}
