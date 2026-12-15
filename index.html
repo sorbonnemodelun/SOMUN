@@ -1126,6 +1126,11 @@ body.lb-open{overflow:hidden}
 .cf-note>span{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1 1 260px}
 .cf-note>span .agi{flex:none;margin-top:2px;color:var(--bleu)}
 .cf-locked{gap:8px}
+/* Photos : couverture en arrière-plan bien visible sur tout le rectangle, vignettes, galerie du formulaire, envoi, visionneuse */
+.cf-card.has-cover{position:relative;overflow:hidden;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.cf-card.has-cover > *:not(.cf-cover){position:relative;z-index:1}
+.cf-cover{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:inherit;overflow:hidden;background:var(--soft);cursor:zoom-in;z-index:0;transform:translateZ(0);-webkit-transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cf-cover img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(1.08);transition:transform .5s var(--ease);transform:translateZ(0)}
 /* Menu du haut : un onglet de plus (Héritage), espacement resserré pour que tout tienne dès 1000 px */
 @media(min-width:1180px){.dnav{--nav-fs:13px;--nav-px:11px}}
 @media(min-width:860px) and (max-width:1179px){.dnav{--nav-fs:12.5px;--nav-px:8px}}
