@@ -1037,7 +1037,7 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-sec{margin-top:34px;overflow-anchor:none}
 .cf-sec>.agh{font-size:clamp(28px,4vw,40px)}
 .cf-list{margin-top:16px;display:grid;gap:14px;overflow-anchor:none}
-.cf-card{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;padding:20px 18px;overflow-anchor:none}
+.cf-card{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;padding:20px 18px;background:#fff;overflow-anchor:none}
 .cf-card.past{background:var(--soft);box-shadow:none}
 .cf-body{min-width:0}
 .cf-title{margin:8px 0 0;font:800 clamp(22px,3vw,28px)/1.1 var(--f-titre);letter-spacing:-.02em;color:var(--marine)}
@@ -1064,23 +1064,17 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-cover{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:inherit;overflow:hidden;background:var(--soft);cursor:zoom-in;z-index:0}
 .cf-cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
 .cf-cover:hover img{transform:scale(1.025)}
-.cf-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.68) 46%,rgba(255,255,255,.32) 100%);pointer-events:none}
-.cf-card.past.has-cover .cf-cover::after{background:linear-gradient(95deg,rgba(244,246,251,.88) 0%,rgba(244,246,251,.72) 46%,rgba(244,246,251,.40) 100%)}
-.cf-card.has-cover .cf-title,
-.cf-card.has-cover .cf-desc,
-.cf-card.has-cover .cf-facts,
-.cf-card.has-cover > :first-child{text-shadow:0 1px 12px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
+.cf-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.35) 100%);pointer-events:none}
+.cf-card.past.has-cover .cf-cover::after{background:linear-gradient(95deg,rgba(244,246,251,.90) 0%,rgba(244,246,251,.75) 48%,rgba(244,246,251,.42) 100%)}
 .cf-card.has-cover .cf-facts{color:var(--marine);font-weight:500}
+
 /* Accueil et agenda : photo de la conférence en fond de ligne, comme dans l'onglet Conférences */
 .ag-row.has-cover{position:relative;overflow:hidden;overflow-anchor:none}
 .ag-row.has-cover>*:not(.ag-cover){position:relative;z-index:1}
 .ag-cover{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;background:var(--soft);pointer-events:none}
 .ag-cover img{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(1.08)}
-.ag-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.68) 46%,rgba(255,255,255,.32) 100%)}
-.ag-row.past.has-cover .ag-cover::after{background:linear-gradient(95deg,rgba(244,246,251,.88) 0%,rgba(244,246,251,.72) 46%,rgba(244,246,251,.40) 100%)}
-.ag-row.has-cover .ag-title,
-.ag-row.has-cover .ag-meta,
-.ag-row.has-cover .ag-when{text-shadow:0 1px 12px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
+.ag-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.35) 100%)}
+.ag-row.past.has-cover .ag-cover::after{background:linear-gradient(95deg,rgba(244,246,251,.90) 0%,rgba(244,246,251,.75) 48%,rgba(244,246,251,.42) 100%)}
 .ag-row.has-cover .ag-meta{color:var(--marine);font-weight:500}
 
 .cf-thumbs{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
