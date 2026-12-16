@@ -1872,7 +1872,8 @@ async function flush(){
     await Promise.all(batch.map(async txt=>{
       try{
         const r=await translateOne(txt);
-        if(!isBadTranslation(r,txt)){
+        if(!isBadTranslation(r,txt)&&!trKeepOk(txt,r))trSkip.add(txt); /* refusée à la lecture : ne pas la redemander en boucle */
+        else if(!isBadTranslation(r,txt)){
           trCache[txt]=r;
           changed=true;trFailures=0;
         }else if(r&&r.toUpperCase().includes("MYMEMORY WARNING")){trFailures=2}
@@ -2257,6 +2258,7 @@ function tabsHover(s){
 function moveNavThumb(instant){tabsSync(TABS.dnav,instant);tabsSync(TABS.tabbar,instant)}
 window.addEventListener("resize",()=>moveNavThumb(true),{passive:true});
 
+let LAST_VIEW={route:null,html:null};
 function render(keep,instantThumb){
   document.documentElement.lang=lang;
   document.body.classList.toggle("pg3",Boolean(configured)&&["accueil","activites","event","conferences","histoire"].includes(route));
@@ -2289,8 +2291,17 @@ function render(keep,instantThumb){
     ghost.querySelectorAll("a,button,input,select,textarea").forEach(e=>e.setAttribute("tabindex","-1"));
     ghost.style.top=(prev.getBoundingClientRect().top-appEl.getBoundingClientRect().top)+"px";
   }
+  const viewHtml=configured?errBox()+(V[route]||vAccueil)():vSetup();
+  /* Re-rendu sur place qui ne change rien à la page (retour sur l'onglet, reconnexion Supabase, traductions déjà
+     affichées…) : on ne touche pas au contenu, pour que rien ne clignote, surtout les photos sur iPad et iPhone */
+  if(keep&&LAST_VIEW.route===route&&LAST_VIEW.html===viewHtml&&appEl.querySelector(":scope>.view:not(.view-ghost)")){
+    requestAnimationFrame(()=>moveNavThumb(true));
+    if(typeof cfAgendaSync==="function")cfAgendaSync();
+    return;
+  }
+  LAST_VIEW={route,html:viewHtml};
   const kept=keep?keepCollect(appEl):null;
-  appEl.innerHTML=`<div class="view ${animCls}">${configured?errBox()+(V[route]||vAccueil)():vSetup()}</div>`;
+  appEl.innerHTML=`<div class="view ${animCls}">${viewHtml}</div>`;
   if(kept)keepRestore(appEl,kept);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
@@ -2578,7 +2589,7 @@ function agAction(e,big){
 function agRow(e){
   const p=agParts(e),st=D.myRegs[e.id],past=agPast(e),when=agWhen(e),id=idArg(e.id);
   const img=e.conference_id?safeUrl(e.image_url):null;
-  const cover=img?`<div class="ag-cover" aria-hidden="true"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.closest('.ag-row').classList.remove('has-cover');this.parentNode.remove()"></div>`:"";
+  const cover=img?`<div class="ag-cover" aria-hidden="true"><img src="${esc(img)}" alt="" loading="lazy" decoding="sync" onerror="this.closest('.ag-row').classList.remove('has-cover');this.parentNode.remove()"></div>`:"";
   return `<li class="ag-row${st&&!past?" mine":""}${past?" past":""}${img?" has-cover":""}" style="${agTC(e.type)}">${cover}
    <div class="ag-when"><span class="sr">${esc(long(e.date))}</span><small aria-hidden="true">${esc(p.wd)}</small><span class="ag-day${p.rng?" rng":""}" aria-hidden="true">${esc(p.day)}</span><small aria-hidden="true">${esc(p.mon)}</small></div>
    <div class="ag-main">
@@ -3348,9 +3359,9 @@ function cfCard(c,compact){
   const n=CF.deleg.filter(d=>String(d.conference_id)===String(c.id)).length;
   const staff=isStaff()?`<div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div>`:"";
   /* Couverture en grand, puis les autres photos en vignettes (les passées : vignettes seulement) */
-  const cover=!compact&&ph.length?`<button type="button" class="cf-cover" onclick="cfLb(${id},0)" aria-label="${esc(t("cf_ph_open",{i:1,n:ph.length}))}"><img src="${esc(ph[0])}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`:"";
+  const cover=!compact&&ph.length?`<button type="button" class="cf-cover" onclick="cfLb(${id},0)" aria-label="${esc(t("cf_ph_open",{i:1,n:ph.length}))}"><img src="${esc(ph[0])}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.remove()"></button>`:"";
   const from=compact?0:1,rest=ph.slice(from),MAX=5,extra=rest.length-MAX;
-  const thumbs=rest.length?`<div class="cf-thumbs">${rest.slice(0,MAX).map((u,k)=>{const last=k===MAX-1&&extra>0;return `<button type="button" class="cf-th${last?" more":""}" onclick="cfLb(${id},${from+k})" aria-label="${esc(t("cf_ph_open",{i:from+k+1,n:ph.length}))}"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">${last?`<span aria-hidden="true">+${extra+1}</span>`:""}</button>`}).join("")}</div>`:"";
+  const thumbs=rest.length?`<div class="cf-thumbs">${rest.slice(0,MAX).map((u,k)=>{const last=k===MAX-1&&extra>0;return `<button type="button" class="cf-th${last?" more":""}" onclick="cfLb(${id},${from+k})" aria-label="${esc(t("cf_ph_open",{i:from+k+1,n:ph.length}))}"><img src="${esc(u)}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.hidden=true">${last?`<span aria-hidden="true">+${extra+1}</span>`:""}</button>`}).join("")}</div>`:"";
   return `<article class="tile cf-card${compact?" past":""}${cover?" has-cover":""}" style="${agTC("Conférence")}">${cover}${date}<div class="cf-body">
    <div class="ag-tags"><span class="ag-chip">${esc(agTypeName("Conférence"))}</span>${c.city?`<span class="ag-lock">${agIco("pin",14)}${esc(T(c.city))}</span>`:""}${me?`<span class="cf-sel">${agIco("check",13,2.8)}${t("cf_selected")}</span>`:""}</div>
    <h3 class="cf-title">${esc(T(c.name))}</h3>
