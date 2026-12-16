@@ -1082,7 +1082,7 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-th img{display:block;width:100%;height:100%;object-fit:cover}
 .cf-th.more span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(2,2,89,.66);color:#fff;font-weight:700;font-size:15px}
 @media(min-width:720px){.cf-th{width:68px;height:68px}}
-.cf-th[hidden],.up-prev[hidden],.lb[hidden],.lb-b[hidden]{display:none!important}
+.cf-th[hidden],.up-prev[hidden],.up-clear[hidden],.lb[hidden],.lb-b[hidden]{display:none!important}
 .cf-phset{margin-top:4px}
 .cf-phl{margin-bottom:0}
 .cf-phs{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -3177,7 +3177,7 @@ function upErr(e){
   if(c==="up_type"||s==="415"||m.includes("mime type"))return t("up_e_type");
   if(c==="up_big"||s==="413"||m.includes("maximum allowed size")||m.includes("too large"))return t("up_e_big");
   if(m.includes("bucket not found"))return t("up_e_bucket");
-  if(m.includes("row-level security")||m.includes("unauthorized")||s==="403")return t("up_e_rights");
+  if(m.includes("row-level security")||m.includes("unauthorized")||s==="403")return isStaff()?t("up_e_rights"):t("up_e_rights_lead");
   return errMsg(e);
 }
 /* Erreurs qui empêchent tout envoi : inutile d'essayer les photos suivantes */
@@ -3239,7 +3239,7 @@ function upEnhance(root){
     inp.dataset.up="1";
     const own=inp.id!=="bioPhotoInput"; /* la fiche bio a déjà son propre aperçu */
     const row=document.createElement("div");row.className="up-row";
-    row.innerHTML=`${own?`<span class="up-prev" hidden><img alt=""></span>`:""}<button type="button" class="btn ghost sm up-btn">${agIco("image",16)}${t("up_btn")}</button><span class="up-msg" role="status" aria-live="polite"></span><input type="file" accept="${UP_TYPES.join(",")}" hidden>`;
+    row.innerHTML=`${own?`<span class="up-prev" hidden><img alt=""></span>`:""}<button type="button" class="btn ghost sm up-btn">${agIco("image",16)}${t("up_btn")}</button>${scope?`<button type="button" class="btn ghost sm up-clear">${t("up_clear")}</button>`:""}<span class="up-msg" role="status" aria-live="polite"></span><input type="file" accept="${UP_TYPES.join(",")}" hidden>`;
     inp.insertAdjacentElement("afterend",row);
     const btn=row.querySelector(".up-btn"),file=row.querySelector("input[type=file]"),msg=row.querySelector(".up-msg"),prev=row.querySelector(".up-prev");
     if(prev){
@@ -3248,6 +3248,12 @@ function upEnhance(root){
       inp.addEventListener("input",show);show();
     }
     btn.onclick=()=>file.click();
+    const clr=row.querySelector(".up-clear");
+    if(clr){
+      const sync=()=>{clr.hidden=!String(inp.value||"").trim()};
+      inp.addEventListener("input",sync);sync();
+      clr.onclick=()=>{inp.value="";inp.dispatchEvent(new Event("input",{bubbles:true}));msg.className="up-msg";msg.textContent=t("up_cleared")};
+    }
     file.onchange=async()=>{
       const f=file.files&&file.files[0];file.value="";if(!f)return;
       const subs=inp.form?[...inp.form.querySelectorAll("button[type=submit]")]:[];
@@ -3614,7 +3620,7 @@ Object.assign(AGI,{book:'<path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H19v15H6.6A1.6 1.6 0
 Object.assign(I18N.fr,{
   leads_t:"Les respos de pôles",leads_s:"Ils et elles font vivre les pôles au quotidien.",leads_jump_b:"Le Bureau",
   leads_add:"Ajouter une fiche",leads_mine:"Créer ma fiche",leads_none:"Aucune fiche pour l'instant.",leads_edit_t:"Fiche de respo",
-  leads_any:"Respo de pôle",leads_confirm_del:"Supprimer cette fiche et ses photos ?",
+  leads_any:"Respo de pôle",leads_confirm_del:"Supprimer cette fiche et ses photos ?",leads_confirm_del_mine:"Supprimer ta fiche et ses photos ? Tu pourras en recréer une plus tard.",up_clear:"Retirer la photo",up_cleared:"Photo retirée : enregistre pour valider.",up_e_rights_lead:"Envoi refusé. Si tu es respo de pôle, un membre du Bureau doit lancer somun-respos.sql dans Supabase (SQL Editor, New query, Run).",
   leads_missing:"Les fiches des respos ne sont pas encore activées : lance somun-supabase.sql dans Supabase (SQL Editor, New query, Run).",
   f_lead_pole:"Pôle",f_lead_user:"Compte du respo",f_none:"Aucun",
   f_lead_user_note:"Le compte lié peut modifier sa fiche lui-même.",f_lead_role_ph:"ex. Responsable du pôle Formation",
@@ -3630,7 +3636,7 @@ Object.assign(I18N.fr,{
 Object.assign(I18N.en,{
   leads_t:"Team leads",leads_s:"They run SOMUN's teams day to day.",leads_jump_b:"The Board",
   leads_add:"Add a profile",leads_mine:"Create my profile",leads_none:"No profiles yet.",leads_edit_t:"Team lead profile",
-  leads_any:"Team lead",leads_confirm_del:"Delete this profile and its photos?",
+  leads_any:"Team lead",leads_confirm_del:"Delete this profile and its photos?",leads_confirm_del_mine:"Delete your profile and its photos? You can create a new one later.",up_clear:"Remove photo",up_cleared:"Photo removed: save to confirm.",up_e_rights_lead:"Upload refused. If you're a team lead, a Board member needs to run somun-respos.sql in Supabase (SQL Editor, New query, Run).",
   leads_missing:"Team lead profiles aren't set up yet: run somun-supabase.sql in Supabase (SQL Editor, New query, Run).",
   f_lead_pole:"Team",f_lead_user:"Lead's account",f_none:"None",
   f_lead_user_note:"The linked account can edit its own profile.",f_lead_role_ph:"e.g. Head of the Training team",
@@ -3673,9 +3679,10 @@ function leadTag(m){
   const r=lang==="fr"?m.role_fr:(m.role_en||m.role_fr);
   return r?T(r):(leadPoleName(m)||t("leads_any"));
 }
+/* De gauche à droite : ordre alphabétique du prénom (la fiche s'écrit « Prénom Nom »), puis du nom */
 function sortedLeads(){
-  const rank=m=>{const i=D.poles.findIndex(p=>String(p.id)===String(m.pole_id));return i<0?999:i};
-  return [...D.leads].sort((a,b)=>rank(a)-rank(b)||(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.name||"").localeCompare(String(b.name||""),"fr"));
+  const nm=m=>String(m.name||"").trim().replace(/\s+/g," ");
+  return [...D.leads].sort((a,b)=>nm(a).localeCompare(nm(b),"fr",{sensitivity:"base"})||(Number(a.sort)||0)-(Number(b.sort)||0));
 }
 function leadsShown(){return D.leads.length>0||isStaff()||(isAnyLead()&&!XT.leadsMissing)}
 function leadsJump(){
@@ -3714,7 +3721,7 @@ function openLeadBio(id){
       <div class="bio-footer">
         <div class="bio-actions">
           ${canEditLead(m)?`<button class="btn sm" onclick="editLead(${idArg(m.id)})">${t("edit")}</button>`:""}
-          ${isStaff()?`<button class="btn danger sm" onclick="delLead(${idArg(m.id)},this)">${t("del")}</button>`:""}
+          ${canEditLead(m)?`<button class="btn danger sm" onclick="delLead(${idArg(m.id)},this)">${t("del")}</button>`:""}
           <button class="btn ghost sm" onclick="closeSheet()">${t("cf_close")}</button>
         </div>
         ${links.length?`<div class="bio-socials"><span class="bio-socials-lbl">${t("follow")}</span><div class="bio-socials-links">${links.join("")}</div></div>`:""}
@@ -3766,12 +3773,15 @@ async function saveLead(ev,id){
   await withBusy(btn,async()=>{
     const res=id==null?await sb.from("pole_leads").insert(row):await sb.from("pole_leads").update(row).eq("id",id);
     if(res.error)return toast(errMsg(res.error));
+    const old=id!=null?D.leads.find(x=>String(x.id)===String(id)):null;
+    if(old)upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&u!==row.photo_url&&u!==row.bio_photo_url),"respos/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
 async function delLead(id,btn){
-  if(!isStaff()||!confirm(t("leads_confirm_del")))return;
   const m=D.leads.find(x=>String(x.id)===String(id));
+  if(!canEditLead(m))return toast(t("admin_only"));
+  if(!confirm(isStaff()?t("leads_confirm_del"):t("leads_confirm_del_mine")))return;
   await withBusy(btn,async()=>{
     const {error}=await sb.from("pole_leads").delete().eq("id",id);
     if(error)return toast(errMsg(error));
