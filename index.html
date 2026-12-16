@@ -1886,7 +1886,7 @@ async function flush(){
 }
 function softRender(){
   const a=document.activeElement;
-  if((a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))||$("#sheetbg").classList.contains("open")){
+  if((a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))||$("#sheetbg").classList.contains("open")||document.body.classList.contains("lb-open")){
     setTimeout(softRender,1200);return;
   }
   render(true);
@@ -2289,11 +2289,37 @@ function render(keep,instantThumb){
     ghost.querySelectorAll("a,button,input,select,textarea").forEach(e=>e.setAttribute("tabindex","-1"));
     ghost.style.top=(prev.getBoundingClientRect().top-appEl.getBoundingClientRect().top)+"px";
   }
+  const kept=keep?keepCollect(appEl):null;
   appEl.innerHTML=`<div class="view ${animCls}">${configured?errBox()+(V[route]||vAccueil)():vSetup()}</div>`;
+  if(kept)keepRestore(appEl,kept);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo(0,0);
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
+}
+/* Re-rendu sur place (en anglais, à chaque lot de traductions qui arrive ; ou après un rechargement des données) :
+   on remet les mêmes balises <img> déjà chargées au lieu de les recréer, sinon les photos (couvertures et vignettes
+   des conférences, agenda, Héritage…) clignotent ou repartent de zéro à chaque fois. On garde aussi l'état ouvert
+   des blocs repliables (« Conférences passées »), que le re-rendu refermait. */
+function keepCollect(root){
+  const imgs=new Map(),det=new Map(),n={};
+  root.querySelectorAll(":scope>.view:not(.view-ghost) img[src]").forEach(im=>{
+    if(im.complete&&im.naturalWidth===0)return; /* image en erreur : la nouvelle balise réessaie */
+    const k=im.getAttribute("src");if(!imgs.has(k))imgs.set(k,[]);imgs.get(k).push(im);
+  });
+  root.querySelectorAll(":scope>.view:not(.view-ghost) details").forEach(d=>{const k=d.className;n[k]=n[k]||0;det.set(k+"#"+n[k]++,d.open)});
+  return {imgs,det};
+}
+function keepRestore(root,kept){
+  root.querySelectorAll(":scope>.view img[src]").forEach(im=>{
+    const l=kept.imgs.get(im.getAttribute("src")),old=l&&l.shift();
+    if(!old||old.className!==im.className)return;
+    [...old.attributes].forEach(a=>{if(!im.hasAttribute(a.name))old.removeAttribute(a.name)});
+    [...im.attributes].forEach(a=>{if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value)}); /* ex. texte alternatif traduit */
+    im.replaceWith(old);
+  });
+  const n={};
+  root.querySelectorAll(":scope>.view details").forEach(d=>{const k=d.className;n[k]=n[k]||0;const o=kept.det.get(k+"#"+n[k]++);if(o!==undefined)d.open=o});
 }
 function observe(keep){
   if(keep||!("IntersectionObserver" in window)){document.querySelectorAll(".reveal").forEach(e=>e.classList.add("show"));return}
