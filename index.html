@@ -4000,6 +4000,10 @@ function boardBioPhoto(m){
   if(key==="come")return "photo_bio_come.jpeg";
   return boardMemberPhoto(m);
 }
+function boardSignaturePdf(m){
+  const raw=m.signature_pdf_url||m.signature_url||"";
+  return raw?safeAsset(raw):null;
+}
 function handleImgError(img){
   const src=img.getAttribute("src")||"";
   if(!img.dataset.fb1&&src.toLowerCase().endsWith(".jpeg")){
@@ -4025,6 +4029,18 @@ function avatarMarkup(src,init,cls,extraCls=""){
     ?`<img class="${esc(fullCls)}" src="${esc(safe)}" alt="${esc(init)}" data-init="${esc(init)}" data-fallback="${hasJpegFallback}" loading="lazy" onerror="handleImgError(this)">`
     :`<div class="${esc(fullCls)}">${esc(init)}</div>`;
 }
+function signatureBlockMarkup(sigUrl){
+  if(!sigUrl)return "";
+  // Vue PDF intégrée en harmonie avec le bloc texte (toolbar masquée si supportée)
+  const viewerUrl=sigUrl.includes("#")?sigUrl:`${sigUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
+  return `<div class="bio-signature-box">
+    <div class="bio-signature-frame">
+      <object data="${esc(viewerUrl)}" type="application/pdf" class="bio-signature-pdf" aria-label="Signature">
+        <a href="${esc(sigUrl)}" target="_blank" rel="noopener noreferrer" class="bio-signature-fallback">Voir la signature (PDF) →</a>
+      </object>
+    </div>
+  </div>`;
+}
 function vBureau(){
   if(D.loading)return loadingBox();
   const ordered=sortedBoard();
@@ -4048,6 +4064,7 @@ function openBoardBio(id){
   const m=D.board.find(x=>String(x.id)===String(id));if(!m)return;
   const key=firstKey(m.name);
   const bUrl=boardBioPhoto(m);
+  const sigUrl=boardSignaturePdf(m);
   const init=((m.name||"?").trim()[0]||"?").toUpperCase();
   const roleLabel=T(lang==="fr"?m.role_fr:(m.role_en||m.role_fr));
   const bioText=m.bio?T(m.bio):t("no_bio");
@@ -4073,6 +4090,7 @@ function openBoardBio(id){
       <span class="tag">${esc(roleLabel)}</span>
       <h3 style="margin-top:8px">${esc(protectProperNames(m.name))}</h3>
       <div class="bio-text">${esc(bioText)}</div>
+      ${signatureBlockMarkup(sigUrl)}
       <div class="bio-footer">
         <div class="bio-actions">
           ${isStaff()?`<button class="btn sm" onclick="editBoardBio(${idArg(m.id)})">✏️ ${t("edit_bio_photo")}</button>`:""}
@@ -4113,6 +4131,7 @@ function editBoardBio(id){
   if(!isStaff())return toast(t("admin_only"));
   const m=D.board.find(x=>String(x.id)===String(id));if(!m)return;
   const currentBioPhoto=m.bio_photo_url||boardBioPhoto(m)||"";
+  const currentSig=boardSignaturePdf(m)||"";
   const init=((m.name||"?").trim()[0]||"?").toUpperCase();
   openSheet(`<div class="bio-body" style="margin-top:0;padding-top:22px">
    <h3>✏️ ${esc(protectProperNames(m.name))}</h3>
@@ -4126,11 +4145,24 @@ function editBoardBio(id){
     </div>
     <label>${t("f_bio_full")}</label>
     <textarea name="bio" rows="6" maxlength="2000" placeholder="${esc(t("f_bio"))}…">${esc(m.bio||"")}</textarea>
+
+    <div class="sig-edit-box">
+      <label for="sigPdfInput">${typeof t==="function"&&t("f_sig_pdf")!=="f_sig_pdf"?t("f_sig_pdf"):"Signature (PDF)"}</label>
+      <input type="hidden" id="sigPdfCurrent" name="signature_pdf_url" value="${esc(currentSig)}">
+      <input id="sigPdfInput" name="signature_pdf_file" type="file" accept="application/pdf,.pdf" onchange="previewSigPdf(this)">
+      <div id="sigPdfStatus" class="mute" style="font-size:12px;margin-top:4px">
+        ${currentSig
+          ?`PDF actuel : <a href="${esc(currentSig)}" target="_blank" rel="noopener noreferrer">Voir la signature</a> · <button type="button" class="link-btn" onclick="clearSigPdf()">Supprimer</button>`
+          :"Aucun PDF sélectionné (format .pdf uniquement)."}
+      </div>
+    </div>
+
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
    </form>
    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="openBoardBio(${idArg(m.id)})">${t("back")}</button>
   </div>`,"bio-sheet");
 }
+
 function previewBioPhoto(val){
   const form=$("#bioEditForm");
   const init=(form&&form.dataset.init)||"?";
@@ -4153,6 +4185,40 @@ function previewBioPhoto(val){
     box.replaceWith(div);
   }
 }
+
+function previewSigPdf(input){
+  const status=$("#sigPdfStatus");
+  if(!status)return;
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
+    input.value="";
+    toast("Veuillez sélectionner un fichier PDF.");
+    return;
+  }
+  status.textContent=`Nouveau fichier prêt : ${file.name} (${Math.round(file.size/1024)} Ko)`;
+}
+
+function clearSigPdf(){
+  const hidden=$("#sigPdfCurrent");
+  const input=$("#sigPdfInput");
+  const status=$("#sigPdfStatus");
+  if(hidden)hidden.value="";
+  if(input)input.value="";
+  if(status)status.textContent="La signature sera supprimée à l'enregistrement.";
+}
+
+async function uploadSignaturePdf(file,memberId){
+  const safeName=`sig_${String(memberId).replace(/[^a-zA-Z0-9_-]/g,"")}_${Date.now()}.pdf`;
+  const {error}=await sb.storage.from("signatures").upload(safeName,file,{
+    contentType:"application/pdf",
+    upsert:true
+  });
+  if(error)throw error;
+  const {data}=sb.storage.from("signatures").getPublicUrl(safeName);
+  return data&&data.publicUrl?data.publicUrl:null;
+}
+
 async function saveBoardBio(ev,id){
   ev.preventDefault();
   if(!isStaff())return toast(t("admin_only"));
@@ -4168,20 +4234,36 @@ async function saveBoardBio(ev,id){
     const li=rawLi?normalizeUrl(rawLi,"linkedin"):null;
     if((rawIg&&!ig)||(rawLi&&!li))return toast(t("e_url"));
     const bio=String(f.get("bio")||"").trim()||null;
-    const payload={bio,bio_photo_url:bioPhoto,instagram_url:ig,linkedin_url:li};
+
+    // Gestion du PDF de signature
+    let sigUrl=String(f.get("signature_pdf_url")||"").trim()||null;
+    const sigFile=ev.target.querySelector("#sigPdfInput")?.files?.[0];
+    if(sigFile){
+      if(sigFile.type!=="application/pdf"&&!sigFile.name.toLowerCase().endsWith(".pdf")){
+        return toast("Format PDF requis pour la signature.");
+      }
+      try{
+        sigUrl=await uploadSignaturePdf(sigFile,id);
+      }catch(uploadErr){
+        return toast(errMsg(uploadErr));
+      }
+    }
+
+    const payload={bio,bio_photo_url:bioPhoto,instagram_url:ig,linkedin_url:li,signature_pdf_url:sigUrl};
     let res=await sb.from("board_members").update(payload).eq("id",id);
     if(res.error&&/column/i.test(res.error.message||"")){
+      const cur=D.board.find(x=>String(x.id)===String(id))||{};
       const fallback={bio};
-      if("bio_photo_url" in (D.board.find(x=>String(x.id)===String(id))||{}))fallback.bio_photo_url=bioPhoto;
-      if("instagram_url" in (D.board.find(x=>String(x.id)===String(id))||{}))fallback.instagram_url=ig;
-      if("linkedin_url" in (D.board.find(x=>String(x.id)===String(id))||{}))fallback.linkedin_url=li;
+      if("bio_photo_url" in cur)fallback.bio_photo_url=bioPhoto;
+      if("instagram_url" in cur)fallback.instagram_url=ig;
+      if("linkedin_url" in cur)fallback.linkedin_url=li;
+      if("signature_pdf_url" in cur)fallback.signature_pdf_url=sigUrl;
       res=await sb.from("board_members").update(fallback).eq("id",id);
     }
     if(res.error)return toast(errMsg(res.error));
     await loadPublic();render(true);openBoardBio(id);toast(t("t_ok"));
   });
 }
-
 
 function vPartenaires(){
   if(D.loading)return loadingBox();
