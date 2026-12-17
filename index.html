@@ -307,6 +307,22 @@ label.inline{display:flex;gap:8px;align-items:center;font-weight:500}
 .partners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px}
 .partners .card{min-height:96px;display:grid;place-items:center;font-weight:600;color:var(--bleu);background:#fff;text-align:center;text-decoration:none}
 .partners a.card:hover{border-color:var(--or);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+/* Cartes partenaires : logo + nom, fiche détaillée au clic */
+.partners{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+.pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:170px;padding:20px 16px;width:100%;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);cursor:pointer;font:inherit;color:var(--bleu);text-align:center;
+  position:relative;isolation:isolate;transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease)}
+.pcard:hover,.pcard:focus-visible{border-color:var(--or);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.pcard-logo{width:100%;height:84px;display:grid;place-items:center}
+.pcard-logo img{max-width:100%;max-height:84px;object-fit:contain;display:block}
+.pcard-init{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--bleu);color:#fff;font-family:var(--f-titre);font-weight:800;font-size:30px}
+.pcard-name{font-weight:700;font-size:15px;line-height:1.25}
+.pcard-more{font-size:12px;font-weight:600;color:var(--mute)}
+.part-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.p-sheet-logo{height:150px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;margin:6px 0 16px;padding:18px}
+.p-sheet-logo img{max-width:100%;max-height:112px;object-fit:contain}
+.p-text{white-space:pre-line;text-align:left;line-height:1.6}
+.p-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .more-list{display:grid;gap:9px;margin-top:14px}
 .more-list button{text-align:left;border:1px solid var(--line);background:#fff;padding:14px 16px;min-height:48px;border-radius:15px;font-size:15px;font-weight:500;color:var(--marine);cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
 .more-list button:hover{border-color:var(--bleu);background:var(--soft);transform:translateX(3px)}
@@ -1608,7 +1624,7 @@ fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",
  view_kanban:"Tableau",view_list:"Liste",prio_normal:"Normale",prio_high:"Haute",prio_urgent:"Urgente",f_priority:"Priorité",f_due:"Échéance",f_assignee:"Assigné à",unassigned:"Non assigné",f_resource:"Lien Drive / Canva / Doc (facultatif)",open_resource:"Ressource ↗",checklist_t:"Sous-tâches",add_subtask:"Ajouter une étape…",comments_t:"Commentaires",add_comment:"Écrire un commentaire…",send_comment:"Envoyer",task_details:"Détails de la tâche",no_comments:"Aucun commentaire pour l'instant.",overdue_lbl:"En retard",
  pole_team:"Équipe du pôle",pole_lead:"Responsable",pole_member:"Membre",add_member_pole:"Ajouter un membre au pôle…",edit_pole:"Modifier les infos du pôle",
  subpole_all:"Tous",subpole_culturel:"Culturel",subpole_partenariats:"Partenariats",subpole_alumni:"Alumni",
- part_t:"Partenaires",part_s:"Ils soutiennent SOMUN.",part_empty:"Aucun partenaire affiché pour le moment.",part_sp:"Devenir partenaire",part_txt:"Vous souhaitez soutenir Sorbonne Model United Nations ou recevoir notre plaquette partenariats ? Contactez le bureau.",part_contact:"Contacter le bureau",
+ part_t:"Partenaires",part_s:"Ils soutiennent SOMUN.",p_more:"Voir la fiche",p_sort:"Ordre d'affichage (0 = en premier)",p_site:"Site web",p_logo:"Logo (image)",p_desc:"Présentation du partenaire",p_desc_ph:"Quelques lignes sur le partenaire et ce qu'il apporte à SOMUN…",p_none:"Pas encore de présentation.",p_confirm_del:"Supprimer ce partenaire et son logo ?",p_rights:"Seuls le Bureau et le respo Relations externes peuvent gérer les partenaires.",part_empty:"Aucun partenaire affiché pour le moment.",part_sp:"Devenir partenaire",part_txt:"Vous souhaitez soutenir Sorbonne Model United Nations ou recevoir notre plaquette partenariats ? Contactez le bureau.",part_contact:"Contacter le bureau",
  pay_note:"Le paiement de {p} € se fait via HelloAsso, versé directement sur le compte de l'association.",free_note:"Inscription gratuite.",go_pay:"Réserver ma place",confirm:"Confirmer mon inscription",cancel:"Annuler",go_ha:"Continuer vers HelloAsso",ha_after:"Ta place est réservée 2 jours. Elle sera confirmée automatiquement après paiement (utilise le même e-mail que ton compte).",open_form:"Remplir le formulaire ↗",
  t_welcome:"Bienvenue !",t_bye:"À bientôt !",t_reg:"Inscription enregistrée ✓",t_need:"Connecte-toi pour t'inscrire",t_pub:"Publié !",t_ok:"Enregistré ✓",
  t_err_members:"Cet événement est réservé aux adhérents à jour.",t_err_full:"Désolé, c'est complet.",t_err_slug:"Paiement HelloAsso pas encore configuré pour cet événement.",no_res:"Aucun résultat",no_events:"Aucun événement prévu pour le moment.",no_news:"Aucune actualité publiée pour le moment.",
@@ -1691,7 +1707,7 @@ en:{app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN
  view_kanban:"Board",view_list:"List",prio_normal:"Normal",prio_high:"High",prio_urgent:"Urgent",f_priority:"Priority",f_due:"Due date",f_assignee:"Assigned to",unassigned:"Unassigned",f_resource:"Drive / Canva / Doc link (optional)",open_resource:"Resource ↗",checklist_t:"Subtasks",add_subtask:"Add a step…",comments_t:"Comments",add_comment:"Write a comment…",send_comment:"Send",task_details:"Task details",no_comments:"No comments yet.",overdue_lbl:"Overdue",
  pole_team:"Team members",pole_lead:"Lead",pole_member:"Member",add_member_pole:"Add a member to this team…",edit_pole:"Edit team info",
  subpole_all:"All",subpole_culturel:"Cultural",subpole_partenariats:"Partnerships",subpole_alumni:"Alumni",
- part_t:"Partners",part_s:"They support SOMUN.",part_empty:"No partners listed yet.",part_sp:"Become a partner",part_txt:"Interested in supporting Sorbonne Model United Nations or receiving our partnership deck? Contact the Board.",part_contact:"Contact the Board",
+ part_t:"Partners",part_s:"They support SOMUN.",p_more:"See details",p_sort:"Display order (0 = first)",p_site:"Website",p_logo:"Logo (image)",p_desc:"About the partner",p_desc_ph:"A few lines about the partner and what they bring to SOMUN…",p_none:"No description yet.",p_confirm_del:"Delete this partner and its logo?",p_rights:"Only the Board and the External Relations lead can manage partners.",part_empty:"No partners listed yet.",part_sp:"Become a partner",part_txt:"Interested in supporting Sorbonne Model United Nations or receiving our partnership deck? Contact the Board.",part_contact:"Contact the Board",
  pay_note:"The €{p} payment is made through HelloAsso, paid to the association's account.",free_note:"Free registration.",go_pay:"Reserve my spot",confirm:"Confirm my registration",cancel:"Cancel",go_ha:"Continue to HelloAsso",ha_after:"Your spot is held for 2 days. It will be confirmed automatically after payment (use the same email as your account).",open_form:"Fill out the form ↗",
  t_welcome:"Welcome!",t_bye:"See you soon!",t_reg:"Registration saved ✓",t_need:"Log in to register",t_pub:"Published!",t_ok:"Saved ✓",
  t_err_members:"This event is for paid-up members only.",t_err_full:"Sorry, it's full.",t_err_slug:"HelloAsso payment not yet set up for this event.",no_res:"No results",no_events:"No upcoming events at the moment.",no_news:"No news published yet.",
@@ -3171,7 +3187,7 @@ ROUTE_RANK.conferences=1.8;
    ce qui retire aussi les données de localisation des photos de téléphone ; le site ne garde que son adresse. */
 const UP_BUCKET="somun-photos",UP_TYPES=["image/jpeg","image/png","image/webp","image/gif"],UP_LIMIT=5*1024*1024;
 /* Champs d'image du site : nom du champ → dossier de rangement et taille maximale en pixels */
-const UP_FIELDS={image_url:["evenements",1600],hero_img:["site",2000],photo_url:["bureau",900],bio_photo_url:["bureau",900]};
+const UP_FIELDS={logo_url:["partenaires",900],image_url:["evenements",1600],hero_img:["site",2000],photo_url:["bureau",900],bio_photo_url:["bureau",900]};
 function upErr(e){
   const c=String((e&&e.code)||""),m=String((e&&(e.message||e.error))||"").toLowerCase(),s=String((e&&(e.statusCode||e.status))||"");
   if(c==="up_type"||s==="415"||m.includes("mime type"))return t("up_e_type");
@@ -3771,8 +3787,9 @@ async function saveLead(ev,id){
   else if(id==null){row.user_id=S.user.id;const p=D.poles.find(x=>D.myPoleRoles[x.id]==="lead");row.pole_id=p?p.id:null}
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
-    const res=id==null?await sb.from("pole_leads").insert(row):await sb.from("pole_leads").update(row).eq("id",id);
+    const res=id==null?await sb.from("pole_leads").insert(row).select("id"):await sb.from("pole_leads").update(row).eq("id",id).select("id");
     if(res.error)return toast(errMsg(res.error));
+    if(!res.data||!res.data.length)return toast(t("admin_only")); /* rien enregistré : on garde les anciennes photos */
     const old=id!=null?D.leads.find(x=>String(x.id)===String(id)):null;
     if(old)upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&u!==row.photo_url&&u!==row.bio_photo_url),"respos/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
@@ -4265,16 +4282,44 @@ async function saveBoardBio(ev,id){
   });
 }
 
+/* Partenaires : gérés par le Bureau et le respo Relations externes (règles Supabase : partners_editors_manage) */
+const canEditPartners=()=>isStaff()||isRELead();
+const partnerLinks=p=>{
+  const out=[],site=normalizeUrl(p.url||p.website),ig=normalizeUrl(p.instagram_url,"instagram"),li=normalizeUrl(p.linkedin_url,"linkedin");
+  if(site)out.push(`<a class="btn sm" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("p_site")} ↗</a>`);
+  if(ig)out.push(`<a class="btn ghost sm" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>`);
+  if(li)out.push(`<a class="btn ghost sm" href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>`);
+  return out;
+};
+const partnerInit=p=>esc((String(p.name||"?").trim()[0]||"?").toUpperCase());
 function vPartenaires(){
   if(D.loading)return loadingBox();
-  const contact=cfg("contact_email")||DEFAULT_CONTACT;
-  return `<h1>${t("part_t")}</h1><p class="mute">${t("part_s")}</p>
-  ${D.partners.length?`<div class="partners">${D.partners.map(p=>{
-    const href=normalizeUrl(p.url||p.website);
-    return href?`<a class="card reveal" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(T(p.name))}</a>`:`<div class="card reveal">${esc(T(p.name))}</div>`;
+  const contact=cfg("contact_email")||DEFAULT_CONTACT,edit=canEditPartners();
+  const list=[...D.partners].sort((a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.name||"").localeCompare(String(b.name||""),"fr",{sensitivity:"base"}));
+  return `<div class="part-head"><div><h1>${t("part_t")}</h1><p class="mute">${t("part_s")}</p></div>
+    ${edit?`<button class="btn" onclick="editPartner()">+ ${t("add_partner")}</button>`:""}</div>
+  ${list.length?`<div class="partners">${list.map(p=>{
+    const logo=safeAsset(p.logo_url);
+    return `<button type="button" class="pcard reveal" onclick="openPartner(${idArg(p.id)})" aria-label="${esc(p.name)}">
+      <span class="pcard-logo">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.innerHTML='<span class=&quot;pcard-init&quot;>${partnerInit(p)}</span>'">`:`<span class="pcard-init">${partnerInit(p)}</span>`}</span>
+      <span class="pcard-name">${esc(protectProperNames(p.name))}</span>
+      <span class="pcard-more">${t("p_more")} →</span>
+    </button>`;
   }).join("")}</div>`:`<div class="card empty">${t("part_empty")}</div>`}
   <h2>${t("part_sp")}</h2><div class="card"><p class="mute" style="margin-top:0">${t("part_txt")}</p>
   ${contact?`<a class="btn sm" href="mailto:${esc(contact)}?subject=${encodeURIComponent("Partenariat SOMUN")}">${t("part_contact")}</a>`:""}</div>`;
+}
+function openPartner(id){
+  const p=D.partners.find(x=>String(x.id)===String(id));if(!p)return;
+  const logo=safeAsset(p.logo_url),links=partnerLinks(p),edit=canEditPartners();
+  openSheet(`<div class="p-sheet-logo">${logo?`<img src="${esc(logo)}" alt="${esc(p.name)}">`:`<span class="pcard-init">${partnerInit(p)}</span>`}</div>
+    <h3 style="margin:0 0 10px">${esc(protectProperNames(p.name))}</h3>
+    <div class="p-text">${esc(p.description?T(p.description):t("p_none"))}</div>
+    ${links.length?`<div class="p-links">${links.join("")}</div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+      ${edit?`<button class="btn sm" onclick="editPartner(${idArg(p.id)})">${t("edit")}</button><button class="btn danger sm" onclick="delPartner(${idArg(p.id)},this)">${t("del")}</button>`:""}
+      <button class="btn ghost sm" onclick="closeSheet()">${t("cf_close")}</button>
+    </div>`);
 }
 
 /* --- Application : le site s'installe sur l'écran d'accueil (iPhone : Safari > Partager > Sur l'écran d'accueil ;
@@ -5033,7 +5078,7 @@ function adminOrg(){
   <h2>🤝 ${t("manage_partners")} <button onclick="editPartner()">+ ${t("add_partner")}</button></h2>
   ${D.partners.map(p=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
     <span><b>${esc(p.name)}</b> <span class="mute">${esc(p.url||p.website||"")}</span></span>
-    <span style="display:flex;gap:6px"><button class="btn ghost sm" onclick="editPartner(${idArg(p.id)})">${t("edit")}</button><button class="btn danger sm" onclick="delRow('partners',${idArg(p.id)},this)">${t("del")}</button></span>
+    <span style="display:flex;gap:6px"><button class="btn ghost sm" onclick="editPartner(${idArg(p.id)})">${t("edit")}</button><button class="btn danger sm" onclick="delPartner(${idArg(p.id)},this)">${t("del")}</button></span>
   </div>`).join("")}`;
 }
 async function saveSiteSettings(ev){
@@ -5135,23 +5180,50 @@ async function savePole(ev,id){
   });
 }
 function editPartner(id){
-  const p=id!=null?D.partners.find(x=>String(x.id)===String(id)):{};
-  const isNew=!p||p.id==null;
-  openSheet(`<h3>${isNew?t("add_partner"):t("edit")}</h3><form onsubmit="savePartner(event,${isNew?"null":idArg(p.id)})">
-    <label>${t("f_title")}</label><input name="name" required maxlength="100" value="${esc(p.name||"")}">
+  if(!canEditPartners())return toast(t("p_rights"));
+  const p=id!=null?D.partners.find(x=>String(x.id)===String(id))||{}:{};
+  const isNew=p.id==null,v=k=>esc(p[k]!=null?String(p[k]):"");
+  openSheet(`<h3>${isNew?t("add_partner"):t("edit")}</h3><form data-up-folder="partenaires" onsubmit="savePartner(event,${isNew?"null":idArg(p.id)})">
+    <label>${t("f_title")}</label><input name="name" required maxlength="100" value="${v("name")}">
+    <label>${t("p_logo")}</label><input name="logo_url" type="text" placeholder="https://…" value="${v("logo_url")}">
+    <label>${t("p_desc")}</label><textarea name="description" rows="5" maxlength="1500" placeholder="${esc(t("p_desc_ph"))}">${v("description")}</textarea>
     <label>${t("f_site")}</label><input name="url" type="text" placeholder="https://…" value="${esc(p.url||p.website||"")}">
+    <label>Instagram</label><input name="instagram_url" type="text" placeholder="https://instagram.com/…" value="${v("instagram_url")}">
+    <label>LinkedIn</label><input name="linkedin_url" type="text" placeholder="https://linkedin.com/company/…" value="${v("linkedin_url")}">
+    <label>${t("p_sort")}</label><input name="sort" type="number" step="1" value="${esc(String(p.sort!=null?p.sort:0))}">
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
   </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("cancel")}</button>`);
 }
 async function savePartner(ev,id){
   ev.preventDefault();
+  if(!canEditPartners())return toast(t("p_rights"));
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
-    const f=new FormData(ev.target),rawUrl=String(f.get("url")||"").trim(),url=rawUrl?normalizeUrl(rawUrl):null;
-    if(rawUrl&&!url)return toast(t("e_url"));
-    const row={name:f.get("name").trim(),url};
-    const {error}=id==null?await sb.from("partners").insert(row):await sb.from("partners").update(row).eq("id",id);
-    if(error)return toast(errMsg(error));
+    const f=new FormData(ev.target),val=k=>String(f.get(k)||"").trim();
+    const link=(k,kind)=>{const raw=val(k);return {raw,ok:raw?normalizeUrl(raw,kind):null}};
+    const site=link("url"),ig=link("instagram_url","instagram"),li=link("linkedin_url","linkedin");
+    if((site.raw&&!site.ok)||(ig.raw&&!ig.ok)||(li.raw&&!li.ok))return toast(t("e_url"));
+    const rawLogo=val("logo_url"),logo=rawLogo?safeAsset(rawLogo):null;
+    if(rawLogo&&!logo)return toast(t("e_url"));
+    const row={name:val("name"),url:site.ok,logo_url:logo,description:val("description")||null,instagram_url:ig.ok,linkedin_url:li.ok,
+      sort:Math.round(Number(f.get("sort"))||0),updated_at:new Date().toISOString()};
+    const res=id==null?await sb.from("partners").insert(row).select("id"):await sb.from("partners").update(row).eq("id",id).select("id");
+    if(res.error)return toast(errMsg(res.error));
+    if(!res.data||!res.data.length)return toast(t("p_rights")); /* rien n'a été enregistré : droits insuffisants */
+    const old=id!=null?D.partners.find(x=>String(x.id)===String(id)):null;
+    if(old&&old.logo_url&&old.logo_url!==row.logo_url)upRemove([old.logo_url],"partenaires/");
+    closeSheet();await loadPublic();render(true);toast(t("t_ok"));
+  });
+}
+async function delPartner(id,btn){
+  if(!canEditPartners())return toast(t("p_rights"));
+  const p=D.partners.find(x=>String(x.id)===String(id));
+  if(!confirm(t("p_confirm_del")))return;
+  await withBusy(btn,async()=>{
+    const res=await sb.from("partners").delete().eq("id",id).select("id");
+    if(res.error)return toast(errMsg(res.error));
+    if(!res.data||!res.data.length)return toast(t("p_rights"));
+    if(p&&p.logo_url)upRemove([p.logo_url],"partenaires/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
@@ -5644,7 +5716,7 @@ function animateStats(){
     el.textContent="0";requestAnimationFrame(step);
   });
 }
-const GLOW=".ev,.news,.about .card,.board-card,.partners a.card,.pole-pick button";
+const GLOW=".ev,.news,.about .card,.board-card,.partners a.card,.pcard,.pole-pick button";
 document.addEventListener("pointermove",e=>{
   const c=e.target.closest&&e.target.closest(GLOW);
   if(!c)return;
