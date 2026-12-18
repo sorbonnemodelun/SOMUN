@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#020259">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net; form-action 'self'; base-uri 'self';">
 <title>SOMUN — Sorbonne Model United Nations</title>
 <meta name="description" content="Sorbonne Model United Nations (SOMUN) : trainings, conférences, voyages et visites. Toute la vie de l'association au même endroit.">
 <meta property="og:type" content="website">
@@ -650,18 +650,27 @@ body.pg3{background:#ECEEF7}
 .bn-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
 .bn-sum{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink);max-width:22em}
 .bn-cta{display:flex;gap:10px;flex-wrap:wrap}
-/* Case « Bonjour » : vidéo YouTube en fond, muette, en boucle, non cliquable */
+/* Vidéo du Panthéon : grande bannière pour les visiteurs, fond de la case « Bonjour » pour les membres */
+.vid-wrap{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--marine) center/cover no-repeat}
+.vid-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vid-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(2,2,89,.52) 0%,rgba(2,2,89,.22) 42%,rgba(2,2,89,.82) 100%)}
 .bn-hello.has-vid{position:relative;overflow:hidden;isolation:isolate;background:var(--marine)}
-.bn-hello.has-vid>:not(.bn-vid):not(.bn-vid-shade){position:relative;z-index:2}
-.bn-vid{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;container-type:size;background:var(--marine)}
-.bn-vid iframe{position:absolute;top:50%;left:50%;border:0;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.18);opacity:0;transition:opacity .9s ease .6s}
-.bn-vid iframe.on{opacity:1}
-.bn-vid-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(2,2,89,.62) 0%,rgba(2,2,89,.38) 45%,rgba(2,2,89,.78) 100%)}
+.bn-hello.has-vid>:not(.vid-wrap):not(.vid-shade){position:relative;z-index:2}
 .bn-hello.has-vid .bn-kick{color:var(--or)}
 .bn-hello.has-vid .bn-h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,40,.35)}
 .bn-hello.has-vid .bn-sum{color:rgba(255,255,255,.92)}
-.bn-hello.has-vid .btn:not(.ghost){background:var(--or);border-color:var(--or);color:var(--marine)}
-.bn-hello.has-vid .btn.ghost{border-color:transparent}
+.has-vid .btn:not(.ghost){background:var(--or);border-color:var(--or);color:var(--marine)}
+.has-vid .btn.ghost{border-color:transparent}
+.hero-vid{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--tile-r);background:var(--marine);color:#fff;
+  min-height:clamp(440px,64vh,660px);display:flex;align-items:flex-end;margin-bottom:14px}
+.hero-vid-in{position:relative;z-index:2;padding:28px 22px 26px;width:100%;max-width:880px}
+.hero-vid .bn-kick{color:var(--or)}
+.hero-vid h1{margin:14px 0 0;font:800 clamp(40px,7.4vw,84px)/.95 var(--f-titre);letter-spacing:-.03em;color:#fff;text-shadow:0 2px 28px rgba(0,0,40,.4)}
+.hero-vid p.sub{margin:16px 0 0;font-size:clamp(15.5px,1.6vw,18px);line-height:1.55;color:rgba(255,255,255,.92);max-width:34em}
+.hero-vid .bn-cta{margin-top:22px}
+.bn.bn-vis .bn-gold{flex-direction:column;align-items:flex-start;justify-content:center}
+@media(min-width:720px){.hero-vid-in{padding:44px 44px 40px}}
+@media(max-width:719px){.hero-vid{min-height:min(470px,72svh)}}
 .bn-gold{background:var(--or);border-radius:var(--tile-r);padding:22px;display:flex;align-items:center;gap:16px 22px;flex-wrap:wrap;color:var(--ink)}
 .bn-gold :focus-visible{outline-color:var(--marine)}
 .bn-gold-ico{width:52px;height:52px;border-radius:50%;background:var(--marine);color:var(--or);display:grid;place-items:center;flex:none}
@@ -701,6 +710,7 @@ body.pg3{background:#ECEEF7}
 }
 @media(min-width:1000px){
   .bn{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .bn.bn-vis{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
   .bn-row2{grid-template-columns:minmax(0,1fr) 330px}
 }
 
@@ -2332,7 +2342,7 @@ function render(keep,instantThumb){
   const parked=keep?vidPark(appEl):null;
   appEl.innerHTML=`<div class="view ${animCls}">${viewHtml}</div>`;
   if(kept)keepRestore(appEl,kept);
-  if(parked)vidRestore(appEl,parked);
+  vidRestore(appEl,parked);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo(0,0);
@@ -2342,38 +2352,37 @@ function render(keep,instantThumb){
    on remet les mêmes balises <img> déjà chargées au lieu de les recréer, sinon les photos (couvertures et vignettes
    des conférences, agenda, Héritage…) clignotent ou repartent de zéro à chaque fois. On garde aussi l'état ouvert
    des blocs repliables (« Conférences passées »), que le re-rendu refermait. */
-/* Vidéo d'accueil (YouTube, lecteur sans cookies). Pas de vidéo si l'appareil demande moins d'animations ou d'économiser les données. */
-const HOME_VIDEO_ID="nAhrIITiTL4";
+/* Vidéo d'accueil : vue aérienne du Panthéon (extrait 10 s – 56 s, en boucle, sans son).
+   Fichiers à côté de index.html : accueil-pantheon.mp4 (ordinateur), accueil-pantheon-mobile.mp4 (téléphone), accueil-pantheon.jpg (image d'attente).
+   Pas de vidéo si l'appareil demande moins d'animations ou d'économiser les données : l'image fixe s'affiche à la place. */
+const HOME_VIDEO={hd:"accueil-pantheon.mp4",sd:"accueil-pantheon-mobile.mp4",poster:"accueil-pantheon.jpg"};
 function homeVideoOk(){
   try{
-    if(!HOME_VIDEO_ID)return false;
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
     if(navigator.connection&&navigator.connection.saveData)return false;
     return true;
   }catch(e){return false}
 }
 function homeVideoHtml(){
-  const id=encodeURIComponent(HOME_VIDEO_ID);
-  const src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&fs=0`;
-  return `<div class="bn-vid" aria-hidden="true"><iframe src="${src}" title="" tabindex="-1" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" onload="this.classList.add('on')"></iframe></div><div class="bn-vid-shade"></div>`;
+  const small=window.matchMedia&&matchMedia("(max-width: 760px)").matches;
+  const play=homeVideoOk();
+  return `<div class="vid-wrap" aria-hidden="true" style="background-image:url('${HOME_VIDEO.poster}')">${play?`<video class="vid-bg" src="${small?HOME_VIDEO.sd:HOME_VIDEO.hd}" poster="${HOME_VIDEO.poster}" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>`:""}</div><div class="vid-shade"></div>`;
 }
-/* Chrome sait déplacer une iframe sans la recharger (moveBefore) : la vidéo continue alors pendant les re-rendus */
-function vidPark(root){
-  const holder=document.body;
-  if(!holder||typeof holder.moveBefore!=="function")return [];
-  const out=[];
-  root.querySelectorAll(":scope>.view:not(.view-ghost) .bn-vid iframe").forEach(f=>{try{holder.moveBefore(f,null);f.style.display="none";out.push(f)}catch(e){}});
-  return out;
-}
+/* La vidéo continue sans repartir de zéro quand la page se redessine : on remet la même balise <video> en place */
+function vidPark(root){return [...root.querySelectorAll(":scope>.view:not(.view-ghost) video.vid-bg")]}
 function vidRestore(root,parked){
-  if(!parked||!parked.length)return;
-  const fresh=[...root.querySelectorAll(":scope>.view .bn-vid iframe")];
-  parked.forEach(old=>{
-    const n=fresh.find(x=>x.getAttribute("src")===old.getAttribute("src"));
-    if(n&&n.parentNode&&typeof n.parentNode.moveBefore==="function"){
-      try{old.style.display="";n.parentNode.moveBefore(old,n);n.remove();fresh.splice(fresh.indexOf(n),1);return}catch(e){}
-    }
-    old.remove();
+  const fresh=[...root.querySelectorAll(":scope>.view video.vid-bg")];
+  (parked||[]).forEach(old=>{
+    const k=fresh.findIndex(x=>x.getAttribute("src")===old.getAttribute("src"));
+    if(k<0)return;
+    fresh[k].replaceWith(old);fresh.splice(k,1);
+  });
+  vidKick(root);
+}
+function vidKick(root){
+  root.querySelectorAll("video.vid-bg").forEach(v=>{
+    v.muted=true;v.defaultMuted=true; /* indispensable pour la lecture automatique (Safari, Chrome) */
+    if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
   });
 }
 function keepCollect(root){
@@ -2746,8 +2755,11 @@ function vAccueil(){
   const name=S.user&&S.profile&&S.profile.prenom?protectProperNames(String(S.profile.prenom).trim()):"";
   const h1=S.user?esc(t("hello"))+(name?"<br>"+esc(name):""):esc(t("hero_out"));
   const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):t("hero_sub_out");
-  const vid=homeVideoOk();
-  const hello=`<div class="tile bn-hello${vid?" has-vid":""}">${vid?homeVideoHtml():""}
+  const hero=S.user?"":`<section class="hero-vid has-vid">${homeVideoHtml()}<div class="hero-vid-in">
+    <p class="bn-kick">${esc(t("ag_season",{s:agSeason()}))}</p><h1>${esc(t("hero_out"))}</h1><p class="sub">${esc(t("hero_sub_out"))}</p>
+    <div class="bn-cta"><button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="go('login')">${t("login")}</button></div>
+  </div></section>`;
+  const hello=`<div class="tile bn-hello has-vid">${homeVideoHtml()}
    <div><p class="bn-kick">${esc(t("ag_season",{s:agSeason()}))}</p><h1 class="bn-h1${S.user?(name.length>9?" mid":""):" long"}">${h1}</h1></div>
    <div class="bn-foot"><p class="bn-sum">${esc(sum)}</p><div class="bn-cta"><button class="btn" onclick="go('activites')">${t("ag_see")}</button>${S.user?`<button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`:`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div></div>
   </div>`;
@@ -2799,7 +2811,7 @@ function vAccueil(){
    ${D.news.length?`<div class="bn-news-more"><a class="ag-link" href="#actus" onclick="event.preventDefault();go('actus')">${t("ag_news_all")}${agIco("chevr",16,2)}</a></div>`:""}
   </div>`;
   return `<div class="v3 v3-page bn-page">
-   <section class="bn"><div class="bn-left">${hello}${gold}</div>${next}</section>
+   ${S.user?`<section class="bn"><div class="bn-left">${hello}${gold}</div>${next}</section>`:`${hero}<section class="bn bn-vis">${next}${gold?`<div class="bn-left">${gold}</div>`:""}</section>`}
    ${S.user?"":aboutBlock()}
    ${agRibbonHTML()}
    <section class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${news}</aside></section>
