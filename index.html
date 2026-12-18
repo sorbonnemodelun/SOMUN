@@ -725,15 +725,14 @@ a.nx-s-title:hover{text-decoration:underline;text-decoration-color:var(--or)}
 .h2-under{position:relative;z-index:3;margin-top:-90px;max-width:760px;margin-inline:auto}
 .h2-under .bn-next.nx-glass{background:var(--marine)}
 /* C : vidéo dans un grand cadre arrondi, carte vitrée à droite */
-.h2-c .h2-hero{margin:calc(-24px - var(--hdr-h,72px) + var(--hdr-h,72px) + 6px) 0 0;border-radius:34px;min-height:max(640px,calc(100svh - var(--hdr-h,72px) - 40px))}
-.h2-c .h2-hero-in{padding-top:70px}
+.h2-c .h2-hero{min-height:max(680px,100svh)}
 @media(max-width:959px){
   .h2-a .h2-hero,.h2-b .h2-hero{min-height:100svh}
   .h2-a .h2-copy{min-height:0}
   .h2-a .h2-hero-in{padding-bottom:32px}
   .h2-b .h2-hero-in{padding-bottom:70px}
   .h2-under{margin-top:-60px}
-  .h2-c .h2-hero{border-radius:26px;min-height:0}
+  .h2-c .h2-hero{min-height:0}
 }
 /* Vidéo du Panthéon : grande bannière pour les visiteurs, fond de la case « Bonjour » pour les membres */
 .vid-wrap{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--marine) center/cover no-repeat}
