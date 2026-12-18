@@ -1320,6 +1320,30 @@ body.lb-open{overflow:hidden}
 .hi-slot.add{width:100%;justify-content:center;align-items:center;gap:8px;min-height:64px;border:1.5px dashed var(--line);background:#fff;color:var(--bleu);font:600 14px/1.2 var(--f-texte);cursor:pointer}
 .hi-slot.add:hover{border-color:var(--bleu);background:var(--bleu-soft)}
 #hiPhMsg{margin:8px 0 0}
+
+/* ===== En-tête sans bandeau : seuls le logo, les onglets, la langue et le compte restent, posés sur la page ===== */
+header,header.scrolled,body:has(.bureau-wrap) header,body.on-home header,body.on-home header:not(.scrolled){background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header{pointer-events:none}
+header .bar>*{pointer-events:auto}
+
+/* ===== Bureau : boutons de modification sur toutes les cartes événements ===== */
+.ag-pstaff{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.bn-staff{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.bn-staff .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.bn-staff .btn.ghost:hover{background:rgba(255,255,255,.22)}
+
+/* ===== Signature électronique : à la fin du texte de la biographie, dans le même cadre gris ===== */
+.bio-sign{display:flex;flex-direction:column;align-items:flex-end;margin:10px 0 -2px auto;width:max-content;max-width:62%;white-space:normal}
+.bio-sign img{display:block;max-width:100%;height:auto;max-height:76px;object-fit:contain;mix-blend-mode:multiply;transform:rotate(-2deg);transform-origin:right bottom}
+.bio-sign-name{margin-top:2px;padding-top:4px;border-top:1px solid rgba(2,2,89,.25);min-width:120px;text-align:right;font:600 11.5px/1.3 var(--f-texte);letter-spacing:.4px;color:var(--mute,#5b5e7a)}
+.sig-field{margin-top:14px}
+.sig-pad-wrap{position:relative;height:150px;border:1.5px dashed var(--line);border-radius:14px;background:rgba(242,243,250,.88);overflow:hidden;touch-action:none}
+.sig-pad-wrap.has-ink{border-style:solid;border-color:rgba(0,0,142,.35)}
+.sig-pad{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.sig-ph{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--mute,#6b6e8a);font-size:13.5px;pointer-events:none}
+.sig-line{position:absolute;left:18px;right:18px;bottom:34px;border-top:1px solid rgba(2,2,89,.18);pointer-events:none}
+.sig-cur{position:absolute;inset:12px 18px 18px;width:calc(100% - 36px);height:calc(100% - 30px);object-fit:contain;object-position:center;mix-blend-mode:multiply;pointer-events:none}
+.sig-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -2599,7 +2623,7 @@ function evCard(e){
   else if(formHref)action=`<button class="btn sm" onclick="openFormEvent(${id})">${t("open_form")}</button>`;
   else if(left<=0)action="";
   else action=`<button class="btn sm" onclick="openReg(${id})">${t("reg")}${e.prix?" · "+e.prix+" €":""}</button>`;
-  const staffBtns=isStaff()?`<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);justify-content:flex-end"><button class="btn ghost sm" onclick="editEvent(${id})">✏️ ${t("edit")}</button><button class="btn danger sm" onclick="delRow('events',${id},this)">🗑️ ${t("del")}</button></div>`:"";
+  const staffBtns=isStaff()?`<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);justify-content:flex-end">${evStaffBtns(e,"sm")}</div>`:"";
   return `<div class="card ev ${past?"past":""} ${isTripOrConf?"is-trip":""} reveal">
    <div class="date"><b>${dd(e.date).getDate()||"—"}</b><span>${mon(e.date)}</span></div>
    <div class="body">
@@ -2757,9 +2781,16 @@ function agAction(e,big){
   if(agLeft(e)<=0)return `<span class="ag-muted">${t("full")}</span>`;
   return `<button class="btn${sz}" onclick="openReg(${id})">${t("reg")}${agPaid(e)?" · "+esc(e.prix)+" €":""}</button>`;
 }
+/* Boutons du Bureau sur une carte événement. Une conférence s'ouvre dans son formulaire de conférence,
+   sans changer d'onglet ; les autres événements ont aussi « Supprimer ». */
+function evStaffBtns(e,sz="sm",delFn="delRow",dark=false){
+  if(!isStaff()||!e)return "";
+  const id=idArg(e.id),del=delFn==="delRow"?`delRow('events',${id},this)`:`${delFn}(${id},this)`;
+  return `<button class="btn ghost ${sz}" onclick="editEvent(${id})">${agIco("edit",15)}${t("edit")}</button>${e.conference_id?"":`<button class="btn danger ${sz}" onclick="${del}">${t("del")}</button>`}`;
+}
 function agRow(e){
   const p=agParts(e),st=D.myRegs[e.id],past=agPast(e),when=agWhen(e),id=idArg(e.id);
-  const img=e.conference_id?safeUrl(e.image_url):null;
+  const img=safeUrl(e.image_url);
   const cover=img?`<div class="ag-cover" aria-hidden="true"><img src="${esc(img)}" alt="" loading="lazy" decoding="sync" onerror="this.closest('.ag-row').classList.remove('has-cover');this.parentNode.remove()"></div>`:"";
   return `<li class="ag-row${st&&!past?" mine":""}${past?" past":""}${img?" has-cover":""}" style="${agTC(e.type)}">${cover}
    <div class="ag-when"><span class="sr">${esc(long(e.date))}</span><small aria-hidden="true">${esc(p.wd)}</small><span class="ag-day${p.rng?" rng":""}" aria-hidden="true">${esc(p.day)}</span><small aria-hidden="true">${esc(p.mon)}</small></div>
@@ -2769,7 +2800,7 @@ function agRow(e){
     <p class="ag-meta">${when?`<span>${agIco("clock",15)}${esc(when)}</span>`:""}${e.lieu?`<span>${agIco("pin",15)}${esc(T(e.lieu))}</span>`:""}</p>
    </div>
    <div class="ag-side">${agAction(e)}${agGauge(e)}</div>
-   ${isStaff()?`<div class="ag-staff">${e.conference_id?`<button class="btn ghost xs" onclick="go('conferences')">${t("cf_edit_in")}</button>`:`<button class="btn ghost xs" onclick="editEvent(${id})">${t("edit")}</button><button class="btn danger xs" onclick="delRow('events',${id},this)">${t("del")}</button>`}</div>`:""}
+   ${isStaff()?`<div class="ag-staff">${evStaffBtns(e,"xs")}</div>`:""}
   </li>`;
 }
 function agSteps(steps,done,cur,dark){
@@ -2899,6 +2930,7 @@ function vAccueil(){
      ${nx.lieu?`<p class="bn-place">${agIco("pin",17)}${esc(T(nx.lieu))}</p>`:""}
      ${n&&agTracked(nx)?`<div class="bn-seats">${agSeatsSVG(nx,true,180)}<div class="bn-seats-t"><b>${esc(sTitle)}</b><p>${esc(sText)}</p></div></div>`:""}
      <div class="bn-acts">${acts}</div>
+     ${isStaff()?`<div class="bn-staff">${evStaffBtns(nx,"sm")}</div>`:""}
     </article>`;
   }
   const agenda=`<div class="tile ag-tile">
@@ -3081,7 +3113,8 @@ function agPanelEv(e){
    <p class="ag-meta">${when?`<span>${agIco("clock",16)}${esc(when)}</span>`:""}${e.lieu?`<span>${agIco("pin",16)}${esc(T(e.lieu))}</span>`:""}</p>
    ${e.description?`<p class="ag-desc">${esc(agExcerpt(T(e.description),170))}</p>`:""}</div>
    <div class="ag-pev-a">${n&&!past&&agTracked(e)?`<div class="ag-seats">${agSeatsSVG(e,false,150)}<p><b>${left}</b>${esc(left?tn("ag_leftof",left,{c:n}):t("full"))}</p></div>`:""}
-   <div class="ag-pact">${agAction(e,true)}${past?"":`<button class="btn ghost" onclick="agIcs(${id})">${agIco("calplus")}${t("ag_ics")}</button>`}<a class="ag-fiche" ${agGo(e)}>${t("ag_full_sheet")}${agIco("chevr",16,2)}</a></div></div>
+   <div class="ag-pact">${agAction(e,true)}${past?"":`<button class="btn ghost" onclick="agIcs(${id})">${agIco("calplus")}${t("ag_ics")}</button>`}<a class="ag-fiche" ${agGo(e)}>${t("ag_full_sheet")}${agIco("chevr",16,2)}</a></div>
+   ${isStaff()?`<div class="ag-pstaff">${evStaffBtns(e,"sm")}</div>`:""}</div>
   </div>`;
 }
 function agPick(k){
@@ -3121,7 +3154,7 @@ function vEvent(){
   }
   const mapHref=e.lieu?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.lieu)}`:"";
   const head=`<div class="ev3-head">${dateHTML}<div class="ev3-id"><div class="ag-tags" style="${agTC(e.type)}"><span class="ag-chip">${esc(agTypeName(e.type))}</span><span>${esc(agAccess(e))}</span></div><h1 class="ev3-h1">${esc(T(e.title))}</h1>${e.lieu?`<p class="ev3-where"><span>${agIco("pin",17)}${esc(T(e.lieu))}</span><a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">${t("ag_map")}${agIco("ext",15)}</a></p>`:""}</div></div>`;
-  const staff=(isStaff()||canEditSG)?`<div class="ev3-staff">${isStaff()?(e.conference_id?`<button class="btn ghost sm" onclick="go('conferences')">${t("cf_edit_in")}</button>`:`<button class="btn ghost sm" onclick="editEvent(${id})">${t("edit")}</button><button class="btn danger sm" onclick="delEventFromView(${id},this)">${t("del")}</button>`):""}${canEditSG?`<button class="btn ghost sm" onclick="editStudyGuide(${id})">${t("sg_edit")}</button>`:""}</div>`:"";
+  const staff=(isStaff()||canEditSG)?`<div class="ev3-staff">${evStaffBtns(e,"sm","delEventFromView")}${canEditSG?`<button class="btn ghost sm" onclick="editStudyGuide(${id})">${t("sg_edit")}</button>`:""}</div>`:"";
 
   const sgTitle=esc(T(e.study_guide_title||t("sg_box")));
   const docs=(sgHref||canEditSG)?`<section><h2 class="agh ev3-h2">${t("ag_docs")}</h2>${
@@ -3275,9 +3308,14 @@ Object.assign(AGI,{
   bed:'<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5.5-5.5L6 20"/>',
   star:'<path d="M12 3.6l2.6 5.2 5.8.9-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.9z"/>',
-  x:'<path d="M6 6l12 12M18 6L6 18"/>'
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  edit:'<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'
 });
-Object.assign(I18N.fr,{ag_mr_up:"{u} à venir",
+Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec la souris ou le doigt",sig_clear:"Effacer",sig_import:"Importer une image",
+  sig_note:"Elle s'affiche à la fin de ta biographie. Tu peux aussi importer une photo de ta signature sur papier blanc : le fond est retiré.",
+  sig_cleared:"Signature effacée : elle sera retirée à l'enregistrement.",sig_imported:"Image importée.",sig_alt:"Signature de {n}",
+  sig_sql:"La signature n'a pas pu être enregistrée : le code SQL des signatures n'a pas encore été lancé dans Supabase.",
+  ag_mr_up:"{u} à venir",
   cf_nav:"Conférences",cf_sub:"Les conférences en 2027 : inscris-toi, et retrouve ici tes infos de voyage si tu es sélectionné·e.",
   cf_add:"Ajouter une conférence",cf_new_t:"Nouvelle conférence",cf_edit_t:"Modifier la conférence",
   cf_f_name:"Nom de la conférence",cf_f_city:"Ville ou lieu",cf_f_start:"Premier jour",cf_f_end:"Dernier jour",
@@ -3319,7 +3357,11 @@ Object.assign(I18N.fr,{ag_mr_up:"{u} à venir",
   up_e_big:"Photo trop lourde, même réduite (5 Mo au maximum).",up_e_bucket:"Le stockage des photos n'est pas encore activé : lance conferences.sql dans Supabase.",
   up_e_rights:"Seuls les membres du Bureau peuvent envoyer des photos.",
   lb_prev:"Photo précédente",lb_next:"Photo suivante",lb_close:"Fermer",lb_cap:"{t}, photo {i} sur {n}"});
-Object.assign(I18N.en,{ag_mr_up:"{u} upcoming",
+Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with your mouse or finger",sig_clear:"Clear",sig_import:"Import an image",
+  sig_note:"It appears at the end of your biography. You can also import a photo of your signature on white paper: the background is removed.",
+  sig_cleared:"Signature cleared: it will be removed when you save.",sig_imported:"Image imported.",sig_alt:"Signature of {n}",
+  sig_sql:"The signature couldn't be saved: the signatures SQL hasn't been run in Supabase yet.",
+  ag_mr_up:"{u} upcoming",
   cf_nav:"Conferences",cf_sub:"This season's conferences: sign up, and find your travel details here once you're selected.",
   cf_add:"Add a conference",cf_new_t:"New conference",cf_edit_t:"Edit the conference",
   cf_f_name:"Conference name",cf_f_city:"City or venue",cf_f_start:"First day",cf_f_end:"Last day",
@@ -3917,7 +3959,7 @@ function openLeadBio(id){
       <span class="tag">${esc(leadTag(m))}</span>
       <h3 style="margin-top:8px">${esc(protectProperNames(m.name))}</h3>
       ${p&&role?`<p class="ld-pole">${esc(poleName(p))}</p>`:""}
-      <div class="bio-text">${esc(m.bio?T(m.bio):t("no_bio"))}</div>
+      <div class="bio-text">${esc(m.bio?T(m.bio):t("no_bio"))}${sigShow(m)}</div>
       <div class="bio-footer">
         <div class="bio-actions">
           ${canEditLead(m)?`<button class="btn sm" onclick="editLead(${idArg(m.id)})">${t("edit")}</button>`:""}
@@ -3953,8 +3995,10 @@ function editLead(id,self){
       <div><label>${t("f_linkedin")}</label><input name="linkedin_url" type="text" placeholder="linkedin.com/in/… ou https://…" value="${v("linkedin_url")}"></div>
     </div>
     <label>${t("f_bio_full")}</label><textarea name="bio" rows="6" maxlength="2000">${v("bio")}</textarea>
+    ${sigField(m)}
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
    </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="${m?`openLeadBio(${idArg(m.id)})`:"closeSheet()"}">${m?t("back"):t("cancel")}</button>`);
+  sigInit($("#sheet"));
 }
 async function saveLead(ev,id){
   ev.preventDefault();
@@ -3971,11 +4015,15 @@ async function saveLead(ev,id){
   else if(id==null){row.user_id=S.user.id;const p=D.poles.find(x=>D.myPoleRoles[x.id]==="lead");row.pole_id=p?p.id:null}
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
+    let sig;
+    try{sig=await sigCommit(ev.target)}catch(e){return toast(upErr(e))}
+    if(sig.changed)row.signature_url=sig.url;
     const res=id==null?await sb.from("pole_leads").insert(row).select("id"):await sb.from("pole_leads").update(row).eq("id",id).select("id");
-    if(res.error)return toast(errMsg(res.error));
-    if(!res.data||!res.data.length)return toast(t("admin_only")); /* rien enregistré : on garde les anciennes photos */
+    if(res.error){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(sigErr(res.error)||errMsg(res.error))}
+    if(!res.data||!res.data.length){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(t("admin_only"))} /* rien enregistré : on garde les anciennes photos */
     const old=id!=null?D.leads.find(x=>String(x.id)===String(id)):null;
     if(old)upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&u!==row.photo_url&&u!==row.bio_photo_url),"respos/");
+    if(old&&sig.changed&&old.signature_url&&old.signature_url!==sig.url)upRemove([old.signature_url],"signatures/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
@@ -3986,7 +4034,7 @@ async function delLead(id,btn){
   await withBusy(btn,async()=>{
     const {error}=await sb.from("pole_leads").delete().eq("id",id);
     if(error)return toast(errMsg(error));
-    if(m)upRemove([m.photo_url,m.bio_photo_url],"respos/");
+    if(m){upRemove([m.photo_url,m.bio_photo_url],"respos/");upRemove([m.signature_url],"signatures/")}
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
@@ -4201,10 +4249,97 @@ function boardBioPhoto(m){
   if(key==="come")return "photo_bio_come.jpeg";
   return boardMemberPhoto(m);
 }
-function boardSignaturePdf(m){
-  const raw=m.signature_pdf_url||m.signature_url||"";
-  return raw?safeAsset(raw):null;
+/* ===== Signature électronique des cartes biographie =====
+   Chacun signe au doigt ou à la souris (ou importe une photo de sa signature) dans le formulaire de sa carte.
+   La signature est enregistrée en PNG transparent dans somun-photos/signatures/<compte>/ et s'affiche
+   à la fin du texte de la biographie, dans le même cadre gris. */
+const sigOf=m=>m?safeAsset(m.signature_url):null;
+function sigShow(m){
+  const s=sigOf(m);if(!s)return "";
+  return `<span class="bio-sign"><img src="${esc(s)}" alt="${esc(t("sig_alt",{n:m.name||""}))}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="bio-sign-name">${esc(protectProperNames(m.name||""))}</span></span>`;
 }
+function sigField(m){
+  const cur=sigOf(m)||"";
+  return `<div class="sig-field" data-sig-field>
+    <label>${t("sig_lbl")}</label>
+    <input type="hidden" name="signature_url" value="${esc(cur)}">
+    <div class="sig-pad-wrap${cur?" has-ink":""}"><span class="sig-line"></span>${cur?`<img class="sig-cur" src="${esc(cur)}" alt="">`:""}<span class="sig-ph"${cur?" hidden":""}>${t("sig_ph")}</span><canvas class="sig-pad" aria-label="${esc(t("sig_lbl"))}"></canvas></div>
+    <div class="sig-acts"><button type="button" class="btn ghost sm" data-sig="clear">${t("sig_clear")}</button><button type="button" class="btn ghost sm" data-sig="file">${agIco("image",16)}${t("sig_import")}</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><span class="up-msg" role="status" aria-live="polite"></span></div>
+    <p class="cf-sheet-note">${t("sig_note")}</p>
+  </div>`;
+}
+const SIG_INK=[2,2,89];
+function sigInit(root){
+  const box=root&&root.querySelector("[data-sig-field]");if(!box||box.dataset.ready)return;
+  box.dataset.ready="1";
+  const wrap=box.querySelector(".sig-pad-wrap"),cv=box.querySelector(".sig-pad"),ph=box.querySelector(".sig-ph"),msg=box.querySelector(".up-msg"),file=box.querySelector("input[type=file]");
+  const st={dirty:false,ink:false,pts:[],down:false};box._sig=st;
+  const g=cv.getContext("2d");
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,window.devicePixelRatio||1);if(!r.width)return;
+    const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width===w&&cv.height===h)return;
+    const keep=st.ink?cv.toDataURL():null;cv.width=w;cv.height=h;g.setTransform(d,0,0,d,0,0);
+    if(keep){const im=new Image();im.onload=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(im,0,0,w,h);g.restore()};im.src=keep}};
+  requestAnimationFrame(fit);
+  const startNew=()=>{ /* première trace : la signature actuelle laisse la place */
+    if(!st.dirty){const c=box.querySelector(".sig-cur");if(c)c.remove();st.dirty=true}
+    ph.hidden=true;wrap.classList.add("has-ink");
+  };
+  const pos=ev=>{const r=cv.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top,t:ev.timeStamp||Date.now()}};
+  cv.addEventListener("pointerdown",ev=>{ev.preventDefault();fit();startNew();st.down=true;st.pts=[pos(ev)];try{cv.setPointerCapture(ev.pointerId)}catch(e){}
+    const p=st.pts[0];g.fillStyle=`rgb(${SIG_INK})`;g.beginPath();g.arc(p.x,p.y,1.3,0,Math.PI*2);g.fill();st.ink=true});
+  cv.addEventListener("pointermove",ev=>{if(!st.down)return;ev.preventDefault();
+    const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];
+    list.forEach(e2=>{const p=pos(e2),q=st.pts[st.pts.length-1];if(!q)return;
+      const dist=Math.hypot(p.x-q.x,p.y-q.y);if(dist<0.6)return;
+      const v=dist/Math.max(1,p.t-q.t),w=Math.max(1.2,Math.min(3.4,3.4-v*1.1));
+      const r=st.pts.length>1?st.pts[st.pts.length-2]:q,m1={x:(r.x+q.x)/2,y:(r.y+q.y)/2},m2={x:(q.x+p.x)/2,y:(q.y+p.y)/2};
+      g.strokeStyle=`rgb(${SIG_INK})`;g.lineCap="round";g.lineJoin="round";g.lineWidth=st.lw?st.lw*.6+w*.4:w;st.lw=g.lineWidth;
+      g.beginPath();g.moveTo(m1.x,m1.y);g.quadraticCurveTo(q.x,q.y,m2.x,m2.y);g.stroke();st.pts.push(p);st.ink=true});
+  });
+  const up=()=>{st.down=false;st.pts=[];st.lw=0};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("lostpointercapture",up);
+  box.querySelector('[data-sig="clear"]').onclick=()=>{fit();g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();
+    const c=box.querySelector(".sig-cur");if(c)c.remove();st.dirty=true;st.ink=false;ph.hidden=false;wrap.classList.remove("has-ink");msg.className="up-msg";msg.textContent=t("sig_cleared")};
+  box.querySelector('[data-sig="file"]').onclick=()=>file.click();
+  file.onchange=async()=>{
+    const f=file.files&&file.files[0];file.value="";if(!f)return;
+    if(!/^image\/(png|jpeg|webp)$/.test(f.type))return void(msg.className="up-msg err",msg.textContent=t("up_e_type"));
+    try{
+      fit();const img=await upDecode(f),w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      /* l'encre foncée est gardée, le papier devient transparent */
+      const k=Math.min(1,1400/Math.max(w,h)),tc=document.createElement("canvas");tc.width=Math.max(1,Math.round(w*k));tc.height=Math.max(1,Math.round(h*k));
+      const tg=tc.getContext("2d");tg.drawImage(img,0,0,tc.width,tc.height);if(img.close)img.close();
+      const id=tg.getImageData(0,0,tc.width,tc.height),a=id.data;
+      for(let i=0;i<a.length;i+=4){const lum=.299*a[i]+.587*a[i+1]+.114*a[i+2],al=Math.max(0,Math.min(255,(215-lum)*2.2))*(a[i+3]/255);a[i]=SIG_INK[0];a[i+1]=SIG_INK[1];a[i+2]=SIG_INK[2];a[i+3]=al}
+      tg.putImageData(id,0,0);
+      const r=cv.getBoundingClientRect(),pad=14,sc=Math.min((r.width-2*pad)/tc.width,(r.height-2*pad)/tc.height);
+      g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();
+      startNew();g.drawImage(tc,(r.width-tc.width*sc)/2,(r.height-tc.height*sc)/2,tc.width*sc,tc.height*sc);st.ink=true;
+      msg.className="up-msg ok";msg.textContent=t("sig_imported");
+    }catch(e){msg.className="up-msg err";msg.textContent=t("up_e_type")}
+  };
+}
+/* PNG recadré sur l'encre, ou null si la zone est vide */
+function sigBlob(cv){
+  const w=cv.width,h=cv.height;if(!w||!h)return Promise.resolve(null);
+  const g=cv.getContext("2d"),a=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return Promise.resolve(null);
+  const p=Math.round(Math.max(w,h)*.02),cw=x1-x0+1+2*p,ch=y1-y0+1+2*p,k=Math.min(1,260/ch),o=document.createElement("canvas");
+  o.width=Math.max(1,Math.round(cw*k));o.height=Math.max(1,Math.round(ch*k));
+  const og=o.getContext("2d");og.imageSmoothingQuality="high";og.drawImage(cv,x0-p,y0-p,cw,ch,0,0,o.width,o.height);
+  return new Promise(ok=>o.toBlob(ok,"image/png"));
+}
+/* À l'enregistrement : {changed:false} si on n'a pas touché à la signature, sinon {changed:true,url} (url null = retirée) */
+async function sigCommit(form){
+  const box=form&&form.querySelector("[data-sig-field]"),st=box&&box._sig;
+  if(!st||!st.dirty)return {changed:false};
+  if(!st.ink)return {changed:true,url:null};
+  const b=await sigBlob(box.querySelector(".sig-pad"));if(!b)return {changed:true,url:null};
+  const url=await upImage(new File([b],"signature.png",{type:"image/png"}),`signatures/${S.user.id}`,1600);
+  return {changed:true,url,fresh:true};
+}
+const sigErr=e=>/signature_url/i.test(String((e&&e.message)||""))?t("sig_sql"):null;
 function handleImgError(img){
   const src=img.getAttribute("src")||"";
   if(!img.dataset.fb1&&src.toLowerCase().endsWith(".jpeg")){
@@ -4230,18 +4365,6 @@ function avatarMarkup(src,init,cls,extraCls=""){
     ?`<img class="${esc(fullCls)}" src="${esc(safe)}" alt="${esc(init)}" data-init="${esc(init)}" data-fallback="${hasJpegFallback}" loading="lazy" onerror="handleImgError(this)">`
     :`<div class="${esc(fullCls)}">${esc(init)}</div>`;
 }
-function signatureBlockMarkup(sigUrl){
-  if(!sigUrl)return "";
-  // Vue PDF intégrée en harmonie avec le bloc texte (toolbar masquée si supportée)
-  const viewerUrl=sigUrl.includes("#")?sigUrl:`${sigUrl}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`;
-  return `<div class="bio-signature-box">
-    <div class="bio-signature-frame">
-      <object data="${esc(viewerUrl)}" type="application/pdf" class="bio-signature-pdf" aria-label="Signature">
-        <a href="${esc(sigUrl)}" target="_blank" rel="noopener noreferrer" class="bio-signature-fallback">Voir la signature (PDF) →</a>
-      </object>
-    </div>
-  </div>`;
-}
 function vBureau(){
   if(D.loading)return loadingBox();
   const ordered=sortedBoard();
@@ -4265,7 +4388,6 @@ function openBoardBio(id){
   const m=D.board.find(x=>String(x.id)===String(id));if(!m)return;
   const key=firstKey(m.name);
   const bUrl=boardBioPhoto(m);
-  const sigUrl=boardSignaturePdf(m);
   const init=((m.name||"?").trim()[0]||"?").toUpperCase();
   const roleLabel=T(lang==="fr"?m.role_fr:(m.role_en||m.role_fr));
   const bioText=m.bio?T(m.bio):t("no_bio");
@@ -4290,8 +4412,7 @@ function openBoardBio(id){
     <div class="bio-body">
       <span class="tag">${esc(roleLabel)}</span>
       <h3 style="margin-top:8px">${esc(protectProperNames(m.name))}</h3>
-      <div class="bio-text">${esc(bioText)}</div>
-      ${signatureBlockMarkup(sigUrl)}
+      <div class="bio-text">${esc(bioText)}${sigShow(m)}</div>
       <div class="bio-footer">
         <div class="bio-actions">
           ${isStaff()?`<button class="btn sm" onclick="editBoardBio(${idArg(m.id)})">✏️ ${t("edit_bio_photo")}</button>`:""}
@@ -4332,7 +4453,6 @@ function editBoardBio(id){
   if(!isStaff())return toast(t("admin_only"));
   const m=D.board.find(x=>String(x.id)===String(id));if(!m)return;
   const currentBioPhoto=m.bio_photo_url||boardBioPhoto(m)||"";
-  const currentSig=boardSignaturePdf(m)||"";
   const init=((m.name||"?").trim()[0]||"?").toUpperCase();
   openSheet(`<div class="bio-body" style="margin-top:0;padding-top:22px">
    <h3>✏️ ${esc(protectProperNames(m.name))}</h3>
@@ -4347,21 +4467,13 @@ function editBoardBio(id){
     <label>${t("f_bio_full")}</label>
     <textarea name="bio" rows="6" maxlength="2000" placeholder="${esc(t("f_bio"))}…">${esc(m.bio||"")}</textarea>
 
-    <div class="sig-edit-box">
-      <label for="sigPdfInput">${typeof t==="function"&&t("f_sig_pdf")!=="f_sig_pdf"?t("f_sig_pdf"):"Signature (PDF)"}</label>
-      <input type="hidden" id="sigPdfCurrent" name="signature_pdf_url" value="${esc(currentSig)}">
-      <input id="sigPdfInput" name="signature_pdf_file" type="file" accept="application/pdf,.pdf" onchange="previewSigPdf(this)">
-      <div id="sigPdfStatus" class="mute" style="font-size:12px;margin-top:4px">
-        ${currentSig
-          ?`PDF actuel : <a href="${esc(currentSig)}" target="_blank" rel="noopener noreferrer">Voir la signature</a> · <button type="button" class="link-btn" onclick="clearSigPdf()">Supprimer</button>`
-          :"Aucun PDF sélectionné (format .pdf uniquement)."}
-      </div>
-    </div>
+    ${sigField(m)}
 
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
    </form>
    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="openBoardBio(${idArg(m.id)})">${t("back")}</button>
   </div>`,"bio-sheet");
+  sigInit($("#sheet"));
 }
 
 function previewBioPhoto(val){
@@ -4387,39 +4499,6 @@ function previewBioPhoto(val){
   }
 }
 
-function previewSigPdf(input){
-  const status=$("#sigPdfStatus");
-  if(!status)return;
-  const file=input.files&&input.files[0];
-  if(!file)return;
-  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
-    input.value="";
-    toast("Veuillez sélectionner un fichier PDF.");
-    return;
-  }
-  status.textContent=`Nouveau fichier prêt : ${file.name} (${Math.round(file.size/1024)} Ko)`;
-}
-
-function clearSigPdf(){
-  const hidden=$("#sigPdfCurrent");
-  const input=$("#sigPdfInput");
-  const status=$("#sigPdfStatus");
-  if(hidden)hidden.value="";
-  if(input)input.value="";
-  if(status)status.textContent="La signature sera supprimée à l'enregistrement.";
-}
-
-async function uploadSignaturePdf(file,memberId){
-  const safeName=`sig_${String(memberId).replace(/[^a-zA-Z0-9_-]/g,"")}_${Date.now()}.pdf`;
-  const {error}=await sb.storage.from("signatures").upload(safeName,file,{
-    contentType:"application/pdf",
-    upsert:true
-  });
-  if(error)throw error;
-  const {data}=sb.storage.from("signatures").getPublicUrl(safeName);
-  return data&&data.publicUrl?data.publicUrl:null;
-}
-
 async function saveBoardBio(ev,id){
   ev.preventDefault();
   if(!isStaff())return toast(t("admin_only"));
@@ -4436,32 +4515,15 @@ async function saveBoardBio(ev,id){
     if((rawIg&&!ig)||(rawLi&&!li))return toast(t("e_url"));
     const bio=String(f.get("bio")||"").trim()||null;
 
-    // Gestion du PDF de signature
-    let sigUrl=String(f.get("signature_pdf_url")||"").trim()||null;
-    const sigFile=ev.target.querySelector("#sigPdfInput")?.files?.[0];
-    if(sigFile){
-      if(sigFile.type!=="application/pdf"&&!sigFile.name.toLowerCase().endsWith(".pdf")){
-        return toast("Format PDF requis pour la signature.");
-      }
-      try{
-        sigUrl=await uploadSignaturePdf(sigFile,id);
-      }catch(uploadErr){
-        return toast(errMsg(uploadErr));
-      }
-    }
-
-    const payload={bio,bio_photo_url:bioPhoto,instagram_url:ig,linkedin_url:li,signature_pdf_url:sigUrl};
-    let res=await sb.from("board_members").update(payload).eq("id",id);
-    if(res.error&&/column/i.test(res.error.message||"")){
-      const cur=D.board.find(x=>String(x.id)===String(id))||{};
-      const fallback={bio};
-      if("bio_photo_url" in cur)fallback.bio_photo_url=bioPhoto;
-      if("instagram_url" in cur)fallback.instagram_url=ig;
-      if("linkedin_url" in cur)fallback.linkedin_url=li;
-      if("signature_pdf_url" in cur)fallback.signature_pdf_url=sigUrl;
-      res=await sb.from("board_members").update(fallback).eq("id",id);
-    }
-    if(res.error)return toast(errMsg(res.error));
+    const old=D.board.find(x=>String(x.id)===String(id))||{};
+    let sig;
+    try{sig=await sigCommit(ev.target)}catch(e){return toast(upErr(e))}
+    const payload={bio,bio_photo_url:bioPhoto,instagram_url:ig,linkedin_url:li};
+    if(sig.changed)payload.signature_url=sig.url;
+    const res=await sb.from("board_members").update(payload).eq("id",id).select("id");
+    if(res.error){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(sigErr(res.error)||errMsg(res.error))}
+    if(!res.data||!res.data.length){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(t("admin_only"))}
+    if(sig.changed&&old.signature_url&&old.signature_url!==sig.url)upRemove([old.signature_url],"signatures/");
     await loadPublic();render(true);openBoardBio(id);toast(t("t_ok"));
   });
 }
@@ -5219,7 +5281,7 @@ function adminContent(){
   <h2>${t("existing")}</h2>
   ${D.events.map(e=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
    <span><button class="linkish" onclick="openEvent(${idArg(e.id)})"><b>${esc(T(e.title))}</b></button> <span class="mute">· ${isoDay(e.date)}${e.prix?" · "+e.prix+" €":""}${e.form_url?" · "+t("form_badge"):""}</span></span>
-   <span style="display:flex;gap:6px">${e.conference_id?`<button class="btn ghost sm" onclick="go('conferences')">${t("cf_edit_in")}</button>`:`<button class="btn ghost sm" onclick="editEvent(${idArg(e.id)})">${t("edit")}</button><button class="btn danger sm" onclick="delRow('events',${idArg(e.id)},this)">${t("del")}</button>`}</span></div>`).join("")}
+   <span style="display:flex;gap:6px">${evStaffBtns(e,"sm")}</span></div>`).join("")}
   ${D.news.map(n=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
    <span>📰 ${esc(T(n.title))}</span><span style="display:flex;gap:6px"><button class="btn ghost sm" onclick="editNews(${idArg(n.id)})">${t("edit")}</button><button class="btn danger sm" onclick="delRow('news',${idArg(n.id)},this)">${t("del")}</button></span></div>`).join("")}`;
 }
@@ -5465,11 +5527,13 @@ async function createEventModal(ev){
 }
 function editEvent(id){
   const e=D.events.find(x=>String(x.id)===String(id));if(!e)return;
-  if(e.conference_id){toast(t("cf_ev_managed"));go("conferences");return}
+  if(!isStaff())return toast(t("admin_only"));
+  if(e.conference_id){if(typeof cfFind==="function"&&cfFind(e.conference_id))return cfEdit(e.conference_id);toast(t("cf_ev_managed"));go("conferences");return}
+  const types=["Training","Conférence","Voyage","Visite","Soirée"];if(e.type&&!types.includes(e.type))types.push(e.type);
   openSheet(`<h3>${t("edit_ev")}</h3><form onsubmit="saveEvent(event,${idArg(e.id)})">
     <label>${t("f_title")}</label><input name="title" required maxlength="120" value="${esc(e.title)}">
     <div class="row2">
-     <div><label>${t("f_type")}</label><select name="type">${["Training","Conférence","Voyage","Visite","Soirée"].map(x=>`<option value="${x}" ${e.type===x?"selected":""}>${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
+     <div><label>${t("f_type")}</label><select name="type">${types.map(x=>`<option value="${esc(x)}" ${e.type===x?"selected":""}>${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
      <div><label>${t("f_place")}</label><input name="lieu" required maxlength="120" value="${esc(e.lieu)}"></div>
     </div>
     <div class="row2">
@@ -5482,7 +5546,7 @@ function editEvent(id){
     </div>
     <label>${t("f_slug")}</label><input name="helloasso_slug" value="${esc(e.helloasso_slug||"")}">
     <label>${t("f_form_url")}</label><input name="form_url" type="text" placeholder="https://docs.google.com/forms/…" value="${esc(e.form_url||"")}">
-    <label>${t("f_img")}</label><input name="image_url" type="text" value="${esc(e.image_url||"")}">
+    <label>${t("f_img")}</label><input name="image_url" type="text" placeholder="https://…" value="${esc(e.image_url||"")}">
     <label>${t("f_desc")}</label><textarea name="description" rows="4" maxlength="2000">${esc(e.description||"")}</textarea>
     <label class="inline"><input type="checkbox" name="members_only" ${e.members_only?"checked":""}> ${t("f_members")}</label>
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
@@ -5493,8 +5557,11 @@ async function saveEvent(ev,id){
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
     const row=readEventForm(new FormData(ev.target));if(!row)return;
-    const {error}=await sb.from("events").update(row).eq("id",id);
+    const old=D.events.find(x=>String(x.id)===String(id));
+    const {data,error}=await sb.from("events").update(row).eq("id",id).select("id");
     if(error)return toast(errMsg(error));
+    if(!data||!data.length)return toast(t("admin_only"));
+    if(old&&old.image_url&&old.image_url!==row.image_url)upRemove([old.image_url],"evenements/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
