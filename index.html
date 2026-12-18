@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#020259">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net; form-action 'self'; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'self';">
 <title>SOMUN — Sorbonne Model United Nations</title>
 <meta name="description" content="Sorbonne Model United Nations (SOMUN) : trainings, conférences, voyages et visites. Toute la vie de l'association au même endroit.">
 <meta property="og:type" content="website">
@@ -650,6 +650,18 @@ body.pg3{background:#ECEEF7}
 .bn-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
 .bn-sum{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink);max-width:22em}
 .bn-cta{display:flex;gap:10px;flex-wrap:wrap}
+/* Case « Bonjour » : vidéo YouTube en fond, muette, en boucle, non cliquable */
+.bn-hello.has-vid{position:relative;overflow:hidden;isolation:isolate;background:var(--marine)}
+.bn-hello.has-vid>:not(.bn-vid):not(.bn-vid-shade){position:relative;z-index:2}
+.bn-vid{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;container-type:size;background:var(--marine)}
+.bn-vid iframe{position:absolute;top:50%;left:50%;border:0;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.18);opacity:0;transition:opacity .9s ease .6s}
+.bn-vid iframe.on{opacity:1}
+.bn-vid-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(2,2,89,.62) 0%,rgba(2,2,89,.38) 45%,rgba(2,2,89,.78) 100%)}
+.bn-hello.has-vid .bn-kick{color:var(--or)}
+.bn-hello.has-vid .bn-h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,40,.35)}
+.bn-hello.has-vid .bn-sum{color:rgba(255,255,255,.92)}
+.bn-hello.has-vid .btn:not(.ghost){background:var(--or);border-color:var(--or);color:var(--marine)}
+.bn-hello.has-vid .btn.ghost{border-color:transparent}
 .bn-gold{background:var(--or);border-radius:var(--tile-r);padding:22px;display:flex;align-items:center;gap:16px 22px;flex-wrap:wrap;color:var(--ink)}
 .bn-gold :focus-visible{outline-color:var(--marine)}
 .bn-gold-ico{width:52px;height:52px;border-radius:50%;background:var(--marine);color:var(--or);display:grid;place-items:center;flex:none}
@@ -1667,7 +1679,7 @@ fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",
  ag_other:"Autres",ag_on_form:"Sur formulaire",ag_acc_all:"ouvert à tous",ag_acc_mem:"réservé aux adhérents",ag_acc_form:"inscription sur formulaire",ag_from:"dès {h}",ag_from_to:"du {a} au {b}",ag_days_1:"1 jour",ag_days_n:"{n} jours",
  ag_seats_aria:"{t} places prises sur {n}",ag_seats_aria_you:", dont la tienne",ag_regd_1:"1 inscrit",ag_regd_n:"{n} inscrits",ag_regd_of:"{a} sur {c} places.",ag_gl_1:"1 libre sur {c}",ag_gl_n:"{n} libres sur {c}",ag_free_1:"1 place encore libre",ag_free_n:"{n} places encore libres",ag_leftof_1:"place libre sur {c}",ag_leftof_n:"places libres sur {c}",ag_tkof_1:"inscrit sur {c}",ag_tkof_n:"inscrits sur {c}",ag_seats:"{a}, {b}.",ag_gold_seat:"Ta place est en or.",
  ag_confirmed:"Place confirmée",ag_pay_x:"Payer {p} €",ag_cnt_1:"1 événement",ag_cnt_n:"{n} événements",ag_you_in:"inscription à ton nom",ag_prev:"Mois précédent",ag_nextm:"Mois suivant",ag_yours:"Tes inscriptions",
- ag_season:"Sorbonne Model United Nationsited Nations, Année 2026-2027 {s}",ag_see:"Voir l'agenda",ag_all:"Tout l'agenda",ag_up_1:"1 événement à venir dans ton agenda",ag_up_n:"{n} événements à venir dans ton agenda",ag_pay_1:"1 paiement en attente",ag_pay_n:"{n} paiements en attente",
+ ag_season:"Sorbonne Model United Nations · Saison {s}",ag_see:"Voir l'agenda",ag_all:"Tout l'agenda",ag_up_1:"1 événement à venir dans ton agenda",ag_up_n:"{n} événements à venir dans ton agenda",ag_pay_1:"1 paiement en attente",ag_pay_n:"{n} paiements en attente",
  ag_hold:"Ta place est gardée 2 jours après ta réservation. Règle {p} € sur HelloAsso pour la confirmer.",ag_more_pay_1:"Un autre paiement t'attend dans Mes inscriptions.",ag_more_pay_n:"{n} autres paiements t'attendent dans Mes inscriptions.",ag_pay_btn:"Payer sur HelloAsso",
  ag_join_t:"Adhère pour l'Année 2026-2027 {s}",ag_join_txt:"Ton adhésion t'ouvre les événements réservés aux adhérents.",ag_visit_txt:"Crée ton compte pour t'inscrire aux trainings, conférences, voyages et soirées.",
  ag_next_mine:"Ton prochain rendez-vous",ag_next:"Prochain rendez-vous",ag_held:"Ta place est réservée",ag_held_pend:"Ta place t'attend",ag_sg:"Study guide",ag_ics:"Ajouter à mon calendrier",ag_ics_all:"Tout ajouter au calendrier",ag_ics_none:"Aucune inscription à venir.",
@@ -1750,7 +1762,7 @@ en:{app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN
  ag_other:"Other",ag_on_form:"Via form",ag_acc_all:"open to all",ag_acc_mem:"members only",ag_acc_form:"registration via form",ag_from:"from {h}",ag_from_to:"from {a} to {b}",ag_days_1:"1 day",ag_days_n:"{n} days",
  ag_seats_aria:"{t} of {n} spots taken",ag_seats_aria_you:", including yours",ag_regd_1:"1 registered",ag_regd_n:"{n} registered",ag_regd_of:"{a} out of {c} spots.",ag_gl_1:"1 of {c} left",ag_gl_n:"{n} of {c} left",ag_free_1:"1 spot still free",ag_free_n:"{n} spots still free",ag_leftof_1:"spot left out of {c}",ag_leftof_n:"spots left out of {c}",ag_tkof_1:"registered out of {c}",ag_tkof_n:"registered out of {c}",ag_seats:"{a}, {b}.",ag_gold_seat:"Yours is in gold.",
  ag_confirmed:"Spot confirmed",ag_pay_x:"Pay €{p}",ag_cnt_1:"1 event",ag_cnt_n:"{n} events",ag_you_in:"you're registered",ag_prev:"Previous month",ag_nextm:"Next month",ag_yours:"Your registrations",
- ag_season:"Sorbonne Model United Nationsited Nations, {s} season",ag_see:"See the calendar",ag_all:"Full calendar",ag_up_1:"1 upcoming event in your calendar",ag_up_n:"{n} upcoming events in your calendar",ag_pay_1:"1 payment pending",ag_pay_n:"{n} payments pending",
+ ag_season:"Sorbonne Model United Nations · {s} season",ag_see:"See the calendar",ag_all:"Full calendar",ag_up_1:"1 upcoming event in your calendar",ag_up_n:"{n} upcoming events in your calendar",ag_pay_1:"1 payment pending",ag_pay_n:"{n} payments pending",
  ag_hold:"Your spot is held for 2 days after you book. Pay €{p} on HelloAsso to confirm it.",ag_more_pay_1:"Another payment is waiting in My registrations.",ag_more_pay_n:"{n} other payments are waiting in My registrations.",ag_pay_btn:"Pay on HelloAsso",
  ag_join_t:"Join for the {s} season",ag_join_txt:"Membership opens up the members-only events.",ag_visit_txt:"Create your account to sign up for trainings, conferences, trips and parties.",
  ag_next_mine:"Your next event",ag_next:"Next event",ag_held:"Your spot is reserved",ag_held_pend:"Your spot is waiting",ag_sg:"Study guide",ag_ics:"Add to my calendar",ag_ics_all:"Add all to my calendar",ag_ics_none:"No upcoming registrations.",
@@ -2317,8 +2329,10 @@ function render(keep,instantThumb){
   }
   LAST_VIEW={route,html:viewHtml};
   const kept=keep?keepCollect(appEl):null;
+  const parked=keep?vidPark(appEl):null;
   appEl.innerHTML=`<div class="view ${animCls}">${viewHtml}</div>`;
   if(kept)keepRestore(appEl,kept);
+  if(parked)vidRestore(appEl,parked);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo(0,0);
@@ -2328,6 +2342,40 @@ function render(keep,instantThumb){
    on remet les mêmes balises <img> déjà chargées au lieu de les recréer, sinon les photos (couvertures et vignettes
    des conférences, agenda, Héritage…) clignotent ou repartent de zéro à chaque fois. On garde aussi l'état ouvert
    des blocs repliables (« Conférences passées »), que le re-rendu refermait. */
+/* Vidéo d'accueil (YouTube, lecteur sans cookies). Pas de vidéo si l'appareil demande moins d'animations ou d'économiser les données. */
+const HOME_VIDEO_ID="nAhrIITiTL4";
+function homeVideoOk(){
+  try{
+    if(!HOME_VIDEO_ID)return false;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+    if(navigator.connection&&navigator.connection.saveData)return false;
+    return true;
+  }catch(e){return false}
+}
+function homeVideoHtml(){
+  const id=encodeURIComponent(HOME_VIDEO_ID);
+  const src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&fs=0`;
+  return `<div class="bn-vid" aria-hidden="true"><iframe src="${src}" title="" tabindex="-1" loading="eager" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" onload="this.classList.add('on')"></iframe></div><div class="bn-vid-shade"></div>`;
+}
+/* Chrome sait déplacer une iframe sans la recharger (moveBefore) : la vidéo continue alors pendant les re-rendus */
+function vidPark(root){
+  const holder=document.body;
+  if(!holder||typeof holder.moveBefore!=="function")return [];
+  const out=[];
+  root.querySelectorAll(":scope>.view:not(.view-ghost) .bn-vid iframe").forEach(f=>{try{holder.moveBefore(f,null);f.style.display="none";out.push(f)}catch(e){}});
+  return out;
+}
+function vidRestore(root,parked){
+  if(!parked||!parked.length)return;
+  const fresh=[...root.querySelectorAll(":scope>.view .bn-vid iframe")];
+  parked.forEach(old=>{
+    const n=fresh.find(x=>x.getAttribute("src")===old.getAttribute("src"));
+    if(n&&n.parentNode&&typeof n.parentNode.moveBefore==="function"){
+      try{old.style.display="";n.parentNode.moveBefore(old,n);n.remove();fresh.splice(fresh.indexOf(n),1);return}catch(e){}
+    }
+    old.remove();
+  });
+}
 function keepCollect(root){
   const imgs=new Map(),det=new Map(),n={};
   root.querySelectorAll(":scope>.view:not(.view-ghost) img[src]").forEach(im=>{
@@ -2698,7 +2746,8 @@ function vAccueil(){
   const name=S.user&&S.profile&&S.profile.prenom?protectProperNames(String(S.profile.prenom).trim()):"";
   const h1=S.user?esc(t("hello"))+(name?"<br>"+esc(name):""):esc(t("hero_out"));
   const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):t("hero_sub_out");
-  const hello=`<div class="tile bn-hello">
+  const vid=homeVideoOk();
+  const hello=`<div class="tile bn-hello${vid?" has-vid":""}">${vid?homeVideoHtml():""}
    <div><p class="bn-kick">${esc(t("ag_season",{s:agSeason()}))}</p><h1 class="bn-h1${S.user?(name.length>9?" mid":""):" long"}">${h1}</h1></div>
    <div class="bn-foot"><p class="bn-sum">${esc(sum)}</p><div class="bn-cta"><button class="btn" onclick="go('activites')">${t("ag_see")}</button>${S.user?`<button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`:`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div></div>
   </div>`;
