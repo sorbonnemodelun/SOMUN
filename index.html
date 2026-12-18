@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* ---------- En-tête semi-transparent & lisible ---------- */
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.7);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);border-bottom:1px solid rgba(226,228,242,.65);transition:background .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
-header.scrolled{background:rgba(255,255,255,.86);border-bottom-color:rgba(226,228,242,.95);box-shadow:0 12px 30px -20px rgba(2,2,89,.38)}
+header.scrolled{background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom-color:rgba(226,228,242,.55);box-shadow:0 12px 30px -20px rgba(2,2,89,.38)}
 .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:2px 4px;border-radius:10px;color:var(--bleu);transition:transform .2s var(--ease)}
 .brand:hover{transform:translateY(-1px)}
@@ -72,7 +72,7 @@ header.scrolled .brand img,header.scrolled .mark{transform:scale(.88)}
 
 /* ---------- Menu (ordinateur) ---------- */
 .dnav{--nav-fs:13.5px;--nav-px:15px;position:relative;display:none;align-items:center;gap:2px;padding:4px;border-radius:99px;background:rgba(242,243,250,.78);border:1px solid rgba(226,228,242,.9);isolation:isolate;min-width:0;max-width:100%;transition:background .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
-header.scrolled .dnav{background:rgba(255,255,255,.94);border-color:var(--line);box-shadow:0 3px 10px -6px rgba(2,2,89,.18)}
+header.scrolled .dnav{background:rgba(255,255,255,.6);border-color:rgba(226,228,242,.7);box-shadow:0 3px 10px -6px rgba(2,2,89,.18)}
 .dnav.tight{overflow-x:auto;scrollbar-width:none}
 .dnav.tight::-webkit-scrollbar{display:none}
 .dnav button{position:relative;z-index:1;flex:none;border:0;background:none;margin:0;padding:7px var(--nav-px);font-size:var(--nav-fs);line-height:1.5;color:var(--marine);font-weight:500;cursor:pointer;white-space:nowrap;border-radius:99px;transition:color .2s var(--ease),transform .15s var(--ease)}
@@ -663,6 +663,18 @@ body.on-home header:not(.scrolled){background:transparent;border-bottom-color:tr
 .h2-copy{min-width:0}
 .h2-kick{display:flex;align-items:center;gap:12px;margin:0;font:600 12.5px/1.35 var(--f-texte);letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
 .h2-kick span{width:34px;height:2px;background:currentColor;flex:none;border-radius:2px}
+/* Ligne d'accueil sur la vidéo : pastille sombre pour rester lisible sur le ciel clair */
+.h2-kick.h2-pill{display:inline-block;max-width:100%;padding:9px 16px 9px 13px;border-radius:20px;
+  background:rgba(2,2,60,.62);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px -14px rgba(0,0,30,.6);
+  color:#fff;font:600 13.5px/1.5 var(--f-texte);letter-spacing:.04em;text-transform:none}
+.h2-pill .k-dot{display:inline-block;vertical-align:middle;width:8px;height:8px;margin:-2px 10px 0 0;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px rgba(235,192,0,.22)}
+.h2-pill b{color:var(--or);font-weight:700}
+.h2-pill i{font-style:normal;color:rgba(255,255,255,.55);margin:0 8px}
+.h2-pill .k-s{display:inline;width:auto;height:auto;background:none;border-radius:0;color:rgba(255,255,255,.92)}
+.h2-pill span.nw{display:inline;width:auto;height:auto;background:none;border-radius:0;white-space:nowrap;color:inherit}
+@media(max-width:560px){.h2-kick.h2-pill{font-size:12.5px;letter-spacing:.02em;padding:8px 13px 8px 11px}}
+.h2-b .h2-pill{justify-content:center}.h2-b .h2-kick.h2-pill::after{content:none}
 .h2-title{margin:18px 0 0;font:900 clamp(36px,5.4vw,74px)/1.1 var(--f-marque);letter-spacing:-.012em;color:#fff;text-shadow:0 4px 40px rgba(0,0,30,.35);max-width:13ch;overflow-wrap:anywhere}
 .h2-title em{font-style:normal;color:var(--or)}
 .h2-sub{margin:20px 0 0;max-width:34em;font-size:clamp(15.5px,1.5vw,18px);line-height:1.6;color:rgba(255,255,255,.9)}
@@ -1777,7 +1789,7 @@ fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",
  ag_hold:"Ta place est gardée 2 jours après ta réservation. Règle {p} € sur HelloAsso pour la confirmer.",ag_more_pay_1:"Un autre paiement t'attend dans Mes inscriptions.",ag_more_pay_n:"{n} autres paiements t'attendent dans Mes inscriptions.",ag_pay_btn:"Payer sur HelloAsso",
  ag_join_t:"Adhère pour l'Année 2026-2027 {s}",ag_join_txt:"Ton adhésion t'ouvre les événements réservés aux adhérents.",ag_visit_txt:"Crée ton compte pour t'inscrire aux trainings, conférences, voyages et soirées.",
  ag_next_mine:"Ton prochain rendez-vous",ag_next:"Prochain rendez-vous",ag_held:"Ta place est réservée",ag_held_pend:"Ta place t'attend",ag_sg:"Study guide",ag_ics:"Ajouter à mon calendrier",ag_ics_all:"Tout ajouter au calendrier",ag_ics_none:"Aucune inscription à venir.",
- ag_ribbon_t:"Le programme en un coup d'œil",ag_ribbon_s:"Une ligne par type d'activité, un trait par événement.",ag_ribbon_me:"Les traits cerclés d'or sont tes inscriptions.",ag_today:"aujourd'hui, {d}",h2_prog:"Cette saison à SOMUN",h2_disc:"Découvrir",h2_agenda:"L'agenda",ag_odj:"À l'ordre du jour",ag_news_all:"Toutes les actualités",ag_aside:"Calendrier et actualités",
+ ag_ribbon_t:"Le programme en un coup d'œil",ag_ribbon_s:"Une ligne par type d'activité, un trait par événement.",ag_ribbon_me:"Les traits cerclés d'or sont tes inscriptions.",ag_today:"aujourd'hui, {d}",h2_prog:"Cette année à SOMUN",h2_disc:"Découvrir",h2_agenda:"L'agenda",ag_odj:"À l'ordre du jour",ag_news_all:"Toutes les actualités",ag_aside:"Calendrier et actualités",
  ag_sub:"Tous les événements de l'année 2026-2027 {s}.",ag_search:"Un événement, un lieu…",ag_view:"Affichage",ag_filter:"Filtrer les événements",ag_month:"Mois",ag_list:"Liste",ag_months:"Mois de l'année",ag_trips:"Voyages et conférences",ag_past_t:"Événements passés",
  ag_msum:"{c} ce mois-ci",ag_mmine_1:", dont 1 à ton nom",ag_mmine_n:", dont {n} à ton nom",ag_mnone:"Rien de prévu ce mois-ci.",ag_this_month:"Aujourd'hui",ag_more_n:"+ {n} autres",agm_more_1:"autre",agm_more_n:"autres",ag_dsum:"{c} ce jour-là",ag_dnone:"Rien de prévu ce jour-là.",ag_full_sheet:"Voir la fiche complète",
  ag_map:"Voir le plan",ag_odj_ev:"Ordre du jour",ag_docs:"Documents de séance",ag_sg_go:"Ouvrir le document",ag_sg_locked:"Il s'ouvre dès que ta place est confirmée.",ag_sg_none:"Pas encore de study guide pour cet événement.",
@@ -1860,7 +1872,7 @@ en:{app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN
  ag_hold:"Your spot is held for 2 days after you book. Pay €{p} on HelloAsso to confirm it.",ag_more_pay_1:"Another payment is waiting in My registrations.",ag_more_pay_n:"{n} other payments are waiting in My registrations.",ag_pay_btn:"Pay on HelloAsso",
  ag_join_t:"Join for the {s} season",ag_join_txt:"Membership opens up the members-only events.",ag_visit_txt:"Create your account to sign up for trainings, conferences, trips and parties.",
  ag_next_mine:"Your next event",ag_next:"Next event",ag_held:"Your spot is reserved",ag_held_pend:"Your spot is waiting",ag_sg:"Study guide",ag_ics:"Add to my calendar",ag_ics_all:"Add all to my calendar",ag_ics_none:"No upcoming registrations.",
- ag_ribbon_t:"The season at a glance",ag_ribbon_s:"One row per type of activity, one mark per event.",ag_ribbon_me:"Marks circled in gold are your registrations.",ag_today:"today, {d}",h2_prog:"This season at SOMUN",h2_disc:"Discover",h2_agenda:"Calendar",ag_odj:"On the agenda",ag_news_all:"All news",ag_aside:"Calendar and news",
+ ag_ribbon_t:"The season at a glance",ag_ribbon_s:"One row per type of activity, one mark per event.",ag_ribbon_me:"Marks circled in gold are your registrations.",ag_today:"today, {d}",h2_prog:"This year at SOMUN",h2_disc:"Discover",h2_agenda:"Calendar",ag_odj:"On the agenda",ag_news_all:"All news",ag_aside:"Calendar and news",
  ag_sub:"Every event of the {s} season.",ag_search:"An event, a venue…",ag_view:"View",ag_filter:"Filter events",ag_month:"Month",ag_list:"List",ag_months:"Months of the season",ag_trips:"Trips and conferences",ag_past_t:"Past events",
  ag_msum:"{c} this month",ag_mmine_1:", 1 of them yours",ag_mmine_n:", {n} of them yours",ag_mnone:"Nothing planned this month.",ag_this_month:"Today",ag_more_n:"+ {n} more",agm_more_1:"more",agm_more_n:"more",ag_dsum:"{c} that day",ag_dnone:"Nothing planned that day.",ag_full_sheet:"See full details",
  ag_map:"See the map",ag_odj_ev:"Agenda",ag_docs:"Session documents",ag_sg_go:"Open the document",ag_sg_locked:"It unlocks once your spot is confirmed.",ag_sg_none:"No study guide for this event yet.",
@@ -2842,7 +2854,7 @@ function vAccueil(){
   const pend=mineUp.filter(e=>D.myRegs[e.id]==="pending"&&agPaid(e));
   const name=S.user&&S.profile&&S.profile.prenom?protectProperNames(String(S.profile.prenom).trim()):"";
   const title=esc(t("hero_out"));
-  const kick=(S.user&&name?esc(t("hello"))+" "+esc(name)+" · ":"")+esc(t("ag_season",{s:agSeason()}));
+  const kick=S.user&&name?`<b>${esc(t("hello"))} ${esc(name)}</b>`:"";
   const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):t("hero_sub_out");
   let gold="";
   if(pend.length){
@@ -2908,7 +2920,7 @@ function vAccueil(){
     ${homeVideoHtml()}
     <div class="h2-hero-in">
      <div class="h2-copy">
-      <p class="h2-kick"><span></span>${kick}</p>
+      ${kick?`<p class="h2-kick h2-pill"><span class="k-dot" aria-hidden="true"></span>${kick}</p>`:""}
       <h1 class="h2-title">${title}</h1>
       <p class="h2-sub">${esc(sum)}</p>
       <div class="bn-cta h2-cta">${cta}</div>
