@@ -22,8 +22,8 @@
 <meta name="apple-mobile-web-app-title" content="SOMUN">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=league-spartan:600,700,800|poppins:400,500,600,700|simonetta:900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=league-spartan:600,700,800|poppins:400,500,600,700|simonetta:900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=league-spartan:600,700,800|poppins:400,500,600,700|merriweather:700,900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=league-spartan:600,700,800|poppins:400,500,600,700|merriweather:700,900&display=swap"></noscript>
 <style>
 :root{
   --bleu:#00008E;--or:#EBC000;--marine:#020259;--rouge:#C12A3A;
@@ -37,7 +37,7 @@
   --shadow-lg:0 20px 44px rgba(2,2,89,.14);
   --f-titre:"League Spartan",system-ui,sans-serif;
   --f-texte:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-marque:"Simonetta",Georgia,serif;
+  --f-marque:"Merriweather",Georgia,serif;
   --navy:var(--bleu);--gold:var(--or);--navy-soft:var(--bleu-soft);--gold-soft:var(--or-soft);--ok:var(--bleu)
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -650,6 +650,91 @@ body.pg3{background:#ECEEF7}
 .bn-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
 .bn-sum{margin:0;font-size:16.5px;line-height:1.5;color:var(--ink);max-width:22em}
 .bn-cta{display:flex;gap:10px;flex-wrap:wrap}
+/* ===== ACCUEIL « PANTHÉON » : vidéo plein écran, typographie de la marque, pierre chaude ===== */
+body.pg3.on-home{background:#F4EFE6;overflow-x:clip}
+body.on-home header:not(.scrolled){background:transparent;border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home2 .h2-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);
+  margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) 0;min-height:max(640px,100svh);display:flex;flex-direction:column;justify-content:flex-end}
+.home2 .h2-hero.is-member{min-height:max(580px,88svh)}
+.h2-hero .vid-shade{background:
+  linear-gradient(180deg,rgba(2,2,40,.5) 0%,rgba(2,2,40,0) 18%,rgba(2,2,60,0) 46%,rgba(2,2,72,.66) 78%,rgba(2,2,89,.95) 100%),
+  linear-gradient(90deg,rgba(2,2,60,.36) 0%,rgba(2,2,60,0) 58%)}
+.h2-hero-in{position:relative;z-index:2;max-width:1120px;width:100%;margin:0 auto;padding:calc(var(--hdr-h,72px) + 40px) 18px 40px;display:grid;gap:26px;align-items:end}
+.h2-copy{min-width:0}
+.h2-kick{display:flex;align-items:center;gap:12px;margin:0;font:600 12.5px/1.35 var(--f-texte);letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
+.h2-kick span{width:34px;height:2px;background:currentColor;flex:none;border-radius:2px}
+.h2-title{margin:18px 0 0;font:900 clamp(36px,5.4vw,74px)/1.1 var(--f-marque);letter-spacing:-.012em;color:#fff;text-shadow:0 4px 40px rgba(0,0,30,.35);max-width:13ch;overflow-wrap:anywhere}
+.h2-title em{font-style:normal;color:var(--or)}
+.h2-sub{margin:20px 0 0;max-width:34em;font-size:clamp(15.5px,1.5vw,18px);line-height:1.6;color:rgba(255,255,255,.9)}
+.h2-cta{margin-top:26px}
+.h2-cta .btn:not(.ghost){background:var(--or);border-color:var(--or);color:var(--marine)}
+.h2-cta .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.h2-cta .btn.ghost:hover{background:#fff;color:var(--marine);border-color:#fff}
+.home2 .nx-glass{background:rgba(6,6,70,.44);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 70px -30px rgba(0,0,30,.7)}
+.home2 .nx-glass .hero-globe{display:none}
+.home2 .nx-glass .bn-num{font-size:clamp(96px,24vw,150px)}
+.h2-scroll{position:absolute;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:rgba(255,255,255,.82);font:600 11px/1 var(--f-texte);letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.h2-scroll i{display:block;width:1px;height:34px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,0));transform-origin:top;animation:h2drop 1.9s ease-in-out infinite}
+@keyframes h2drop{0%{transform:scaleY(0);opacity:0}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(14px);opacity:0}}
+.h2-gold{margin-top:22px}
+.h2-sec{margin-top:60px;scroll-margin-top:calc(var(--hdr-h,72px) + 16px)}
+.h2-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.h2-kick.dark{color:#8C6E00}
+.h2-h{margin:12px 0 0;font:900 clamp(28px,3.8vw,46px)/1.14 var(--f-marque);color:var(--marine);letter-spacing:-.005em}
+.home2 .about{margin-top:60px}
+.home2 .about>h2{font:900 clamp(26px,3.5vw,42px)/1.15 var(--f-marque);color:var(--marine)}
+.home2 .tile{box-shadow:0 1px 2px rgba(60,40,0,.05),0 18px 40px -32px rgba(60,40,0,.35)}
+@media(min-width:960px){
+  .h2-hero-in{grid-template-columns:minmax(0,1fr) 410px;gap:48px;padding-bottom:104px}
+}
+@media(max-width:959px){
+  .home2 .h2-hero,.home2 .h2-hero.is-member{min-height:0}
+  .h2-copy{min-height:calc(74svh - var(--hdr-h,72px));display:flex;flex-direction:column;justify-content:flex-end}
+  .h2-scroll{display:none}
+}
+@media(prefers-reduced-motion:reduce){.h2-scroll i{animation:none}}
+/* Bandeau du prochain rendez-vous (variante A) */
+.nx-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px 28px;padding:18px 22px;border-radius:22px;
+  background:rgba(6,6,70,.42);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.18)}
+.nx-s-date{display:flex;align-items:center;gap:12px}
+.nx-s-num{font:800 64px/.8 var(--f-titre);color:var(--or);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.nx-s-dl{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:rgba(255,255,255,.78)}
+.nx-s-dl b{font:800 20px/1 var(--f-titre);color:#fff;letter-spacing:-.02em}
+.nx-s-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nx-s-lbl{font-size:13px;font-weight:600;color:rgba(255,255,255,.74);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-s-title{font:800 clamp(20px,2.2vw,28px)/1.08 var(--f-titre);color:#fff;text-decoration:none;letter-spacing:-.02em}
+a.nx-s-title:hover{text-decoration:underline;text-decoration-color:var(--or)}
+.nx-s-place{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:rgba(255,255,255,.78)}
+.nx-s-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:820px){.nx-strip{grid-template-columns:auto minmax(0,1fr)}.nx-s-acts{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:560px){.nx-strip{grid-template-columns:1fr;gap:14px;padding:16px}.nx-s-num{font-size:52px}}
+/* A : vidéo plein écran, texte et bandeau en bas */
+.h2-a .h2-hero{min-height:max(680px,100svh)}
+.h2-a .h2-hero-in{grid-template-columns:minmax(0,1fr)!important;gap:30px;padding-bottom:96px}
+.h2-a .h2-title{max-width:16ch}
+/* B : vidéo plein écran, titre monumental centré, carte du rendez-vous juste dessous */
+.h2-b .h2-hero{min-height:max(680px,100svh);justify-content:center}
+.h2-b .h2-hero-in{grid-template-columns:minmax(0,1fr)!important;justify-items:center;text-align:center;padding-bottom:120px}
+.h2-b .h2-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.h2-b .h2-kick{justify-content:center}.h2-b .h2-kick::after{content:"";width:34px;height:2px;background:currentColor;border-radius:2px}
+.h2-b .h2-title{max-width:16ch;margin-inline:auto;font-size:clamp(40px,6.4vw,92px)}
+.h2-b .h2-sub{margin-inline:auto}.h2-b .h2-cta{justify-content:center}
+.h2-b .h2-hero .vid-shade{background:radial-gradient(ellipse at 50% 55%,rgba(2,2,60,.18) 0%,rgba(2,2,60,.55) 70%,rgba(2,2,70,.8) 100%),linear-gradient(180deg,rgba(2,2,40,.5) 0%,rgba(2,2,40,0) 22%,rgba(2,2,89,.55) 100%)}
+.h2-under{position:relative;z-index:3;margin-top:-90px;max-width:760px;margin-inline:auto}
+.h2-under .bn-next.nx-glass{background:var(--marine)}
+/* C : vidéo dans un grand cadre arrondi, carte vitrée à droite */
+.h2-c .h2-hero{margin:calc(-24px - var(--hdr-h,72px) + var(--hdr-h,72px) + 6px) 0 0;border-radius:34px;min-height:max(640px,calc(100svh - var(--hdr-h,72px) - 40px))}
+.h2-c .h2-hero-in{padding-top:70px}
+@media(max-width:959px){
+  .h2-a .h2-hero,.h2-b .h2-hero{min-height:100svh}
+  .h2-a .h2-copy{min-height:0}
+  .h2-a .h2-hero-in{padding-bottom:32px}
+  .h2-b .h2-hero-in{padding-bottom:70px}
+  .h2-under{margin-top:-60px}
+  .h2-c .h2-hero{border-radius:26px;min-height:0}
+}
 /* Vidéo du Panthéon : grande bannière pour les visiteurs, fond de la case « Bonjour » pour les membres */
 .vid-wrap{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--marine) center/cover no-repeat}
 .vid-wrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -1693,7 +1778,7 @@ fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",
  ag_hold:"Ta place est gardée 2 jours après ta réservation. Règle {p} € sur HelloAsso pour la confirmer.",ag_more_pay_1:"Un autre paiement t'attend dans Mes inscriptions.",ag_more_pay_n:"{n} autres paiements t'attendent dans Mes inscriptions.",ag_pay_btn:"Payer sur HelloAsso",
  ag_join_t:"Adhère pour l'Année 2026-2027 {s}",ag_join_txt:"Ton adhésion t'ouvre les événements réservés aux adhérents.",ag_visit_txt:"Crée ton compte pour t'inscrire aux trainings, conférences, voyages et soirées.",
  ag_next_mine:"Ton prochain rendez-vous",ag_next:"Prochain rendez-vous",ag_held:"Ta place est réservée",ag_held_pend:"Ta place t'attend",ag_sg:"Study guide",ag_ics:"Ajouter à mon calendrier",ag_ics_all:"Tout ajouter au calendrier",ag_ics_none:"Aucune inscription à venir.",
- ag_ribbon_t:"Le programme en un coup d'œil",ag_ribbon_s:"Une ligne par type d'activité, un trait par événement.",ag_ribbon_me:"Les traits cerclés d'or sont tes inscriptions.",ag_today:"aujourd'hui, {d}",ag_odj:"À l'ordre du jour",ag_news_all:"Toutes les actualités",ag_aside:"Calendrier et actualités",
+ ag_ribbon_t:"Le programme en un coup d'œil",ag_ribbon_s:"Une ligne par type d'activité, un trait par événement.",ag_ribbon_me:"Les traits cerclés d'or sont tes inscriptions.",ag_today:"aujourd'hui, {d}",h2_prog:"Cette saison à SOMUN",h2_disc:"Découvrir",h2_agenda:"L'agenda",ag_odj:"À l'ordre du jour",ag_news_all:"Toutes les actualités",ag_aside:"Calendrier et actualités",
  ag_sub:"Tous les événements de l'année 2026-2027 {s}.",ag_search:"Un événement, un lieu…",ag_view:"Affichage",ag_filter:"Filtrer les événements",ag_month:"Mois",ag_list:"Liste",ag_months:"Mois de l'année",ag_trips:"Voyages et conférences",ag_past_t:"Événements passés",
  ag_msum:"{c} ce mois-ci",ag_mmine_1:", dont 1 à ton nom",ag_mmine_n:", dont {n} à ton nom",ag_mnone:"Rien de prévu ce mois-ci.",ag_this_month:"Aujourd'hui",ag_more_n:"+ {n} autres",agm_more_1:"autre",agm_more_n:"autres",ag_dsum:"{c} ce jour-là",ag_dnone:"Rien de prévu ce jour-là.",ag_full_sheet:"Voir la fiche complète",
  ag_map:"Voir le plan",ag_odj_ev:"Ordre du jour",ag_docs:"Documents de séance",ag_sg_go:"Ouvrir le document",ag_sg_locked:"Il s'ouvre dès que ta place est confirmée.",ag_sg_none:"Pas encore de study guide pour cet événement.",
@@ -1776,7 +1861,7 @@ en:{app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN
  ag_hold:"Your spot is held for 2 days after you book. Pay €{p} on HelloAsso to confirm it.",ag_more_pay_1:"Another payment is waiting in My registrations.",ag_more_pay_n:"{n} other payments are waiting in My registrations.",ag_pay_btn:"Pay on HelloAsso",
  ag_join_t:"Join for the {s} season",ag_join_txt:"Membership opens up the members-only events.",ag_visit_txt:"Create your account to sign up for trainings, conferences, trips and parties.",
  ag_next_mine:"Your next event",ag_next:"Next event",ag_held:"Your spot is reserved",ag_held_pend:"Your spot is waiting",ag_sg:"Study guide",ag_ics:"Add to my calendar",ag_ics_all:"Add all to my calendar",ag_ics_none:"No upcoming registrations.",
- ag_ribbon_t:"The season at a glance",ag_ribbon_s:"One row per type of activity, one mark per event.",ag_ribbon_me:"Marks circled in gold are your registrations.",ag_today:"today, {d}",ag_odj:"On the agenda",ag_news_all:"All news",ag_aside:"Calendar and news",
+ ag_ribbon_t:"The season at a glance",ag_ribbon_s:"One row per type of activity, one mark per event.",ag_ribbon_me:"Marks circled in gold are your registrations.",ag_today:"today, {d}",h2_prog:"This season at SOMUN",h2_disc:"Discover",h2_agenda:"Calendar",ag_odj:"On the agenda",ag_news_all:"All news",ag_aside:"Calendar and news",
  ag_sub:"Every event of the {s} season.",ag_search:"An event, a venue…",ag_view:"View",ag_filter:"Filter events",ag_month:"Month",ag_list:"List",ag_months:"Months of the season",ag_trips:"Trips and conferences",ag_past_t:"Past events",
  ag_msum:"{c} this month",ag_mmine_1:", 1 of them yours",ag_mmine_n:", {n} of them yours",ag_mnone:"Nothing planned this month.",ag_this_month:"Today",ag_more_n:"+ {n} more",agm_more_1:"more",agm_more_n:"more",ag_dsum:"{c} that day",ag_dnone:"Nothing planned that day.",ag_full_sheet:"See full details",
  ag_map:"See the map",ag_odj_ev:"Agenda",ag_docs:"Session documents",ag_sg_go:"Open the document",ag_sg_locked:"It unlocks once your spot is confirmed.",ag_sg_none:"No study guide for this event yet.",
@@ -2300,6 +2385,8 @@ let LAST_VIEW={route:null,html:null};
 function render(keep,instantThumb){
   document.documentElement.lang=lang;
   document.body.classList.toggle("pg3",Boolean(configured)&&["accueil","activites","event","conferences","histoire"].includes(route));
+  document.body.classList.toggle("on-home",Boolean(configured)&&route==="accueil");
+  {const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdr-h",hd.offsetHeight+"px")}
   $("#langbtn").textContent=lang==="fr"?"EN":"FR";
   const fl=[],cMail=cfg("contact_email")||DEFAULT_CONTACT,ig=normalizeUrl(cfg("instagram_url"),"instagram"),li=normalizeUrl(cfg("linkedin_url"),"linkedin");
   if(cMail)fl.push(`<a href="mailto:${esc(cMail)}">${t("contact")}</a>`);
@@ -2747,22 +2834,17 @@ function agRibbonHTML(){
   </section>`;
 }
 
-/* --- Accueil --- */
+/* Mise en page de l'accueil : "a" plein écran + bandeau, "b" titre centré, "c" cadre arrondi */
+let HOME_VARIANT="c";
+/* --- Accueil : la vidéo du Panthéon en plein écran, le prochain rendez-vous posé dessus, puis toute la saison --- */
 function vAccueil(){
   if(D.loading)return loadingBox();
   const up=agUpcoming(),mineUp=S.user?up.filter(e=>D.myRegs[e.id]):[];
   const pend=mineUp.filter(e=>D.myRegs[e.id]==="pending"&&agPaid(e));
   const name=S.user&&S.profile&&S.profile.prenom?protectProperNames(String(S.profile.prenom).trim()):"";
-  const h1=S.user?esc(t("hello"))+(name?"<br>"+esc(name):""):esc(t("hero_out"));
+  const title=esc(t("hero_out"));
+  const kick=(S.user&&name?esc(t("hello"))+" "+esc(name)+" · ":"")+esc(t("ag_season",{s:agSeason()}));
   const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):t("hero_sub_out");
-  const hero=S.user?"":`<section class="hero-vid has-vid">${homeVideoHtml()}<div class="hero-vid-in">
-    <p class="bn-kick">${esc(t("ag_season",{s:agSeason()}))}</p><h1>${esc(t("hero_out"))}</h1><p class="sub">${esc(t("hero_sub_out"))}</p>
-    <div class="bn-cta"><button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="go('login')">${t("login")}</button></div>
-  </div></section>`;
-  const hello=`<div class="tile bn-hello has-vid">${homeVideoHtml()}
-   <div><p class="bn-kick">${esc(t("ag_season",{s:agSeason()}))}</p><h1 class="bn-h1${S.user?(name.length>9?" mid":""):" long"}">${h1}</h1></div>
-   <div class="bn-foot"><p class="bn-sum">${esc(sum)}</p><div class="bn-cta"><button class="btn" onclick="go('activites')">${t("ag_see")}</button>${S.user?`<button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`:`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div></div>
-  </div>`;
   let gold="";
   if(pend.length){
     const e=pend[0],more=pend.length-1;
@@ -2773,9 +2855,9 @@ function vAccueil(){
     gold=`<div class="bn-gold"><span class="bn-gold-ico">${agIco("user",24,2)}</span><div class="bn-gold-txt"><p class="bn-gold-t">${esc(t("join_t"))}</p><p>${esc(t("ag_visit_txt"))}</p></div><button class="btn" onclick="go('adherer')">${t("join")}</button></div>`;
   }
   const nx=mineUp[0]||up[0];
-  let next;
+  let next,strip=`<div class="nx-strip"><div class="nx-s-main"><span class="nx-s-lbl">${t("ag_next")}</span><span class="nx-s-title">${t("no_events")}</span></div><div class="nx-s-acts"><button class="btn gold" onclick="go('activites')">${t("ag_see")}</button></div></div>`;
   if(!nx){
-    next=`<article class="bn-next" aria-labelledby="bn-next-h"><div class="hero-globe" aria-hidden="true"></div><h2 class="agh bn-next-lbl" id="bn-next-h">${t("ag_next")}</h2><p class="bn-empty">${t("no_events")}</p><div class="bn-acts"><button class="btn gold" onclick="go('activites')">${t("ag_see")}</button></div></article>`;
+    next=`<article class="bn-next nx-glass" aria-labelledby="bn-next-h"><div class="hero-globe" aria-hidden="true"></div><h2 class="agh bn-next-lbl" id="bn-next-h">${t("ag_next")}</h2><p class="bn-empty">${t("no_events")}</p><div class="bn-acts"><button class="btn gold" onclick="go('activites')">${t("ag_see")}</button></div></article>`;
   }else{
     const st=D.myRegs[nx.id],s=isoDay(nx.date),f=agEnd(nx),multi=f>s,id=idArg(nx.id);
     const num=multi?`${dd(s).getDate()}–${dd(f).getDate()}`:String(dd(s).getDate());
@@ -2792,7 +2874,13 @@ function vAccueil(){
     else if(nx.conference_id)acts=`<button class="btn gold" onclick="go('conferences')">${t("cf_see")}</button>`+ics;
     else if(safeUrl(nx.form_url))acts=`<button class="btn gold" onclick="openFormEvent(${id})">${t("ag_form_btn")}${agIco("ext",16)}</button>`+ics;
     else acts=(left>0?`<button class="btn gold" onclick="openReg(${id})">${agPaid(nx)?t("go_pay"):t("reg")}</button>`:"")+ics;
-    next=`<article class="bn-next" aria-labelledby="bn-next-h">
+    strip=`<div class="nx-strip">
+      <div class="nx-s-date"><span class="nx-s-num">${num}</span><span class="nx-s-dl"><b>${esc(wd)}</b><span>${esc(my)}${time?" · "+esc(time):""}</span></span></div>
+      <div class="nx-s-main"><span class="nx-s-lbl">${st?t("ag_next_mine"):t("ag_next")} · <span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></span>
+        <a class="nx-s-title" ${agGo(nx)}>${esc(T(nx.title))}</a>${nx.lieu?`<span class="nx-s-place">${agIco("pin",15)}${esc(T(nx.lieu))}</span>`:""}</div>
+      <div class="nx-s-acts">${acts}</div>
+    </div>`;
+    next=`<article class="bn-next nx-glass" aria-labelledby="bn-next-h">
      <div class="hero-globe" aria-hidden="true"></div>
      <div class="bn-next-top"><h2 class="agh bn-next-lbl" id="bn-next-h">${st?t("ag_next_mine"):t("ag_next")}</h2><span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></div>
      <div class="bn-date"><span class="sr">${esc(multi?t("ag_from_to",{a:long(s),b:long(f)}):long(s))}${time?", "+esc(time):""}</span><span class="bn-num${multi?" rng":""}" aria-hidden="true">${num}</span><span class="bn-dl" aria-hidden="true"><span class="bn-wd">${esc(wd)}</span><span class="bn-my">${esc(my)}</span>${time?`<span class="bn-time">${agIco("clock",20,2)}${esc(time)}</span>`:""}</span></div>
@@ -2810,11 +2898,35 @@ function vAccueil(){
    ${D.news.length?`<ul>${D.news.slice(0,2).map(n=>`<li><a class="t" href="#actus" onclick="event.preventDefault();go('actus')">${esc(T(n.title))}</a>${n.body?`<p>${esc(agExcerpt(T(n.body),140))}</p>`:""}</li>`).join("")}</ul>`:`<p class="mute" style="margin:6px 0 14px">${t("no_news")}</p>`}
    ${D.news.length?`<div class="bn-news-more"><a class="ag-link" href="#actus" onclick="event.preventDefault();go('actus')">${t("ag_news_all")}${agIco("chevr",16,2)}</a></div>`:""}
   </div>`;
-  return `<div class="v3 v3-page bn-page">
-   ${S.user?`<section class="bn"><div class="bn-left">${hello}${gold}</div>${next}</section>`:`${hero}<section class="bn bn-vis">${next}${gold?`<div class="bn-left">${gold}</div>`:""}</section>`}
+  const cta=S.user
+    ?`<button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`
+    :`<button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="go('adherer')">${t("join")}</button>`;
+  const V=HOME_VARIANT;
+  const inHero=V==="a"?strip:V==="c"?next:"";
+  const below=V==="b"?`<div class="h2-under">${next}</div>`:"";
+  return `<div class="v3 v3-page bn-page home2 h2-${V}">
+   <section class="h2-hero">
+    ${homeVideoHtml()}
+    <div class="h2-hero-in">
+     <div class="h2-copy">
+      <p class="h2-kick"><span></span>${kick}</p>
+      <h1 class="h2-title">${title}</h1>
+      <p class="h2-sub">${esc(sum)}</p>
+      <div class="bn-cta h2-cta">${cta}</div>
+     </div>
+     ${inHero}
+    </div>
+    <a class="h2-scroll" href="#h2-prog" onclick="event.preventDefault();document.getElementById('h2-prog').scrollIntoView({behavior:'smooth'})"><span>${t("h2_disc")}</span><i></i></a>
+   </section>
+   ${below}
+   ${gold?`<div class="h2-gold">${gold}</div>`:""}
    ${S.user?"":aboutBlock()}
-   ${agRibbonHTML()}
-   <section class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${news}</aside></section>
+   <section class="h2-sec" id="h2-prog">
+    <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("h2_agenda")}</p><h2 class="h2-h">${t("h2_prog")}</h2></div>
+     <a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div>
+    ${agRibbonHTML()}
+    <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${news}</aside></div>
+   </section>
   </div>`;
 }
 function goMyRegs(){
