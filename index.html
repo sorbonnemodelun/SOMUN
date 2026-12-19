@@ -1355,6 +1355,63 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
 .pbg-tools .up-msg{flex-basis:100%;margin:0}
 .pbg-tools .up-msg:empty{display:none}
 .cf-warn-note{color:#8a5a00;background:var(--or-soft);padding:8px 10px;border-radius:10px}
+/* ===== Héritage : frise qui se remplit au défilement, saisons cliquables, photos qui s'ouvrent ===== */
+.hi2{--hp:0}
+.hi2 .hi-rail{position:sticky;top:calc(var(--hdr-h,64px) + 6px);z-index:5;display:flex;gap:6px;margin:18px 0 0;padding:6px;border-radius:99px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(226,228,242,.9);box-shadow:0 10px 26px -18px rgba(2,2,89,.45)}
+.hi2 .hi-rail::-webkit-scrollbar{display:none}
+.hi2 .hi-rail a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:99px;font:700 14px/1 var(--f-titre);letter-spacing:-.01em;color:var(--marine);text-decoration:none;font-variant-numeric:tabular-nums;transition:background .3s var(--ease),color .3s var(--ease)}
+.hi2 .hi-rail a:hover{background:var(--bleu-soft)}
+.hi2 .hi-rail a.on{background:var(--marine);color:var(--or)}
+.hi2 .hi-tl{margin-top:34px}
+.hi2 .hi-tl::before{background:rgba(2,2,89,.1)}
+.hi2 .hi-tl::after{content:"";position:absolute;left:9px;top:10px;width:2px;border-radius:2px;height:calc((100% - 34px) * var(--hp));background:linear-gradient(180deg,var(--or),#d4ab00);box-shadow:0 0 10px rgba(235,192,0,.5)}
+.hi2 .hi-ch{scroll-margin-top:calc(var(--hdr-h,64px) + 74px)}
+.hi2 .hi-mark{z-index:1;background:#fff;box-shadow:0 0 0 5px #ECEEF7,inset 0 0 0 3px rgba(2,2,89,.18);transition:background .4s var(--ease),box-shadow .4s var(--ease),transform .4s var(--ease)}
+.hi2 .hi-ch.past .hi-mark,.hi2 .hi-ch.on .hi-mark{background:var(--or);box-shadow:0 0 0 5px #ECEEF7}
+.hi2 .hi-ch.on .hi-mark{transform:scale(1.25);box-shadow:0 0 0 5px #ECEEF7,0 0 0 11px rgba(235,192,0,.22)}
+.hi2 .hi-year{transition:color .4s var(--ease)}
+.hi2 .hi-ch:not(.on):not(.past) .hi-y1{color:rgba(2,2,89,.38)}
+.hi2 .hi-card{position:relative;overflow:hidden}
+.hi2 .hi-ghost{position:absolute;right:-6px;bottom:-26px;font:800 150px/1 var(--f-titre);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(2,2,89,.07);pointer-events:none;user-select:none;transform:translateY(calc(var(--gy,0) * 1px));z-index:0}
+.hi2 .hi-card>:not(.hi-ghost){position:relative;z-index:1}
+.hi2 .hi-ph button{clip-path:inset(0 round 18px)}
+/* Apparition : seulement quand le script a pris la main (sans lui, tout reste visible) */
+.hi-js .hi2 .hi-ch:not(.in) .hi-card{opacity:0;transform:translateY(34px)}
+.hi-js .hi2 .hi-ch:not(.in) .hi-ph button{clip-path:inset(14% 10% 14% 10% round 18px)}
+.hi-js .hi2 .hi-ch:not(.in) .hi-ph img{transform:scale(1.18)}
+.hi-js .hi2 .hi-ch:not(.in) .hi-year{opacity:0;transform:translateX(-14px)}
+.hi2 .hi-card{transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.hi2 .hi-ph button{transition:clip-path 1.1s .15s var(--ease)}
+.hi2 .hi-ph img{transition:transform 1.4s .15s var(--ease)}
+.hi2 .hi-year{transition:opacity .7s .1s var(--ease),transform .7s .1s var(--ease),color .4s var(--ease)}
+.hi2 .hi-ch.seen .hi-card,.hi2 .hi-ch.seen .hi-ph button,.hi2 .hi-ch.seen .hi-ph img,.hi2 .hi-ch.seen .hi-year{transition:none}
+.hi2 .hi-end{position:relative;padding:4px 0 8px 38px;font:700 15px/1.4 var(--f-titre);color:var(--marine)}
+.hi2 .hi-end::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;border:2px dashed var(--or)}
+.hi2 .hi-end span{display:block;font:400 14px/1.5 var(--f-texte);color:var(--mute)}
+@media(min-width:760px){
+  .hi2 .hi-tl::after{left:157px}
+  .hi2 .hi-end{padding-left:184px}.hi2 .hi-end::before{left:151px}
+  .hi2 .hi-ch.one.flip .hi-card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .hi2 .hi-ch.one.flip .hi-ph{grid-row:1;grid-column:1}
+  .hi2 .hi-ch.one.flip .hi-main{grid-column:2}
+  .hi2 .hi-ghost{font-size:220px;bottom:-40px}
+  .hi2 .hi-ch.one.flip .hi-ghost{right:auto;left:-10px}
+}
+@media(max-width:759px){
+  .hi2 .hi-rail{margin-left:-4px;margin-right:-4px}
+  .hi2 .hi-ch.one .hi-card{display:flex;flex-direction:column}
+  .hi2 .hi-ch.one .hi-ph{order:-1;margin:-22px -20px 18px}
+  .hi2 .hi-ch.one .hi-ph button{border-radius:0;clip-path:none}
+  .hi-js .hi2 .hi-ch:not(.in) .hi-ph button{clip-path:none}
+  .hi2 .hi-ch.one .hi-ph button{aspect-ratio:16/11}
+  .hi2 .hi-ghost{font-size:110px;bottom:-16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hi-js .hi2 .hi-ch:not(.in) .hi-card,.hi-js .hi2 .hi-ch:not(.in) .hi-year{opacity:1;transform:none}
+  .hi-js .hi2 .hi-ch:not(.in) .hi-ph button{clip-path:inset(0 round 18px)}
+  .hi-js .hi2 .hi-ch:not(.in) .hi-ph img{transform:none}
+  .hi2 .hi-ghost{transform:none}
+}
 </style>
 </head>
 <body>
@@ -4076,29 +4133,7 @@ function hiPeriod(p){
   const m=String(p||"").trim().match(/^(\d{4})\s*[-–—/]\s*(\d{2,4})$/);
   return m?`<span class="hi-y1">${esc(m[1])}</span><span class="hi-y2">–${esc(m[2])}</span>`:`<span class="hi-y1${String(p||"").trim().length>6?" long":""}">${esc(String(p||"").trim())}</span>`;
 }
-function vHistoire(){
-  if(D.loading)return loadingBox();
-  const can=canEditHistory()&&!XT.histMissing,list=hiSorted();
-  const head=`<div class="ag-head"><div><h1 class="ag-h1">${t("hist_nav")}</h1><p class="ag-sub">${esc(t("hist_sub"))}</p></div>${can&&list.length?`<div class="ag-tools"><button class="btn" onclick="hiEdit()">+ ${t("hist_add")}</button></div>`:""}</div>`;
-  const warn=XT.histMissing&&canEditHistory()?`<div class="cf-warn">${t("hist_missing")}</div>`:"";
-  const body=list.length?`<ol class="hi-tl">${list.map(c=>hiChapter(c,can)).join("")}</ol>`
-    :(XT.histMissing&&canEditHistory()?"":`<div class="tile hi-empty"><p>${t(can?"hist_none_edit":"hist_none")}</p>${can?`<button class="btn" onclick="hiEdit()">+ ${t("hist_add")}</button>`:""}</div>`);
-  return `<div class="v3 v3-page hi-page">${head}${warn}${body}</div>`;
-}
-function hiChapter(c,can){
-  const ph=hiPhotos(c),caps=Array.isArray(c.captions)?c.captions:[],id=idArg(c.id),title=T(c.title);
-  const paras=String(T(c.body)||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
-  const figs=ph.map((u,k)=>`<figure><button type="button" onclick="hiLb(${id},${k})" aria-label="${esc(t("cf_ph_open",{i:k+1,n:ph.length}))}"><img src="${esc(u)}" alt="${esc(caps[k]?T(caps[k]):"")}" loading="lazy"></button>${caps[k]?`<figcaption>${esc(T(caps[k]))}</figcaption>`:""}</figure>`).join("");
-  return `<li class="hi-ch${ph.length===2?" two":ph.length?" one":""}" aria-labelledby="hi-t-${sid(c.id)}">
-   <span class="hi-mark" aria-hidden="true"></span>
-   <p class="hi-year">${hiPeriod(c.period)}</p>
-   <article class="tile hi-card">
-    <div class="hi-main"><h2 class="hi-t" id="hi-t-${sid(c.id)}">${esc(title)}</h2>${paras?`<div class="hi-text">${paras}</div>`:""}</div>
-    ${figs?`<div class="hi-ph">${figs}</div>`:""}
-    ${can?`<div class="hi-staff"><button class="btn ghost xs" onclick="hiEdit(${id})">${t("edit")}</button><button class="btn danger xs" onclick="hiDelete(${id},this)">${t("del")}</button></div>`:""}
-   </article>
-  </li>`;
-}
+/* vHistoire et hiChapter : voir le bloc « Héritage : frise animée » en fin de script */
 function hiLb(id,k){const c=D.history.find(x=>String(x.id)===String(id));if(c)lbShow(hiPhotos(c),k,`${T(c.title)} (${String(c.period||"").trim()})`)}
 let HIP={list:[],caps:[],orig:[],added:[],busy:false,slot:0}; /* photos du formulaire ouvert */
 function hiEdit(id){
@@ -6034,8 +6069,6 @@ document.addEventListener("pointerout",e=>{
   if(hero&&(!e.relatedTarget||!hero.contains(e.relatedTarget)))setHeroTilt(hero,0,0);
 },{passive:true});
 
-init();
-
 /* ===== Correctifs de décembre 2026 : liens des conférences, classement du jeu ROP, photos de fond ===== */
 Object.assign(I18N.fr,{
   cf_link_hidden:"Un lien d'inscription est enregistré mais le site ne peut pas le lire : lance le correctif SQL somun-correctifs.sql dans Supabase. Laisse ce champ vide pour le conserver.",
@@ -6117,6 +6150,84 @@ async function pbgRemove(page,btn){
   });
 }
 
+/* ===== Héritage : frise animée (saisons cliquables, ligne dorée qui suit la lecture, photos qui s'ouvrent) ===== */
+Object.assign(I18N.fr,{hist_rail:"Aller à une saison",hist_now:"Saison en cours : {s}",hist_now_s:"Le prochain chapitre s'écrit cette année."});
+Object.assign(I18N.en,{hist_rail:"Jump to a season",hist_now:"Current season: {s}",hist_now_s:"The next chapter is being written this year."});
+const HI_SEEN=new Set();
+function hiShort(p){const m=String(p||"").trim().match(/^(\d{4})\s*[-–—/]\s*(\d{2,4})$/);return m?`${m[1]}–${m[2].slice(-2)}`:String(p||"").trim()}
+function vHistoire(){
+  if(D.loading)return loadingBox();
+  const can=canEditHistory()&&!XT.histMissing,list=hiSorted();
+  const head=`<div class="ag-head"><div><h1 class="ag-h1">${t("hist_nav")}</h1><p class="ag-sub">${esc(t("hist_sub"))}</p></div>${can&&list.length?`<div class="ag-tools"><button class="btn" onclick="hiEdit()">+ ${t("hist_add")}</button></div>`:""}</div>`;
+  const warn=XT.histMissing&&canEditHistory()?`<div class="cf-warn">${t("hist_missing")}</div>`:"";
+  const rail=list.length>1?`<nav class="hi-rail" aria-label="${esc(t("hist_rail"))}">${list.map(c=>`<a href="#hi-c-${sid(c.id)}" data-hi="${esc(sid(c.id))}" onclick="event.preventDefault();hiJump('${esc(sid(c.id))}')">${esc(hiShort(c.period))}</a>`).join("")}</nav>`:"";
+  const season=typeof agSeason==="function"?agSeason():"";
+  const end=list.length&&season?`<p class="hi-end">${esc(t("hist_now",{s:season}))}<span>${esc(t("hist_now_s"))}</span></p>`:"";
+  let n=0;
+  const body=list.length?`${rail}<ol class="hi-tl">${list.map(c=>hiChapter(c,can,hiPhotos(c).length===1&&(n++%2===1))).join("")}</ol>${end}`
+    :(XT.histMissing&&canEditHistory()?"":`<div class="tile hi-empty"><p>${t(can?"hist_none_edit":"hist_none")}</p>${can?`<button class="btn" onclick="hiEdit()">+ ${t("hist_add")}</button>`:""}</div>`);
+  return `<div class="v3 v3-page hi-page hi2">${head}${warn}${body}</div>`;
+}
+function hiChapter(c,can,flip){
+  const ph=hiPhotos(c),caps=Array.isArray(c.captions)?c.captions:[],id=idArg(c.id),title=T(c.title),k=sid(c.id);
+  const paras=String(T(c.body)||"").split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
+  const figs=ph.map((u,i)=>`<figure><button type="button" onclick="hiLb(${id},${i})" aria-label="${esc(t("cf_ph_open",{i:i+1,n:ph.length}))}"><img src="${esc(u)}" alt="${esc(caps[i]?T(caps[i]):"")}" loading="lazy"></button>${caps[i]?`<figcaption>${esc(T(caps[i]))}</figcaption>`:""}</figure>`).join("");
+  const y=(String(c.period||"").match(/\d{4}/)||[""])[0];
+  const seen=HI_SEEN.has(k)?" in seen":"";
+  return `<li class="hi-ch${ph.length===2?" two":ph.length?" one":""}${flip?" flip":""}${seen}" id="hi-c-${k}" data-hi="${esc(k)}" aria-labelledby="hi-t-${k}">
+   <span class="hi-mark" aria-hidden="true"></span>
+   <p class="hi-year">${hiPeriod(c.period)}</p>
+   <article class="tile hi-card">
+    ${y?`<span class="hi-ghost" aria-hidden="true">${esc(y)}</span>`:""}
+    <div class="hi-main"><h2 class="hi-t" id="hi-t-${k}">${esc(title)}</h2>${paras?`<div class="hi-text">${paras}</div>`:""}</div>
+    ${figs?`<div class="hi-ph">${figs}</div>`:""}
+    ${can?`<div class="hi-staff"><button class="btn ghost xs" onclick="hiEdit(${id})">${t("edit")}</button><button class="btn danger xs" onclick="hiDelete(${id},this)">${t("del")}</button></div>`:""}
+   </article>
+  </li>`;
+}
+let HI_IO=null,HI_RAF=0;
+const hiCalm=()=>Boolean(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function hiJump(k){
+  const el=document.getElementById("hi-c-"+k);if(!el)return;
+  el.scrollIntoView({behavior:hiCalm()?"auto":"smooth",block:"start"});
+}
+function hiAfterRender(){
+  if(HI_IO){HI_IO.disconnect();HI_IO=null}
+  const page=document.querySelector("#app>.view:not(.view-ghost) .hi2");
+  if(route!=="histoire"||!page)return;
+  if(!hiCalm()&&"IntersectionObserver" in window){
+    document.documentElement.classList.add("hi-js");
+    HI_IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");HI_SEEN.add(e.target.dataset.hi);HI_IO.unobserve(e.target)}}),{rootMargin:"0px 0px -12% 0px",threshold:.12});
+    page.querySelectorAll(".hi-ch:not(.in)").forEach(li=>HI_IO.observe(li));
+  }else page.querySelectorAll(".hi-ch").forEach(li=>li.classList.add("in"));
+  hiOnScroll();
+}
+function hiOnScroll(){
+  if(HI_RAF)return;
+  HI_RAF=requestAnimationFrame(()=>{
+    HI_RAF=0;
+    if(route!=="histoire")return;
+    const page=document.querySelector("#app>.view:not(.view-ghost) .hi2"),tl=page&&page.querySelector(".hi-tl");if(!tl)return;
+    const vh=window.innerHeight,r=tl.getBoundingClientRect(),line=vh*.55;
+    page.style.setProperty("--hp",Math.max(0,Math.min(1,(line-r.top)/Math.max(1,r.height))).toFixed(4));
+    const chs=[...tl.querySelectorAll(".hi-ch")];let cur=null;
+    chs.forEach(li=>{const b=li.getBoundingClientRect();if(b.top<line)cur=li;
+      if(!hiCalm()){const g=li.querySelector(".hi-ghost");if(g)g.style.setProperty("--gy",((b.top+b.height/2-vh/2)*-.12).toFixed(1))}});
+    if(!cur&&chs.length&&chs[0].getBoundingClientRect().top<vh)cur=chs[0];
+    chs.forEach(li=>{li.classList.toggle("on",li===cur);li.classList.toggle("past",Boolean(cur)&&chs.indexOf(li)<chs.indexOf(cur))});
+    const rail=page.querySelector(".hi-rail");
+    if(rail){
+      rail.querySelectorAll("a").forEach(a=>{const on=Boolean(cur)&&a.dataset.hi===cur.dataset.hi;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
+      const a=rail.querySelector("a.on");
+      if(a&&rail.scrollWidth>rail.clientWidth){const want=a.offsetLeft-(rail.clientWidth-a.offsetWidth)/2;if(Math.abs(rail.scrollLeft-want)>4)rail.scrollTo({left:want,behavior:hiCalm()?"auto":"smooth"})}
+    }
+  });
+}
+window.addEventListener("scroll",hiOnScroll,{passive:true});
+window.addEventListener("resize",hiOnScroll,{passive:true});
+
+/* Démarrage du site : en dernier, une fois tout le code ci-dessus chargé */
+init();
 </script>
 </body>
 </html>
