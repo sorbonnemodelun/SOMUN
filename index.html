@@ -1432,7 +1432,7 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
   linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,40,0) 20%,rgba(2,2,70,0) 42%,rgba(2,2,89,.42) 70%,rgba(2,2,89,.5) 86%,rgba(2,2,89,.25) 100%),
   linear-gradient(90deg,rgba(2,2,60,.32) 0%,rgba(2,2,60,0) 60%)}
 .home2 .h2-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(1% + var(--hs,0)*12%),rgba(244,239,230,.85) calc(5% + var(--hs,0)*38%),rgba(244,239,230,0) calc(16% + var(--hs,0)*70%))}
+  opacity:calc(var(--hs,0)*4);background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--hs,0)*13%),rgba(244,239,230,.85) calc(var(--hs,0)*43%),rgba(244,239,230,0) calc(4% + var(--hs,0)*82%))}
 .home2 .h2-hero-in{opacity:calc(1 - var(--hs,0)*.9);transform:translate3d(0,calc(var(--hs,0)*-30px),0)}
 .home2 .h2-scroll{z-index:3;opacity:calc(1 - var(--hs,0)*2)}
 @media(max-width:959px){.home2 .h2-hero-in{padding-bottom:72px}}
@@ -6253,14 +6253,21 @@ window.addEventListener("scroll",hiOnScroll,{passive:true});
 window.addEventListener("resize",hiOnScroll,{passive:true});
 
 /* Accueil : la vidéo descend et s'efface au défilement (variable --hs, de 0 à 1) */
-let H2_RAF=0;
+let H2_RAF=0,H2_CUR=0;
 function h2OnScroll(){
   if(H2_RAF)return;
-  H2_RAF=requestAnimationFrame(()=>{
+  H2_RAF=requestAnimationFrame(function step(){
     H2_RAF=0;
     if(route!=="accueil")return;
     const pg=document.querySelector("#app>.view:not(.view-ghost) .home2"),h=pg&&pg.querySelector(".h2-hero");if(!h)return;
-    pg.style.setProperty("--hs",Math.max(0,Math.min(1,scrollY/Math.max(1,h.offsetHeight*.9))).toFixed(3));
+    const target=Math.max(0,Math.min(1,scrollY/Math.max(1,h.offsetHeight*.9)));
+    /* La brume suit le défilement avec un temps de retard : même en descendant vite, elle monte progressivement */
+    const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(calm||pg.style.getPropertyValue("--hs")==="")H2_CUR=target;
+    else H2_CUR+=(target-H2_CUR)*.05;
+    if(Math.abs(target-H2_CUR)<.002)H2_CUR=target;
+    pg.style.setProperty("--hs",H2_CUR.toFixed(3));
+    if(H2_CUR!==target)H2_RAF=requestAnimationFrame(step);
   });
 }
 window.addEventListener("scroll",h2OnScroll,{passive:true});
