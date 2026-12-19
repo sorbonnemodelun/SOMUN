@@ -1426,13 +1426,13 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
   .hi2 .hi-ghost{transform:none}
 }
 /* ===== Accueil : brume. Au défilement, la vidéo se floute et pâlit, et un voile couleur pierre monte du bas ===== */
-.home2 .h2-hero .vid-wrap video{transform:scale(calc(1 + var(--hs,0)*.06));filter:blur(calc(var(--hs,0)*10px)) saturate(calc(1 - var(--hs,0)*.5))}
-.home2 .h2-hero{background:#5b6078}
+.home2 .h2-hero .vid-wrap video{inset:-32px;width:calc(100% + 64px);height:calc(100% + 64px);transform:scale(calc(1 + var(--hs,0)*.06));filter:blur(calc(var(--hs,0)*10px)) saturate(calc(1 - var(--hs,0)*.5))}
+.home2 .h2-hero{background:#F4EFE6}
 .home2 .h2-hero .vid-shade{opacity:calc(1 - var(--hs,0)*.75);background:
   linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,40,0) 20%,rgba(2,2,70,0) 42%,rgba(2,2,89,.42) 70%,rgba(2,2,89,.5) 86%,rgba(2,2,89,.25) 100%),
   linear-gradient(90deg,rgba(2,2,60,.32) 0%,rgba(2,2,60,0) 60%)}
 .home2 .h2-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  opacity:calc(var(--hs,0)*4);background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--hs,0)*13%),rgba(244,239,230,.85) calc(var(--hs,0)*43%),rgba(244,239,230,0) calc(4% + var(--hs,0)*82%))}
+  background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--hs,0)*13%),rgba(244,239,230,.85) calc(var(--hs,0)*43%),rgba(244,239,230,0) calc(var(--hs,0)*95%))}
 .home2 .h2-hero-in{opacity:calc(1 - var(--hs,0)*.9);transform:translate3d(0,calc(var(--hs,0)*-30px),0)}
 .home2 .h2-scroll{z-index:3;opacity:calc(1 - var(--hs,0)*2)}
 @media(max-width:959px){.home2 .h2-hero-in{padding-bottom:72px}}
