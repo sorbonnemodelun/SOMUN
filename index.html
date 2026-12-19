@@ -1425,19 +1425,18 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
   .hi-js .hi2 .hi-ch:not(.in) .hi-ph img{transform:none}
   .hi2 .hi-ghost{transform:none}
 }
-/* ===== Accueil : au défilement, la vidéo du Panthéon se fond dans la page (bleu vers pierre) ===== */
-.home2 .h2-melt{--ov:110px;position:relative;z-index:2;margin:calc(var(--ov) * -1) calc(50% - 50vw) 0;height:clamp(320px,50vh,520px);pointer-events:none;
-  background:linear-gradient(180deg,rgba(2,2,89,0) 0,#020259 var(--ov),#0b1785 calc(var(--ov) + 10%),#2b3ea8 calc(var(--ov) + 24%),#6f82c4 calc(var(--ov) + 40%),#b9bfdc 78%,#e6e2e4 90%,#F4EFE6 100%);
-  background:linear-gradient(in oklab 180deg,rgba(2,2,89,0) 0,#020259 var(--ov),#0b1785 calc(var(--ov) + 10%),#2b3ea8 calc(var(--ov) + 24%),#6f82c4 calc(var(--ov) + 40%),#b9bfdc 78%,#e6e2e4 90%,#F4EFE6 100%)}
-@media(max-width:959px){.home2 .h2-melt{--ov:40px;height:clamp(320px,52vh,460px)}}
-.home2 .h2-melt::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(60% 70% at calc(30% + var(--hs,0)*30%) 45%,rgba(235,192,0,.14),transparent 70%),
-             radial-gradient(50% 60% at calc(75% - var(--hs,0)*25%) 60%,rgba(60,110,255,.2),transparent 70%)}
-.home2 .h2-scroll{z-index:3}
-.home2 .h2-hero .vid-wrap{transform:translate3d(0,calc(var(--hs,0)*14%),0) scale(calc(1 + var(--hs,0)*.1));transform-origin:50% 30%}
-.home2 .h2-hero-in{opacity:calc(1 - var(--hs,0)*.55);transform:translate3d(0,calc(var(--hs,0)*-48px),0)}
-.home2 .h2-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:#020259;opacity:calc(var(--hs,0)*.25)}
-@media(prefers-reduced-motion:reduce){.home2 .h2-hero .vid-wrap,.home2 .h2-hero-in{transform:none;opacity:1}.home2 .h2-hero::after{opacity:0}}
+/* ===== Accueil : brume. Au défilement, la vidéo se floute et pâlit, et un voile couleur pierre monte du bas ===== */
+.home2 .h2-hero .vid-wrap video{transform:scale(calc(1 + var(--hs,0)*.06));filter:blur(calc(var(--hs,0)*10px)) saturate(calc(1 - var(--hs,0)*.5))}
+.home2 .h2-hero{background:#5b6078}
+.home2 .h2-hero .vid-shade{opacity:calc(1 - var(--hs,0)*.75);background:
+  linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,40,0) 20%,rgba(2,2,70,0) 42%,rgba(2,2,89,.42) 70%,rgba(2,2,89,.5) 86%,rgba(2,2,89,.25) 100%),
+  linear-gradient(90deg,rgba(2,2,60,.32) 0%,rgba(2,2,60,0) 60%)}
+.home2 .h2-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(1% + var(--hs,0)*12%),rgba(244,239,230,.85) calc(5% + var(--hs,0)*38%),rgba(244,239,230,0) calc(16% + var(--hs,0)*70%))}
+.home2 .h2-hero-in{opacity:calc(1 - var(--hs,0)*.9);transform:translate3d(0,calc(var(--hs,0)*-30px),0)}
+.home2 .h2-scroll{z-index:3;opacity:calc(1 - var(--hs,0)*2)}
+@media(max-width:959px){.home2 .h2-hero-in{padding-bottom:72px}}
+@media(prefers-reduced-motion:reduce){.home2 .h2-hero .vid-wrap video,.home2 .h2-hero-in{transform:none;filter:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -3058,7 +3057,6 @@ function vAccueil(){
     </div>
     <a class="h2-scroll" href="#h2-prog" onclick="event.preventDefault();document.getElementById('h2-prog').scrollIntoView({behavior:'smooth'})"><span>${t("h2_disc")}</span><i></i></a>
    </section>
-   <div class="h2-melt" aria-hidden="true"></div>
    ${below}
    ${gold?`<div class="h2-gold">${gold}</div>`:""}
    ${S.user?"":aboutBlock()}
@@ -6262,7 +6260,7 @@ function h2OnScroll(){
     H2_RAF=0;
     if(route!=="accueil")return;
     const pg=document.querySelector("#app>.view:not(.view-ghost) .home2"),h=pg&&pg.querySelector(".h2-hero");if(!h)return;
-    pg.style.setProperty("--hs",Math.max(0,Math.min(1,scrollY/Math.max(1,h.offsetHeight))).toFixed(3));
+    pg.style.setProperty("--hs",Math.max(0,Math.min(1,scrollY/Math.max(1,h.offsetHeight*.9))).toFixed(3));
   });
 }
 window.addEventListener("scroll",h2OnScroll,{passive:true});
