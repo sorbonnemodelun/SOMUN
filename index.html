@@ -656,9 +656,22 @@ body.on-home header:not(.scrolled){background:transparent;border-bottom-color:tr
 .home2 .h2-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);
   margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) 0;min-height:max(640px,100svh);display:flex;flex-direction:column;justify-content:flex-end}
 .home2 .h2-hero.is-member{min-height:max(580px,88svh)}
-.h2-hero .vid-shade{background:
-  linear-gradient(180deg,rgba(2,2,40,.5) 0%,rgba(2,2,40,0) 18%,rgba(2,2,60,0) 46%,rgba(2,2,72,.66) 78%,rgba(2,2,89,.95) 100%),
-  linear-gradient(90deg,rgba(2,2,60,.36) 0%,rgba(2,2,60,0) 58%)}
+.h2-hero .vid-shade{overflow:hidden;background:
+  linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,40,0) 20%,rgba(2,2,70,0) 42%,rgba(2,2,89,.5) 72%,rgba(2,2,89,.94) 100%),
+  linear-gradient(90deg,rgba(2,2,60,.32) 0%,rgba(2,2,60,0) 60%)}
+.h2-hero .vid-shade::before,.h2-hero .vid-shade::after{content:"";position:absolute;inset:-35%;pointer-events:none;will-change:transform}
+.h2-hero .vid-shade::before{
+  background:radial-gradient(closest-side at 28% 38%,rgba(24,60,255,.55),transparent 70%),
+             radial-gradient(closest-side at 72% 62%,rgba(0,0,142,.6),transparent 72%),
+             radial-gradient(closest-side at 50% 85%,rgba(0,150,220,.35),transparent 70%);
+  mix-blend-mode:soft-light;filter:blur(30px);animation:h2swim 26s ease-in-out infinite alternate}
+.h2-hero .vid-shade::after{
+  background:radial-gradient(closest-side at 65% 30%,rgba(235,192,0,.22),transparent 70%),
+             radial-gradient(closest-side at 30% 70%,rgba(70,120,255,.28),transparent 70%);
+  mix-blend-mode:screen;filter:blur(40px);opacity:.75;animation:h2swim2 34s ease-in-out infinite alternate}
+@keyframes h2swim{0%{transform:translate3d(-6%,-4%,0) rotate(0deg) scale(1)}50%{transform:translate3d(5%,3%,0) rotate(8deg) scale(1.08)}100%{transform:translate3d(-3%,6%,0) rotate(-6deg) scale(1.04)}}
+@keyframes h2swim2{0%{transform:translate3d(5%,4%,0) rotate(0deg)}50%{transform:translate3d(-6%,-2%,0) rotate(-10deg) scale(1.1)}100%{transform:translate3d(3%,-5%,0) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.h2-hero .vid-shade::before,.h2-hero .vid-shade::after{animation:none}}
 .h2-hero-in{position:relative;z-index:2;max-width:1120px;width:100%;margin:0 auto;padding:calc(var(--hdr-h,72px) + 40px) 18px 40px;display:grid;gap:26px;align-items:end}
 .h2-copy{min-width:0}
 .h2-kick{display:flex;align-items:center;gap:12px;margin:0;font:600 12.5px/1.35 var(--f-texte);letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
@@ -3849,7 +3862,7 @@ async function cfSave(ev,id){
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
     const row=cfRead(new FormData(ev.target));if(!row)return;
-    const g=CFP,send=r=>id!=null?sb.from("conferences").update(r).eq("id",id):sb.from("conferences").insert(r);
+    const g=CFP,send=r=>sb.rpc("somun_conference_save",{p_id:id!=null?id:null,p_row:r});
     row.photos=g.list.slice();
     /* Lien non lu (droits de lecture) et champ laissé vide : on garde celui qui est enregistré */
     const was=id!=null?cfFind(id):null;
@@ -3871,7 +3884,7 @@ async function cfDelete(id,btn){
   if(!confirm(t("cf_confirm_del")))return;
   const ph=cfPhotosOf(cfFind(id));
   await withBusy(btn,async()=>{
-    const {error}=await sb.from("conferences").delete().eq("id",id);
+    const {error}=await sb.rpc("somun_conference_delete",{p_id:id});
     if(error)return toast(errMsg(error));
     upRemove(ph);
     await Promise.all([cfLoad(),loadPublic()]);cfMergeAgenda();render(true);toast(t("t_ok"));
