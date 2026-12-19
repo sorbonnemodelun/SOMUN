@@ -1345,6 +1345,17 @@ header .bar>*{pointer-events:auto}
 .sig-cur{position:absolute;inset:12px 18px 18px;width:calc(100% - 36px);height:calc(100% - 30px);object-fit:contain;object-position:center;mix-blend-mode:multiply;pointer-events:none}
 .sig-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 </style>
+<style id="v5">
+/* ===== Photo de fond des onglets Adhérer et Partenaires (choisie par le Bureau, comme celle du Bureau) ===== */
+body.has-pbg{position:relative}
+body.has-pbg::before{content:"";position:fixed;inset:0;background:var(--pbg) center 30%/cover no-repeat;opacity:.26;z-index:-1;pointer-events:none}
+body.has-pbg footer{background:rgba(2,2,89,.92)}
+.pbg-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:8px 10px 8px 12px;border-radius:14px;background:rgba(255,255,255,.88);border:1px dashed rgba(2,2,89,.22);font-size:13px;color:var(--marine);width:max-content;max-width:100%}
+.pbg-tools .agi{color:var(--bleu)}
+.pbg-tools .up-msg{flex-basis:100%;margin:0}
+.pbg-tools .up-msg:empty{display:none}
+.cf-warn-note{color:#8a5a00;background:var(--or-soft);padding:8px 10px;border-radius:10px}
+</style>
 </head>
 <body>
 <div id="sp"></div>
@@ -2203,7 +2214,7 @@ async function loadPrivate(autoSync=true){
     sb.from("membership_history").select("*").eq("user_id",S.user.id).order("created_at",{ascending:false}),
     sb.from("quiz_progress").select("q_id,attempts,correct,mastered").eq("user_id",S.user.id)
   ]);
-  if(!qz.error)D.quiz=Object.fromEntries((qz.data||[]).map(x=>[x.q_id,{attempts:x.attempts,correct:x.correct,mastered:x.mastered}]));
+  if(!qz.error){D.quiz=Object.fromEntries((qz.data||[]).map(x=>[x.q_id,{attempts:x.attempts,correct:x.correct,mastered:x.mastered}]));qzMergeGuest()}
   D.myPoles=(mp.data||[]).map(x=>x.pole_id);
   D.myPoleRoles=Object.fromEntries((mp.data||[]).map(x=>[x.pole_id,x.role||"member"]));
   D.myRegs=Object.fromEntries((rg.data||[]).map(x=>[x.event_id,x.status]));
@@ -2469,6 +2480,8 @@ function render(keep,instantThumb){
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo(0,0);
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
+  if(typeof pbgSync==="function")pbgSync();
+  if(typeof hiAfterRender==="function")hiAfterRender();
 }
 /* Re-rendu sur place (en anglais, à chaque lot de traductions qui arrive ; ou après un rechargement des données) :
    on remet les mêmes balises <img> déjà chargées au lieu de les recréer, sinon les photos (couvertures et vignettes
@@ -3520,7 +3533,7 @@ const cfDay=v=>{const s=isoDay(v||"");return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:""}
 const cfPast=c=>{const e=cfDay(c.end_date)||cfDay(c.start_date);return Boolean(e)&&e<todayStr()};
 const cfName=m=>m?(`${m.prenom||""} ${m.nom||""}`.trim()||m.email||"?"):"?";
 /* Lien https vers un vrai domaine (le site accepte sinon « drive » ou « pas un lien ») */
-const cfLink=raw=>{const u=normalizeUrl(raw);if(!u)return null;try{return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(new URL(u).hostname)?u:null}catch(e){return null}};
+const cfLink=raw=>{let r=String(raw||"").trim();const m=r.match(/https?:\/\/[^\s<>"']+/i);if(m)r=m[0];r=r.replace(/^http:\/\//i,"https://");const u=normalizeUrl(r);if(!u)return null;try{return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(new URL(u).hostname)?u:null}catch(e){return null}};
 const cfUrl=v=>{const raw=String(v||"").trim();return raw?cfLink(raw):null};
 const cfFind=id=>CF.list.find(x=>String(x.id)===String(id));
 const cfPhotosOf=c=>(c&&Array.isArray(c.photos)?c.photos:[]).map(u=>safeUrl(u)).filter(Boolean);
@@ -3541,7 +3554,12 @@ async function cfLoad(){
       u?sb.from("conference_logistics").select("*"):none
     ]);
     CF.missing=[c,d,l].some(r=>isMissingTableErr(r.error));
-    const full=c.error?[]:(c.data||[]),byId=new Map(full.map(x=>[String(x.id),x]));
+    let full=c.error?[]:(c.data||[]);
+    /* La table renvoie 0 ligne alors que la conférence existe : la règle de lecture de Supabase bloque.
+       On passe alors par somun_conferences_full (correctif SQL), qui applique les mêmes droits que le site. */
+    if(u&&!full.length&&!pub.error&&(pub.data||[]).length){const r=await sb.rpc("somun_conferences_full");if(!r.error&&Array.isArray(r.data))full=r.data;CF.fullFail=Boolean(r.error)}
+    else CF.fullFail=false;
+    const byId=new Map(full.map(x=>[String(x.id),x]));
     CF.list=pub.error?full:(pub.data||[]).map(x=>byId.get(String(x.id))||x); /* sans la fonction (SQL pas lancé) : comme avant */
     CF.deleg=d.error?[]:(d.data||[]);CF.logi=l.error?[]:(l.data||[]);
   }finally{CF.ready=true;CF.busy=false;CF.uid=uid0;cfMergeAgenda()}
@@ -3616,6 +3634,8 @@ function cfCard(c,compact){
    ${!compact&&c.description?`<p class="cf-desc">${esc(T(c.description))}</p>`:""}
    ${!compact&&facts?`<p class="cf-facts">${facts}</p>`:""}
    ${!p&&isStaff()?`<p class="cf-nodate">${t("cf_nodate")}</p>`:""}
+   ${!compact&&isStaff()&&apply&&closed?`<p class="cf-nodate">${t("cf_link_closed")}</p>`:""}
+   ${!compact&&isStaff()&&!apply&&c.has_application?`<p class="cf-nodate">${t("cf_link_hidden")}</p>`:""}
    ${thumbs}
    ${acts?`<div class="cf-acts">${acts}</div>`:""}${staff}
   </div></article>`;
@@ -3710,6 +3730,7 @@ function cfEdit(id){
     <label>${t("cf_f_desc")}</label><textarea name="description" rows="5" maxlength="4000">${v("description")}</textarea>
     <div class="row2"><div><label>${t("cf_f_cost")}</label><input name="cost" maxlength="120" placeholder="${esc(t("cf_f_cost_ph"))}" value="${v("cost")}"></div><div><label>${t("cf_f_seats")}</label><input name="seats" type="number" min="0" value="${c&&c.seats!=null?Number(c.seats):""}"></div></div>
     <label>${t("cf_f_apply")}</label><input name="application_url" type="text" placeholder="https://docs.google.com/forms/…" value="${v("application_url")}">
+    ${c&&!("application_url" in c)?`<p class="cf-sheet-note cf-warn-note">${c.has_application?t("cf_link_hidden"):t("cf_link_unread")}</p>`:""}
     <label>${t("cf_f_deadline")}</label><input name="application_deadline" type="date" value="${c?cfDay(c.application_deadline):""}">
     <label>${t("cf_f_site")}</label><input name="website_url" type="text" placeholder="https://…" value="${v("website_url")}">
     <div class="cf-phset" role="group" aria-labelledby="cfPhL">
@@ -3773,12 +3794,20 @@ async function cfSave(ev,id){
     const row=cfRead(new FormData(ev.target));if(!row)return;
     const g=CFP,send=r=>id!=null?sb.from("conferences").update(r).eq("id",id):sb.from("conferences").insert(r);
     row.photos=g.list.slice();
+    /* Lien non lu (droits de lecture) et champ laissé vide : on garde celui qui est enregistré */
+    const was=id!=null?cfFind(id):null;
+    if(was&&!("application_url" in was)&&!row.application_url)delete row.application_url;
     let {error}=await send(row),noCol=false;
     if(error&&cfNoPhotoCol(error)){noCol=true;delete row.photos;({error}=await send(row))}
     if(error)return toast(errMsg(error));
     upRemove(noCol?g.added:[...g.orig,...g.added].filter(u=>!g.list.includes(u)));
+    const sentLink=row.application_url||null;
     CFP={list:[],orig:[],added:[],busy:false};
-    closeSheet();await Promise.all([cfLoad(),loadPublic()]);cfMergeAgenda();render(true);toast(noCol?t("cf_e_photos_col"):t("t_ok"));
+    closeSheet();await Promise.all([cfLoad(),loadPublic()]);cfMergeAgenda();render(true);
+    const back=id!=null?cfFind(id):null;
+    if(sentLink&&back&&!back.has_application&&!back.application_url)toast(t("cf_link_lost"));
+    else if(sentLink&&back&&!("application_url" in back))toast(t("cf_link_saved_sql"));
+    else toast(noCol?t("cf_e_photos_col"):t("t_ok"));
   });
 }
 async function cfDelete(id,btn){
@@ -4199,7 +4228,7 @@ function vAdherer(){
   else if(hasPaid())action=`<span class="tag free" style="font-size:14px;padding:6px 12px">${t("ha_verified")}</span>${p&&p.paid_until?`<div class="mute" style="margin-top:8px">${t("paid_until",{d:long(p.paid_until)})}</div>`:""}`;
   else if(u)action=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn gold" target="_blank" rel="noopener noreferrer" href="${u}">${t("pay")}</a><button class="btn ghost sm" onclick="withBusy(this,async()=>{await syncCurrentUserMembership();await loadPrivate(false);render(true);toast(hasPaid()?t('ha_verified'):t('t_ok'))})">${t("refresh_status")}</button></div>`;
   else action=`<div class="info" style="margin:0">${t("ha_soon")}</div>`;
-  return `<h1>${t("join_t")}</h1><p class="mute">${t("join_s")}</p>
+  return `<h1>${t("join_t")}</h1><p class="mute">${t("join_s")}</p>${pbgTools("adherer")}
   <div class="plan reveal"><div class="mute">${t("season")}</div>
    <div style="display:flex;justify-content:center;align-items:stretch;gap:14px;flex-wrap:wrap;margin:10px 0 4px">
      <div style="flex:1 1 160px;padding:12px 14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)">
@@ -4542,7 +4571,7 @@ function vPartenaires(){
   if(D.loading)return loadingBox();
   const contact=cfg("contact_email")||DEFAULT_CONTACT,edit=canEditPartners();
   const list=[...D.partners].sort((a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.name||"").localeCompare(String(b.name||""),"fr",{sensitivity:"base"}));
-  return `<div class="part-head"><div><h1>${t("part_t")}</h1><p class="mute">${t("part_s")}</p></div>
+  return `<div class="part-head"><div><h1>${t("part_t")}</h1><p class="mute">${t("part_s")}</p>${pbgTools("partenaires")}</div>
     ${edit?`<button class="btn" onclick="editPartner()">+ ${t("add_partner")}</button>`:""}</div>
   ${list.length?`<div class="partners">${list.map(p=>{
     const logo=safeAsset(p.logo_url);
@@ -5846,7 +5875,7 @@ function vJeu(){
   }).join("")}</div>
   <h2>🏆 ${t("qz_lb")} <button onclick="loadLeaderboard(true)">↻</button></h2>
   <div class="card qz-board">${D.lb===null?`<div class="mute" style="padding:12px">${t("loading")}</div>`:!D.lb.length?`<div class="empty">${t("qz_lb_empty")}</div>`:D.lb.map((r,idx)=>{
-    const me=S.user&&r.user_id===S.user.id,ptsR=Number(r.points)||0,lvR=qzLevel(ptsR),medal=idx===0?"🥇":idx===1?"🥈":idx===2?"🥉":(idx+1);
+    const me=S.user&&r.user_id===S.user.id,ptsR=r.points!=null?Number(r.points)||0:(Number(r.mastered)||0)*10,lvR=qzLevel(ptsR),medal=idx===0?"🥇":idx===1?"🥈":idx===2?"🥉":(idx+1);
     const fullName=protectProperNames(`${r.prenom||""} ${r.nom||""}`.trim()||"Délégué");
     const init=(fullName[0]||"?").toUpperCase();
     return `<div class="qz-row ${me?"me":""}">
@@ -6006,6 +6035,88 @@ document.addEventListener("pointerout",e=>{
 },{passive:true});
 
 init();
+
+/* ===== Correctifs de décembre 2026 : liens des conférences, classement du jeu ROP, photos de fond ===== */
+Object.assign(I18N.fr,{
+  cf_link_hidden:"Un lien d'inscription est enregistré mais le site ne peut pas le lire : lance le correctif SQL somun-correctifs.sql dans Supabase. Laisse ce champ vide pour le conserver.",
+  cf_link_unread:"Le site ne peut pas lire les liens enregistrés (droits de lecture de Supabase) : lance le correctif SQL somun-correctifs.sql.",
+  cf_link_lost:"Le lien n'a pas été gardé par la base de données. Lance le correctif SQL somun-correctifs.sql, puis enregistre à nouveau.",
+  cf_link_saved_sql:"Enregistré. Le lien ne s'affichera qu'une fois le correctif SQL somun-correctifs.sql lancé dans Supabase.",
+  cf_link_closed:"Lien d'inscription masqué : la date limite est passée.",
+  pbg_none:"Pas de photo de fond",pbg_has:"Photo de fond",pbg_add:"Ajouter une photo",pbg_change:"Changer",pbg_remove:"Retirer",
+  pbg_confirm:"Retirer la photo de fond de cette page ?",pbg_done:"Photo de fond enregistrée.",pbg_gone:"Photo de fond retirée."
+});
+Object.assign(I18N.en,{
+  cf_link_hidden:"A sign-up link is saved but the site can't read it: run the somun-correctifs.sql fix in Supabase. Leave this field empty to keep it.",
+  cf_link_unread:"The site can't read saved links (Supabase read rules): run the somun-correctifs.sql fix.",
+  cf_link_lost:"The database didn't keep the link. Run the somun-correctifs.sql fix, then save again.",
+  cf_link_saved_sql:"Saved. The link will only show once the somun-correctifs.sql fix has been run in Supabase.",
+  cf_link_closed:"Sign-up link hidden: the deadline has passed.",
+  pbg_none:"No background photo",pbg_has:"Background photo",pbg_add:"Add a photo",pbg_change:"Change",pbg_remove:"Remove",
+  pbg_confirm:"Remove this page's background photo?",pbg_done:"Background photo saved.",pbg_gone:"Background photo removed."
+});
+
+/* Jeu ROP : la progression jouée sans compte (gardée dans ce navigateur) rejoint le compte à la connexion */
+async function qzMergeGuest(){
+  if(!S.user||!sb)return;
+  const local=ls.get("somun_qz",{}),rows=[];
+  Object.entries(local||{}).forEach(([k,v])=>{
+    const q=Number(k);if(!q||!v)return;
+    const db=D.quiz[q]||{attempts:0,correct:0,mastered:false};
+    const next={attempts:Math.max(db.attempts,Number(v.attempts)||0),correct:Math.max(db.correct,Number(v.correct)||0),mastered:Boolean(db.mastered||v.mastered)};
+    if(next.attempts!==db.attempts||next.correct!==db.correct||next.mastered!==db.mastered){D.quiz[q]=next;rows.push({user_id:S.user.id,q_id:q,...next})}
+  });
+  if(!rows.length){ls.set("somun_qz",{});return}
+  const {error}=await sb.from("quiz_progress").upsert(rows,{onConflict:"user_id,q_id"});
+  if(!error){ls.set("somun_qz",{});D.lb=null}
+}
+
+/* Photo de fond des onglets Adhérer et Partenaires : réglage site_settings, photo dans somun-photos/site/fonds */
+const PBG_KEYS={adherer:"bg_adherer",partenaires:"bg_partenaires"};
+const pbgUrl=page=>{const k=PBG_KEYS[page];return k?safeAsset(cfg(k)):null};
+function pbgSync(){
+  const u=pbgUrl(route);
+  document.body.classList.toggle("has-pbg",Boolean(u));
+  if(u)document.body.style.setProperty("--pbg",`url("${u.replace(/["\\]/g,encodeURIComponent)}")`);
+  else document.body.style.removeProperty("--pbg");
+}
+function pbgTools(page){
+  if(!isStaff()||!PBG_KEYS[page])return "";
+  const cur=pbgUrl(page);
+  return `<div class="pbg-tools">${agIco("image",16)}<span>${t(cur?"pbg_has":"pbg_none")}</span>
+   <button type="button" class="btn ghost xs" id="pbgBtn" onclick="$('#pbgFile').click()">${t(cur?"pbg_change":"pbg_add")}</button>
+   ${cur?`<button type="button" class="btn danger xs" onclick="pbgRemove('${page}',this)">${t("pbg_remove")}</button>`:""}
+   <input type="file" id="pbgFile" accept="${UP_TYPES.join(",")}" hidden onchange="pbgUpload(this,'${page}')">
+   <span class="up-msg" id="pbgMsg" role="status" aria-live="polite"></span></div>`;
+}
+async function pbgSet(page,value){
+  const {error}=await sb.from("site_settings").upsert([{key:PBG_KEYS[page],value}],{onConflict:"key"});
+  return error;
+}
+async function pbgUpload(inp,page){
+  const file=inp.files&&inp.files[0];inp.value="";if(!file||!isStaff())return;
+  const msg=$("#pbgMsg"),btn=$("#pbgBtn"),old=pbgUrl(page);
+  if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
+  try{
+    const u=await upImage(file,"site/fonds",2200);
+    const err=await pbgSet(page,u);
+    if(err){upRemove([u],"site/fonds/");throw err}
+    if(old&&old!==u)upRemove([old],"site/fonds/");
+    await loadPublic();render(true);toast(t("pbg_done"));
+  }catch(e){const m=$("#pbgMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
+  finally{const b=$("#pbgBtn");if(b)b.disabled=false}
+}
+async function pbgRemove(page,btn){
+  if(!isStaff()||!confirm(t("pbg_confirm")))return;
+  const old=pbgUrl(page);
+  await withBusy(btn,async()=>{
+    const err=await pbgSet(page,"");
+    if(err)return toast(errMsg(err));
+    if(old)upRemove([old],"site/fonds/");
+    await loadPublic();render(true);toast(t("pbg_gone"));
+  });
+}
+
 </script>
 </body>
 </html>
