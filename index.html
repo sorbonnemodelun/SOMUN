@@ -1439,17 +1439,20 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
 @media(prefers-reduced-motion:reduce){.home2 .h2-hero .vid-wrap video,.home2 .h2-hero-in{transform:none;filter:none;opacity:1}}
 /* ===== Page Adhérer (parcours en 3 étapes) ===== */
 .adh2{display:grid;gap:22px;padding-bottom:24px}
-.adh2-head{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px);background:var(--marine);color:#fff}
-.adh2-head.has-img::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--adh-img) center 35%/cover no-repeat}
-.adh2-head::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(2,2,89,.94) 0%,rgba(2,2,89,.7) 55%,rgba(2,2,89,.4) 100%)}
-.adh2-head h1{margin:0;font:900 clamp(30px,4.6vw,52px)/1.1 Merriweather,Georgia,serif;color:#fff;max-width:16ch}
-.adh2-head>p{margin:12px 0 0;max-width:34em;font-size:clamp(15px,1.6vw,17px);color:rgba(255,255,255,.9)}
-.adh2-steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
-.adh2-steps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:rgba(255,255,255,.12);font-size:13px;font-weight:500}
-.adh2-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.2);font-size:13px}
+.adh2-head{position:relative;display:grid}
+.adh2-ph{border-radius:28px;aspect-ratio:2.1/1;min-height:300px;background:var(--marine) var(--adh-img,none) center 40%/cover no-repeat;box-shadow:0 30px 60px -40px rgba(2,2,89,.6)}
+.adh2-head:not(.has-img) .adh2-ph{aspect-ratio:auto;min-height:150px;background-image:linear-gradient(120deg,var(--marine),#1b2a9a)}
+.adh2-card{position:relative;margin:-110px 0 0 clamp(14px,4vw,40px);width:min(580px,calc(100% - 28px));padding:clamp(20px,3vw,32px);border-radius:24px;background:#fff;color:var(--marine);box-shadow:0 24px 50px -28px rgba(2,2,89,.45)}
+.adh2-head:not(.has-img) .adh2-card{margin-top:-80px}
+.adh2-card h1{margin:0;font:900 clamp(28px,4.2vw,48px)/1.1 Merriweather,Georgia,serif;color:var(--marine);max-width:16ch}
+.adh2-card>p{margin:12px 0 0;max-width:34em;font-size:clamp(15px,1.6vw,17px);color:var(--mute)}
+@media(max-width:700px){.adh2-ph{aspect-ratio:3/2;min-height:0;border-radius:24px}.adh2-card{margin:-48px 10px 0;width:auto}.adh2-head:not(.has-img) .adh2-ph{min-height:110px}}
+.adh2-steps{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 0;padding:0;list-style:none}
+.adh2-steps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--soft,#f2f3fa);color:var(--marine);font-size:13px;font-weight:500}
+.adh2-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;font-size:13px}
 .adh2-steps li.on{background:var(--or);color:var(--marine)}.adh2-steps li.on b{background:var(--marine);color:var(--or)}
-.adh2-steps li.done b{background:#fff;color:var(--marine)}
-.adh2-head .pbg-tools{margin-top:18px}
+.adh2-steps li.done b{background:var(--marine);color:#fff}
+.adh2-card .pbg-tools{margin-top:18px}
 .adh2-grid{display:grid;gap:18px;align-items:start}
 .adh2-grid>*,.adh2-main>*{min-width:0}
 .adh2-main{display:grid;gap:16px}
@@ -6464,8 +6467,9 @@ function vAdherer(){
    <details><summary>${t("adh_q2")}</summary><p>${esc(t("boursier_note"))}</p></details>
    <details><summary>${t("adh_q3")}</summary><p>${esc(t("adh_a3"))}</p></details></div>`;
   return `<div class="adh2">
-   <header class="adh2-head${img?" has-img":""}"${img?` style="--adh-img:url('${esc(img)}')"`:""}>
-    <h1>${t("adh_t")}</h1><p>${t("adh_s")}</p>${adhSteps(step)}${pbgTools("adherer")}
+      <header class="adh2-head${img?" has-img":""}">
+    <div class="adh2-ph"${img?` style="--adh-img:url('${esc(img)}')" role="img" aria-label="${esc(t("adh_t"))}"`:` aria-hidden="true"`}></div>
+    <div class="adh2-card"><h1>${t("adh_t")}</h1><p>${t("adh_s")}</p>${adhSteps(step)}${pbgTools("adherer")}</div>
    </header>
    <div class="adh2-grid">
     <div class="adh2-main">${step===3?"":gets}${adhConfs()}${step===3?"":faq}</div>
