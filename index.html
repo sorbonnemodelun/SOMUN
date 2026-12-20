@@ -1437,6 +1437,71 @@ body.has-pbg footer{background:rgba(2,2,89,.92)}
 .home2 .h2-scroll{z-index:3;opacity:calc(1 - var(--hs,0)*2)}
 @media(max-width:959px){.home2 .h2-hero-in{padding-bottom:72px}}
 @media(prefers-reduced-motion:reduce){.home2 .h2-hero .vid-wrap video,.home2 .h2-hero-in{transform:none;filter:none;opacity:1}}
+/* ===== Page Adhérer (parcours en 3 étapes) ===== */
+.adh2{display:grid;gap:22px;padding-bottom:24px}
+.adh2-head{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px);background:var(--marine);color:#fff}
+.adh2-head.has-img::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--adh-img) center 35%/cover no-repeat}
+.adh2-head::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(2,2,89,.94) 0%,rgba(2,2,89,.7) 55%,rgba(2,2,89,.4) 100%)}
+.adh2-head h1{margin:0;font:900 clamp(30px,4.6vw,52px)/1.1 Merriweather,Georgia,serif;color:#fff;max-width:16ch}
+.adh2-head>p{margin:12px 0 0;max-width:34em;font-size:clamp(15px,1.6vw,17px);color:rgba(255,255,255,.9)}
+.adh2-steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none}
+.adh2-steps li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:rgba(255,255,255,.12);font-size:13px;font-weight:500}
+.adh2-steps li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.2);font-size:13px}
+.adh2-steps li.on{background:var(--or);color:var(--marine)}.adh2-steps li.on b{background:var(--marine);color:var(--or)}
+.adh2-steps li.done b{background:#fff;color:var(--marine)}
+.adh2-head .pbg-tools{margin-top:18px}
+.adh2-grid{display:grid;gap:18px;align-items:start}
+.adh2-grid>*,.adh2-main>*{min-width:0}
+.adh2-main{display:grid;gap:16px}
+@media(min-width:900px){.adh2-grid{grid-template-columns:minmax(0,1fr) 400px}.adh2-plan{position:sticky;top:calc(var(--hdr-h,64px) + 14px)}}
+.adh2-tile,.adh2-plan{padding:24px;border-radius:26px}
+.adh2 h2::before{display:none}
+.adh2-tile h2,.adh2-plan h2{margin:0 0 14px;font:800 24px/1.1 var(--f-titre);color:var(--marine)}
+.adh2-gets{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.adh2-gets li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.adh2-gets .ib{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--or-soft);color:#8C6E00}
+.adh2-gets b{display:block;color:var(--marine);font-size:15.5px}
+.adh2-gets div>span{color:var(--mute);font-size:14px}
+.adh2-confs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:thin}
+.adh2-conf{flex:none;width:164px;scroll-snap-align:start;border-radius:18px;background:var(--soft,#f2f3fa);padding:14px;text-decoration:none;color:var(--ink,#121238);transition:transform .2s var(--ease)}
+.adh2-conf:hover{transform:translateY(-2px)}
+.adh2-conf .d{display:block;font:800 30px/.9 var(--f-titre);color:var(--bleu);letter-spacing:-.02em}
+.adh2-conf .m{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.adh2-conf b{display:block;margin-top:10px;color:var(--marine);font-size:15px}
+.adh2-conf>span:last-child{font-size:13px;color:var(--mute)}
+.adh2-faq details{border-top:1px solid var(--line);padding:12px 0}
+.adh2-faq details:last-child{border-bottom:1px solid var(--line)}
+.adh2-faq summary{cursor:pointer;font-weight:600;color:var(--marine);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
+.adh2-faq summary::-webkit-details-marker{display:none}
+.adh2-faq summary::after{content:"+";font-size:20px;color:var(--bleu)}
+.adh2-faq details[open] summary::after{content:"–"}
+.adh2-faq p{margin:8px 0 0;color:var(--mute);font-size:14px}
+.adh2-plan{border:2px solid var(--or);box-shadow:0 30px 60px -40px rgba(2,2,89,.6)}
+.adh2-rates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.adh2-rate{border:1.5px solid var(--line);border-radius:18px;padding:12px 14px}
+.adh2-rate.on{border-color:var(--marine);background:var(--soft,#f2f3fa)}
+.adh2-rate span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.adh2-rate b{display:block;font:800 40px/1 var(--f-titre);color:var(--marine);margin-top:4px}
+.adh2-valid{margin:12px 0 0;font-size:13.5px;color:var(--mute)}
+.adh2-form{display:grid;gap:10px;margin-top:16px}
+.adh2-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.adh2-form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--marine);min-width:0;margin:0}
+.adh2-form input{min-width:0;width:100%;margin:0}
+.adh2-form .btn,.adh2-full{width:100%;margin-top:10px}
+.adh2-small{margin:12px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
+.adh2-small a{font-weight:600}
+.adh2-trust{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:12px;color:var(--mute);text-align:center}
+.adh2-msg{margin:16px 0 0}
+.adh2-check{display:grid;place-items:center;width:64px;height:64px;margin:4px auto 0;border-radius:50%;background:var(--or-soft);color:#8C6E00}
+.adh2-c{text-align:center}
+h2.adh2-c{margin-top:14px}
+.adh2-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-radius:22px;background:var(--marine);color:#fff;box-shadow:0 16px 30px -12px rgba(2,2,89,.6)}
+.adh2-bar span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adh2-bar b{white-space:nowrap}
+.adh2-bar{transition:opacity .25s,transform .25s}.adh2-bar.off{opacity:0;transform:translateY(12px);pointer-events:none}.adh2-bar b{color:var(--or)}
+.adh2-bar .btn{min-height:44px;flex:none}
+@media(min-width:900px){.adh2-bar{display:none}}
+/* Accueil : prix sous les boutons, pour les visiteurs */
+.h2-hint{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.82)}
 </style>
 </head>
 <body>
@@ -2523,10 +2588,10 @@ function render(keep,instantThumb){
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
   const staff=isStaff(),cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
-  const nav=[["accueil","home"],["activites","activities"],["conferences","cf_nav"],["ressources","resources"],["jeu","game"],["adherer","join"],["pole","poles"],["bureau","bureau"],["partenaires","partners"],["histoire","hist_nav"]];
+  const nav=[["accueil","home"],["activites","activities"],["conferences","cf_nav"],["ressources","resources"],["jeu","game"],...(hasPaid()?[]:[["adherer","join"]]),["pole","poles"],["bureau","bureau"],["partenaires","partners"],["histoire","hist_nav"]];
   if(staff)nav.push(["admin","admin"]);
   tabsBuild("dnav",nav.map(([k,l])=>[k,t(l)]),cur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
-  const main=[["accueil","home","home"],["activites","cal","activities"],["adherer","ticket","join"],["pole","users","poles"]];
+  const main=[["accueil","home","home"],["activites","cal","activities"],hasPaid()?["conferences","globe","cf_nav"]:["adherer","ticket","join"],["pole","users","poles"]];
   const inMore=!main.some(m=>m[0]===cur);
   tabsBuild("tabbar",main.map(([k,i,l])=>[k,t(l),TABICON[i]]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":cur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
@@ -2565,6 +2630,7 @@ function render(keep,instantThumb){
   if(typeof pbgSync==="function")pbgSync();
   if(typeof hiAfterRender==="function")hiAfterRender();
   if(typeof h2OnScroll==="function")h2OnScroll();
+  if(typeof adhAfterRender==="function")adhAfterRender();
 }
 /* Re-rendu sur place (en anglais, à chaque lot de traductions qui arrive ; ou après un rechargement des données) :
    on remet les mêmes balises <img> déjà chargées au lieu de les recréer, sinon les photos (couvertures et vignettes
@@ -2982,14 +3048,14 @@ function vAccueil(){
   const name=S.user&&S.profile&&S.profile.prenom?protectProperNames(String(S.profile.prenom).trim()):"";
   const title=esc(t("hero_out"));
   const kick=S.user&&name?`<b>${esc(t("hello"))} ${esc(name)}</b>`:"";
-  const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):t("hero_sub_out");
+  const sum=S.user?(mineUp.length?tn("ag_up",mineUp.length)+(pend.length?", "+tn("ag_pay",pend.length):"")+".":t("hero_sub_in")):adhLead(up);
   let gold="";
   if(pend.length){
     const e=pend[0],more=pend.length-1;
     gold=`<div class="bn-gold"><span class="bn-gold-ico">${agIco("hourglass",24,2)}</span><div class="bn-gold-txt"><p class="bn-gold-t">${esc(T(e.title))}</p><p>${esc(t("ag_hold",{p:e.prix}))}${more?" "+esc(tn("ag_more_pay",more)):""}</p></div><button class="btn" onclick="payEvent(${idArg(e.id)})">${t("ag_pay_btn")}${agIco("ext",16)}</button></div>`;
   }else if(S.user&&!hasPaid()){
     gold=`<div class="bn-gold"><span class="bn-gold-ico">${agIco("ticket",24,2)}</span><div class="bn-gold-txt"><p class="bn-gold-t">${esc(t("ag_join_t",{s:agSeason()}))}</p><p>${esc(t("ag_join_txt"))}</p></div><button class="btn" onclick="go('adherer')">${t("join")}</button></div>`;
-  }else if(!S.user){
+  }else if(false){
     gold=`<div class="bn-gold"><span class="bn-gold-ico">${agIco("user",24,2)}</span><div class="bn-gold-txt"><p class="bn-gold-t">${esc(t("join_t"))}</p><p>${esc(t("ag_visit_txt"))}</p></div><button class="btn" onclick="go('adherer')">${t("join")}</button></div>`;
   }
   const nx=mineUp[0]||up[0];
@@ -3039,7 +3105,8 @@ function vAccueil(){
   </div>`;
   const cta=S.user
     ?`<button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`
-    :`<button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="go('adherer')">${t("join")}</button>`;
+    :`<button class="btn gold" onclick="go('adherer')">${esc(t("adh_cta",{p:adhPrice()}))}</button><button class="btn ghost" onclick="go('activites')">${t("ag_see")}</button>`;
+  const hint=S.user?"":`<p class="h2-hint">${esc(t("adh_hint",{b:adhPriceB(),d:adhUntil()}))}</p>`;
   const V=HOME_VARIANT;
   const inHero=V==="a"?strip:V==="c"?next:"";
   const below=V==="b"?`<div class="h2-under">${next}</div>`:"";
@@ -3051,7 +3118,7 @@ function vAccueil(){
       ${kick?`<p class="h2-kick h2-pill"><span class="k-dot" aria-hidden="true"></span>${kick}</p>`:""}
       <h1 class="h2-title">${title}</h1>
       <p class="h2-sub">${esc(sum)}</p>
-      <div class="bn-cta h2-cta">${cta}</div>
+      <div class="bn-cta h2-cta">${cta}</div>${hint}
      </div>
      ${inHero}
     </div>
@@ -3691,7 +3758,7 @@ function vConferences(){
   const wrap=html=>`<div class="v3 v3-page cf-page">${head}${html}</div>`;
   const up=CF.list.filter(c=>!cfPast(c)),past=CF.list.filter(cfPast).reverse(),mine=up.filter(c=>cfIsDelegate(c.id));
   /* Hors adhérents : tout est visible, seule l'inscription est réservée */
-  const note=cfSignupOk()||!CF.list.length?"":`<div class="cf-note"><span>${agIco("lock",18)}${S.user?t("cf_join_note"):t("cf_login_note")}</span><button class="btn sm" onclick="go('${S.user?"adherer":"login"}')">${S.user?t("join"):t("login")}</button></div>`;
+  const note=cfSignupOk()||!CF.list.length?"":`<div class="cf-note"><span>${agIco("lock",18)}${S.user?t("cf_join_note"):t("cf_login_note")}</span><button class="btn sm" onclick="go('adherer')">${S.user?t("join"):t("login")}</button></div>`;
   return wrap(`${note}${CF.missing&&isStaff()?`<div class="cf-warn">${t("cf_missing")}</div>`:!CF.missing&&isStaff()&&cfNoAgendaLink()?`<div class="cf-warn">${t("cf_agenda_sql")}</div>`:""}
    ${mine.length?`<section class="cf-mine" aria-label="${esc(t("cf_mine_t"))}">${mine.map(cfMine).join("")}</section>`:""}
    <section class="cf-sec"><h2 class="agh">${t("cf_season")}</h2>${up.length?`<div class="cf-list">${up.map(c=>cfCard(c,false)).join("")}</div>`:`<div class="tile ag-nores" style="margin-top:16px">${t("cf_none")}</div>`}</section>
@@ -3704,7 +3771,7 @@ function cfCard(c,compact){
   const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",dl?`<span>${esc(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))}</span>`:""].join("");
   const locked=!apply&&c.has_application&&!closed&&!cfSignupOk();
   const acts=compact?"":(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
-    (locked?`<button class="btn cf-locked" onclick="go('${S.user?"adherer":"login"}')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
+    (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
   const n=CF.deleg.filter(d=>String(d.conference_id)===String(c.id)).length;
   const staff=isStaff()?`<div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div>`:"";
   /* Couverture en grand, puis les autres photos en vignettes (les passées : vignettes seulement) */
@@ -4282,29 +4349,7 @@ async function saveResource(ev,id){
   });
 }
 
-function vAdherer(){
-  const p=S.profile,u=membershipUrl(),price=Number(cfg("cotisation"))||DEFAULT_COTISATION,priceB=Number(cfg("cotisation_boursier"))||DEFAULT_COTISATION_BOURSIER;
-  let action;
-  if(!S.user)action=`<button class="btn" onclick="go('login')">${t("need_acc")}</button>`;
-  else if(hasPaid())action=`<span class="tag free" style="font-size:14px;padding:6px 12px">${t("ha_verified")}</span>${p&&p.paid_until?`<div class="mute" style="margin-top:8px">${t("paid_until",{d:long(p.paid_until)})}</div>`:""}`;
-  else if(u)action=`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn gold" target="_blank" rel="noopener noreferrer" href="${u}">${t("pay")}</a><button class="btn ghost sm" onclick="withBusy(this,async()=>{await syncCurrentUserMembership();await loadPrivate(false);render(true);toast(hasPaid()?t('ha_verified'):t('t_ok'))})">${t("refresh_status")}</button></div>`;
-  else action=`<div class="info" style="margin:0">${t("ha_soon")}</div>`;
-  return `<h1>${t("join_t")}</h1><p class="mute">${t("join_s")}</p>${pbgTools("adherer")}
-  <div class="plan reveal"><div class="mute">${t("season")}</div>
-   <div style="display:flex;justify-content:center;align-items:stretch;gap:14px;flex-wrap:wrap;margin:10px 0 4px">
-     <div style="flex:1 1 160px;padding:12px 14px;border-radius:16px;background:var(--soft);border:1px solid var(--line)">
-       <div class="mute" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px">${t("rate_standard")}</div>
-       <div class="price" style="font-size:48px">${price} €</div>
-     </div>
-     <div style="flex:1 1 160px;padding:12px 14px;border-radius:16px;background:var(--or-soft);border:1.5px solid var(--or)">
-       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b5600">${t("rate_boursier")}</div>
-       <div class="price" style="font-size:48px">${priceB} €</div>
-     </div>
-   </div>
-   <p class="mute" style="font-size:12.5px;margin:8px 0 0">🎓 ${t("boursier_note")}</p>
-   <ul>${I18N[lang].perks.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><br>${action}
-   <p class="mute" style="font-size:12px;margin:14px 0 0">${S.user&&!hasPaid()&&u?esc(t("ha_sync",{e:S.user.email}))+"<br>":""}${t("secure")}</p></div>`;
-}
+/* vAdherer : voir le bloc « Parcours d'adhésion » en fin de script */
 
 /* --- Onglet Bureau & Fiche Bio grand format --- */
 function firstKey(name){
@@ -5823,7 +5868,7 @@ async function submitAuth(ev){
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)return toast(authErr(error));
     }
-    authInfo="";toast(t("t_welcome"));go("accueil",true);
+    authInfo="";toast(t("t_welcome"));go(adhPeek()||"accueil",true);
   });
 }
 const vReset=()=>`<h1>${t("reset_t")}</h1><div class="card" style="max-width:440px;margin:14px auto 0"><form onsubmit="savePwd(event)">
@@ -6011,7 +6056,7 @@ async function init(){
     if(ev==="SIGNED_IN")setTimeout(async()=>{
       await syncCurrentUserMembership();
       await loadPrivate(false);
-      if(route==="login")route="accueil";
+      {const n=adhNext();if(n&&!(n==="adherer"&&hasPaid()))route=n;else if(route==="login")route="accueil"}
       syncHash(true);softRender();
     },0);
   });
@@ -6019,6 +6064,7 @@ async function init(){
     const {data:{session}}=await sb.auth.getSession();
     S.user=session?session.user:null;
     await Promise.all([loadPublic(),loadPrivate(true)]);
+    adhResume();
     if(route==="pole"&&poleSel)await loadTasks();
     if(route==="event")await loadRegistrants();
     if(location.hash.includes("type=signup")||location.hash.includes("type=email")){toast(t("t_mail_confirmed"));syncHash(true)}
@@ -6134,7 +6180,7 @@ async function qzMergeGuest(){
 const PBG_KEYS={adherer:"bg_adherer",partenaires:"bg_partenaires"};
 const pbgUrl=page=>{const k=PBG_KEYS[page];return k?safeAsset(cfg(k)):null};
 function pbgSync(){
-  const u=pbgUrl(route);
+  const u=route==="adherer"?null:pbgUrl(route);
   document.body.classList.toggle("has-pbg",Boolean(u));
   if(u)document.body.style.setProperty("--pbg",`url("${u.replace(/["\\]/g,encodeURIComponent)}")`);
   else document.body.style.removeProperty("--pbg");
@@ -6271,6 +6317,163 @@ function h2OnScroll(){
   });
 }
 window.addEventListener("scroll",h2OnScroll,{passive:true});
+
+
+/* ===== Parcours d'adhésion : accueil, page Adhérer, retour après connexion ===== */
+Object.assign(AGI,{
+  a_mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  a_tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  a_vote:'<path d="M4 13h16v8H4z"/><path d="M8 13V5h8v8M10 9l1.5 1.5L14 8"/>',
+  a_ok:'<path d="M5 12.5l4.5 4.5L19 7"/>'
+});
+Object.assign(TABICON,{globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'});
+Object.assign(I18N.fr,{
+  ag_join_t:"Adhère pour la saison {s}",
+  adh_t:"Rejoins la délégation SOMUN",
+  adh_s:"Une seule cotisation pour l'année : les conférences, les trainings et la vie de l'association.",
+  adh_st:["Crée ton compte","Paie sur HelloAsso","Inscris-toi aux événements"],
+  adh_gets:"Ce que ça t'ouvre",
+  adh_g:[["globe","Les candidatures aux conférences","Le formulaire d'inscription n'est visible qu'une fois adhérent."],["a_mic","Tous les trainings","Négociation, prise de parole, procédures de l'ONU."],["a_tag","Les tarifs adhérents","Sur les voyages et les soirées."],["book","L'espace membre et les study guides","Pour préparer ton pays et ton comité."],["a_vote","Le vote à l'assemblée générale","Tu as ton mot à dire sur l'association."]],
+  adh_confs:"Les conférences de la saison",
+  adh_faq:"Questions fréquentes",
+  adh_q1:"Jusqu'à quand mon adhésion est-elle valable ?",adh_a1:"Jusqu'au {d}, pour toute la saison {s}.",
+  adh_q2:"Comment bénéficier du tarif boursier ?",
+  adh_q3:"Où va mon paiement ?",adh_a3:"Il passe par HelloAsso et est versé directement sur le compte de l'association. Utilise sur HelloAsso le même e-mail que ton compte : ton adhésion est reconnue automatiquement.",
+  adh_plan:"Adhésion {s}",adh_valid:"Valable jusqu'au {d}.",
+  adh_create:"Créer mon compte",adh_have:"Déjà un compte ?",adh_login:"Connecte-toi",adh_back:"tu reviens ici pour payer.",
+  adh_mail:"Compte créé ! Clique sur le lien reçu par e-mail : tu reviendras ici pour régler ta cotisation.",
+  adh_ready:"Ton compte est prêt",adh_last:"Dernière étape : règle ta cotisation sur HelloAsso.",
+  adh_paid_t:"Ton adhésion est validée",adh_see_cf:"Voir les conférences",
+  adh_cta:"Adhérer · {p} €",adh_hint:"{b} € pour les boursiers · valable jusqu'au {d}",
+  adh_lead:"Représente un pays dans des conférences à {v}, et apprends à négocier et à prendre la parole chaque semaine.",
+  adh_or:"ou",adh_step:"Étape {n} sur 3",adh_pay:"Payer sur HelloAsso"
+});
+Object.assign(I18N.en,{
+  ag_join_t:"Join for the {s} season",
+  adh_t:"Join the SOMUN delegation",
+  adh_s:"One membership for the whole year: conferences, trainings and the life of the association.",
+  adh_st:["Create your account","Pay on HelloAsso","Sign up for events"],
+  adh_gets:"What it gives you",
+  adh_g:[["globe","Conference applications","The sign-up form is only visible to members."],["a_mic","Every training","Negotiation, public speaking, UN procedures."],["a_tag","Member prices","On trips and parties."],["book","The member area and study guides","To prepare your country and committee."],["a_vote","A vote at the general assembly","You have a say in the association."]],
+  adh_confs:"This season's conferences",
+  adh_faq:"Frequently asked questions",
+  adh_q1:"How long is my membership valid?",adh_a1:"Until {d}, for the whole {s} season.",
+  adh_q2:"How do I get the scholarship rate?",
+  adh_q3:"Where does my payment go?",adh_a3:"It goes through HelloAsso, straight to the association's account. Use the same email on HelloAsso as your account: your membership is recognised automatically.",
+  adh_plan:"{s} membership",adh_valid:"Valid until {d}.",
+  adh_create:"Create my account",adh_have:"Already have an account?",adh_login:"Log in",adh_back:"you'll come back here to pay.",
+  adh_mail:"Account created! Click the link we emailed you: you'll come back here to pay your membership.",
+  adh_ready:"Your account is ready",adh_last:"Last step: pay your membership on HelloAsso.",
+  adh_paid_t:"Your membership is confirmed",adh_see_cf:"See the conferences",
+  adh_cta:"Join · €{p}",adh_hint:"€{b} with a scholarship · valid until {d}",
+  adh_lead:"Represent a country at conferences in {v}, and learn to negotiate and speak in public every week.",
+  adh_or:"or",adh_step:"Step {n} of 3",adh_pay:"Pay on HelloAsso"
+});
+let ADH_MSG="";
+const adhPrice=()=>Number(cfg("cotisation"))||DEFAULT_COTISATION;
+const adhPriceB=()=>Number(cfg("cotisation_boursier"))||DEFAULT_COTISATION_BOURSIER;
+function adhUntil(){
+  const p=S.profile;
+  const f=d=>agF(d,{day:"numeric",month:"long",year:"numeric"});
+  if(p&&p.paid_until&&cfDay(p.paid_until))return f(cfDay(p.paid_until));
+  const m=String(agSeason()).match(/(\d{4})\D+(\d{4})/);
+  return m?f(`${m[2]}-08-31`):"";
+}
+/* Où revenir après la connexion ou la confirmation de l'e-mail */
+function adhSetNext(r){ls.set("somun_next",{r})}
+function adhPeek(){const v=ls.get("somun_next",null);return v&&ROUTES.includes(v.r)?v.r:null}
+function adhNext(){const r=adhPeek();ls.set("somun_next",{});return r}
+function adhResume(){
+  if(!S.user)return;
+  const n=adhNext();
+  if(n&&!(n==="adherer"&&hasPaid()))route=n;
+}
+function adhLogin(){adhSetNext("adherer");authInfo="";authMode="login";go("login")}
+function adhCities(list){
+  const v=[...new Set(list.filter(e=>e.type==="Conférence"&&e.lieu).map(e=>String(T(e.lieu)).split(",")[0].trim()).filter(Boolean))].slice(0,4);
+  if(!v.length)return "";
+  return v.length===1?v[0]:v.slice(0,-1).join(", ")+" "+t("adh_or")+" "+v[v.length-1];
+}
+function adhLead(up){const v=adhCities(up||[]);return v?t("adh_lead",{v}):t("hero_sub_out")}
+function adhSteps(cur){
+  return `<ol class="adh2-steps" aria-label="${esc(t("adh_step",{n:cur}))}">${I18N[lang].adh_st.map((s,i)=>{const n=i+1,st=n<cur?"done":n===cur?"on":"";return `<li class="${st}"${n===cur?' aria-current="step"':""}><b>${n<cur?agIco("a_ok",14,2.6):n}</b>${esc(s)}</li>`}).join("")}</ol>`;
+}
+function adhConfs(){
+  if(!CF.ready||CF.uid!==cfUid()){if(!CF.busy)cfLoad().then(()=>{if(route==="adherer")render(true)});return ""}
+  const list=CF.list.filter(c=>!cfPast(c)).slice(0,8);
+  if(!list.length)return "";
+  return `<div class="tile adh2-tile"><h2>${t("adh_confs")}</h2><div class="adh2-confs" tabindex="0" aria-label="${esc(t("adh_confs"))}">${list.map(c=>{const p=cfParts(c);
+    return `<a class="adh2-conf" href="#conferences" onclick="event.preventDefault();go('conferences')"><span class="d">${p?esc(p.day):"—"}</span><span class="m">${p?esc(p.mon):""}</span><b>${esc(T(c.name))}</b><span>${esc(T(c.city||""))}</span></a>`}).join("")}</div></div>`;
+}
+function adhPlan(){
+  const s=agSeason(),d=adhUntil(),u=membershipUrl();
+  const rates=`<div class="adh2-rates"><div class="adh2-rate on"><span>${t("rate_standard")}</span><b>${adhPrice()} €</b></div><div class="adh2-rate"><span>${t("rate_boursier")}</span><b>${adhPriceB()} €</b></div></div>
+   <p class="adh2-valid">${esc(t("adh_valid",{d}))}</p>`;
+  const trust=`<p class="adh2-trust">${agIco("lock",15)}${t("secure")}</p>`;
+  if(!S.user){
+    return `<h2>${esc(t("adh_plan",{s}))}</h2>${rates}
+     ${ADH_MSG?`<div class="info adh2-msg" role="status">${esc(ADH_MSG)}</div>`:`<form class="adh2-form" onsubmit="adhSignup(event)">
+      <div class="adh2-two"><label>${t("fn")}<input name="prenom" required maxlength="60" autocomplete="given-name"></label><label>${t("ln")}<input name="nom" required maxlength="60" autocomplete="family-name"></label></div>
+      <label>${t("email")}<input name="email" type="email" required autocomplete="email"></label>
+      <label>${t("pwd")}<input name="password" type="password" required minlength="${MIN_PWD}" placeholder="${esc(t("pwd_hint"))}" autocomplete="new-password"></label>
+      <button class="btn gold" type="submit">${t("adh_create")}</button></form>`}
+     <p class="adh2-small">${t("adh_have")} <a href="#login" onclick="event.preventDefault();adhLogin()">${t("adh_login")}</a> : ${t("adh_back")}</p>${trust}`;
+  }
+  if(hasPaid()){
+    return `<span class="adh2-check">${agIco("a_ok",30,2.4)}</span><h2 class="adh2-c">${t("adh_paid_t")}</h2>
+     <p class="adh2-valid adh2-c">${esc(t("paid_until",{d}))}</p>
+     <button class="btn gold adh2-full" onclick="go('conferences')">${t("adh_see_cf")}</button>`;
+  }
+  const pay=u?`<a class="btn gold adh2-full" target="_blank" rel="noopener noreferrer" href="${u}">${t("adh_pay")} ${agIco("ext",16)}</a>
+     <button class="btn ghost sm adh2-full" onclick="withBusy(this,async()=>{await syncCurrentUserMembership();await loadPrivate(false);render(true);toast(hasPaid()?t('ha_verified'):t('t_ok'))})">${t("refresh_status")}</button>
+     <p class="adh2-small">${esc(t("ha_sync",{e:S.user.email}))}</p>`:`<div class="info" style="margin:0">${t("ha_soon")}</div>`;
+  return `<h2>${t("adh_ready")}</h2><p class="adh2-valid" style="margin-top:0">${t("adh_last")}</p>${rates}${pay}${trust}`;
+}
+async function adhSignup(ev){
+  ev.preventDefault();
+  const btn=ev.target.querySelector("button[type=submit]");
+  await withBusy(btn,async()=>{
+    const f=new FormData(ev.target);
+    const email=String(f.get("email")||"").trim().toLowerCase(),password=String(f.get("password")||"");
+    const prenom=String(f.get("prenom")||"").trim(),nom=String(f.get("nom")||"").trim();
+    adhSetNext("adherer");
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{prenom,nom}}});
+    if(error){adhNext();return toast(authErr(error))}
+    if(data&&data.session){adhNext();return}  /* connecté tout de suite : la page passe à l'étape « Paiement » */
+    ADH_MSG=t("adh_mail");render(true);
+  });
+}
+let ADH_IO=null;
+function adhAfterRender(){
+  if(ADH_IO){ADH_IO.disconnect();ADH_IO=null}
+  document.querySelectorAll("body>.adh2-bar").forEach(x=>x.remove());
+  const bar=document.querySelector("#app>.view:not(.view-ghost) .adh2-bar"),plan=document.querySelector("#app>.view:not(.view-ghost) #adh-plan");
+  if(route!=="adherer"||!bar||!plan)return;
+  /* La page est animée : la barre est posée directement sur l'écran pour rester en bas */
+  document.body.appendChild(bar);
+  if(!("IntersectionObserver" in window))return;
+  ADH_IO=new IntersectionObserver(es=>es.forEach(e=>bar.classList.toggle("off",e.isIntersecting)),{threshold:.05});
+  ADH_IO.observe(plan);
+}
+function vAdherer(){
+  if(D.loading)return loadingBox();
+  const step=!S.user?1:hasPaid()?3:2,img=pbgUrl("adherer");
+  const gets=`<div class="tile adh2-tile"><h2>${t("adh_gets")}</h2><ul class="adh2-gets">${I18N[lang].adh_g.map(([i,b,s])=>`<li><span class="ib">${agIco(i,20)}</span><div><b>${esc(b)}</b><span>${esc(s)}</span></div></li>`).join("")}</ul></div>`;
+  const faq=`<div class="tile adh2-tile adh2-faq"><h2>${t("adh_faq")}</h2>
+   <details><summary>${t("adh_q1")}</summary><p>${esc(t("adh_a1",{d:adhUntil(),s:agSeason()}))}</p></details>
+   <details><summary>${t("adh_q2")}</summary><p>${esc(t("boursier_note"))}</p></details>
+   <details><summary>${t("adh_q3")}</summary><p>${esc(t("adh_a3"))}</p></details></div>`;
+  return `<div class="adh2">
+   <header class="adh2-head${img?" has-img":""}"${img?` style="--adh-img:url('${esc(img)}')"`:""}>
+    <h1>${t("adh_t")}</h1><p>${t("adh_s")}</p>${adhSteps(step)}${pbgTools("adherer")}
+   </header>
+   <div class="adh2-grid">
+    <div class="adh2-main">${step===3?"":gets}${adhConfs()}${step===3?"":faq}</div>
+    <aside class="tile adh2-plan" id="adh-plan" aria-label="${esc(t("adh_plan",{s:agSeason()}))}">${adhPlan()}</aside>
+   </div>
+   ${step<3?`<div class="adh2-bar"><span>${esc(t("adh_plan",{s:agSeason()}))} · <b>${adhPrice()} €</b></span><a class="btn gold" href="#adh-plan" onclick="event.preventDefault();document.getElementById('adh-plan').scrollIntoView({behavior:'smooth',block:'start'})">${t(step===1?"join":"adh_pay")}</a></div>`:""}
+  </div>`;
+}
 
 /* Démarrage du site : en dernier, une fois tout le code ci-dessus chargé */
 init();
