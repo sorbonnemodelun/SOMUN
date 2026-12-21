@@ -4282,7 +4282,7 @@ Object.assign(AGI,{
 Object.assign(I18N.fr,{
   ds_nav_ann:"Annonces",ds_nav_pay:"Paiement",ds_nav_trip:"Voyage",ds_nav_team:"Délégation",ds_nav_ask:"Questions",
   ds_days:"J-{n}",ds_today:"C'est aujourd'hui !",ds_now:"En cours",ds_days_sr:"Départ dans {n} jours",
-  ds_head:"Head delegate",ds_head_you:"Tu es head delegate de cette délégation",ds_head_is:"Ton head delegate : {n}",
+  ds_head:"Head delegate",ds_head_you:"Tu es head delegate de cette délégation",ds_head_is:"Ton head delegate : {n}",ds_heads_are:"Tes head delegates : {n}",ds_with_heads:"Avec {n}",ds_and:"et",
   ds_prep:"Ta préparation",ds_prep_n:"{a} sur {b}",ds_prep_hint:"Coche au fur et à mesure : c'est pour toi, le Bureau ne le voit pas.",
   ds_st_pay:"Paiement validé",ds_st_wa:"Groupe WhatsApp rejoint",ds_st_reg:"Inscrit·e sur MyMUN",ds_st_hb:"Handbook lu",ds_st_pp:"Position paper prêt",
   ds_ann:"Annonces",ds_ann_none:"Pas encore d'annonce. Le Bureau et ton head delegate publieront ici les infos importantes.",
@@ -4298,9 +4298,9 @@ Object.assign(I18N.fr,{
   ds_pay_track:"Suivi des paiements",ds_pay_track_sum:"{a} validés sur {b}",ds_pay_set:"Statut du paiement de {n}",
   ds_wa:"Groupe WhatsApp",ds_wa_d:"Le groupe de la délégation, pour l'organisation au quotidien.",ds_wa_btn:"Rejoindre le groupe",ds_wa_none:"Le lien du groupe sera bientôt ajouté.",ds_wa_add:"Colle le lien d'invitation du groupe",ds_wa_add_t:"Ajoute le lien du groupe : les délégués pourront le rejoindre en un clic.",ds_wa_change:"Changer le lien du groupe",
   ds_trip:"Voyage et hébergement",ds_trip_edit:"Modifier les infos",
-  ds_team:"La délégation",ds_team_n_1:"1 délégué·e",ds_team_n_n:"{n} délégué·es",ds_you:"toi",ds_make_head:"Nommer head delegate",ds_unmake_head:"Retirer le rôle de head delegate",
+  ds_team:"La délégation",ds_team_n_1:"1 délégué·e",ds_team_n_n:"{n} délégué·es",ds_you:"toi",ds_make_head:"Nommer head delegate (plusieurs possibles)",ds_unmake_head:"Retirer le rôle de head delegate",
   ds_team_hidden:"La liste de la délégation s'affichera ici.",
-  ds_ask:"Questions",ds_ask_d:"Une question ? Écris ici : le Bureau{h} te répond dans ce fil.",ds_ask_h:" et ton head delegate",
+  ds_ask:"Questions",ds_ask_d:"Une question ? Écris-la ici : tu auras la réponse du Bureau{h} dans ce fil.",ds_ask_h:" ou de ton head delegate",ds_ask_hs:" ou de tes head delegates",
   ds_ask_ph:"Ta question…",ds_ask_ph_reply:"Ta réponse…",ds_send:"Envoyer",ds_ask_none:"Aucun message pour l'instant.",
   ds_inbox:"Questions de la délégation",ds_inbox_d:"Chaque délégué·e a son propre fil avec le Bureau et le head delegate.",ds_inbox_none:"Aucune question pour l'instant.",
   ds_inbox_pick:"Choisis un fil à gauche.",ds_inbox_empty:"Pas encore de message",ds_role_bureau:"Bureau",ds_role_head:"Head delegate",
@@ -4324,7 +4324,7 @@ Object.assign(I18N.fr,{
 Object.assign(I18N.en,{
   ds_nav_ann:"News",ds_nav_pay:"Payment",ds_nav_trip:"Travel",ds_nav_team:"Delegation",ds_nav_ask:"Questions",
   ds_days:"{n} days to go",ds_today:"It's today!",ds_now:"Happening now",ds_days_sr:"Departure in {n} days",
-  ds_head:"Head delegate",ds_head_you:"You're the head delegate of this delegation",ds_head_is:"Your head delegate: {n}",
+  ds_head:"Head delegate",ds_head_you:"You're the head delegate of this delegation",ds_head_is:"Your head delegate: {n}",ds_heads_are:"Your head delegates: {n}",ds_with_heads:"With {n}",ds_and:"and",
   ds_prep:"Your preparation",ds_prep_n:"{a} of {b}",ds_prep_hint:"Tick as you go: it's just for you, the Board doesn't see it.",
   ds_st_pay:"Payment confirmed",ds_st_wa:"Joined the WhatsApp group",ds_st_reg:"Registered on MyMUN",ds_st_hb:"Read the handbook",ds_st_pp:"Position paper ready",
   ds_ann:"News",ds_ann_none:"No news yet. The Board and your head delegate will post important updates here.",
@@ -4342,7 +4342,7 @@ Object.assign(I18N.en,{
   ds_trip:"Travel and accommodation",ds_trip_edit:"Edit the details",
   ds_team:"The delegation",ds_team_n_1:"1 delegate",ds_team_n_n:"{n} delegates",ds_you:"you",ds_make_head:"Make head delegate",ds_unmake_head:"Remove the head delegate role",
   ds_team_hidden:"The delegation list will show here.",
-  ds_ask:"Questions",ds_ask_d:"A question? Write here: the Board{h} will answer in this thread.",ds_ask_h:" and your head delegate",
+  ds_ask:"Questions",ds_ask_d:"A question? Write here: the Board{h} will answer in this thread.",ds_ask_h:" and your head delegate",ds_ask_hs:" and your head delegates",
   ds_ask_ph:"Your question…",ds_ask_ph_reply:"Your answer…",ds_send:"Send",ds_ask_none:"No messages yet.",
   ds_inbox:"Questions from the delegation",ds_inbox_d:"Each delegate has their own thread with the Board and the head delegate.",ds_inbox_none:"No questions yet.",
   ds_inbox_pick:"Pick a thread on the left.",ds_inbox_empty:"No messages yet",ds_role_bureau:"Board",ds_role_head:"Head delegate",
@@ -4466,7 +4466,7 @@ function dsCtx(c,role){
 
 function dsSpace(c,X){
   const cid=sid(c.id),p=cfParts(c),L=X.L||{},me=X.me||{},bureau=X.role==="bureau",head=X.role==="head",lead=bureau||head;
-  const headM=X.team.find(m=>m.is_head);
+  const heads=X.team.filter(m=>m.is_head&&m.user_id!==X.uid),headNames=dsList(heads.map(m=>m.name));
   /* Compte à rebours en direct jusqu'au départ (8 h le premier jour) */
   const s=cfDay(c.start_date),e=cfDay(c.end_date)||s;let cd="";
   if(s){const n=Math.round((dd(s)-dd(todayStr()))/864e5);
@@ -4475,7 +4475,7 @@ function dsSpace(c,X){
   const photo=cfPhotosOf(c)[0]||"";
   const anim=!CFX.seenAnim[cid+X.role];if(anim)setTimeout(()=>{CFX.seenAnim[cid+X.role]=1},1200);
   const chips=[me.assignment&&!bureau?`<span class="cf-assign">${esc(T(me.assignment))}</span>`:"",
-    head?`<span class="ds-chip-head">${agIco("star",14,2)}${t("ds_head_you")}</span>`:(!bureau&&headM?`<span class="ds-chip">${agIco("star",14,2)}${esc(t("ds_head_is",{n:headM.name}))}</span>`:"")].join("");
+    (head?`<span class="ds-chip-head">${agIco("star",14,2)}${t("ds_head_you")}</span>`:"")+(head&&heads.length?`<span class="ds-chip">${agIco("star",14,2)}${esc(t("ds_with_heads",{n:headNames}))}</span>`:"")+(!bureau&&!head&&heads.length?`<span class="ds-chip">${agIco("star",14,2)}${esc(t(heads.length>1?"ds_heads_are":"ds_head_is",{n:headNames}))}</span>`:"")].join("");
 
   /* Paiement */
   const pay=dsPayCard(X);
@@ -4547,6 +4547,7 @@ function dsSpace(c,X){
    ${tripHTML}
   </article>`;
 }
+const dsList=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" "+t("ds_and")+" "+a[a.length-1];
 const dsRole=r=>r==="bureau"?t("ds_role_bureau"):r==="head"?t("ds_role_head"):"";
 function dsJump(id){const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.remove("ds-flash");void el.offsetWidth;el.classList.add("ds-flash")}
 
@@ -4701,8 +4702,8 @@ function dsForm(cid,deleg,ph){
   return `<form class="ds-reply" onsubmit="dsSend(event,'${cid}','${sid(deleg)}')"><label class="sr" for="dsr-${cid}-${sid(deleg)}">${esc(ph)}</label><textarea id="dsr-${cid}-${sid(deleg)}" name="body" rows="1" maxlength="2000" required placeholder="${esc(ph)}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,160)+'px'" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();this.form.requestSubmit()}"></textarea><button class="btn ds-send" type="submit" aria-label="${esc(t("ds_send"))}">${agIco("send",17)}</button></form>`;
 }
 function dsThreadCard(X){
-  const cid=sid(X.c.id),list=X.msgs.filter(m=>m.delegate_id===X.uid),headM=X.team.find(m=>m.is_head&&m.user_id!==X.uid);
-  return `<section class="ds-card ds-ask" id="ds-ask-${cid}"><h2 class="ds-h">${agIco("chat",20)}${t("ds_ask")}</h2><p class="ds-sub">${esc(t("ds_ask_d",{h:headM?t("ds_ask_h"):""}))}</p>
+  const cid=sid(X.c.id),list=X.msgs.filter(m=>m.delegate_id===X.uid),hs=X.team.filter(m=>m.is_head&&m.user_id!==X.uid);
+  return `<section class="ds-card ds-ask" id="ds-ask-${cid}"><h2 class="ds-h">${agIco("chat",20)}${t("ds_ask")}</h2><p class="ds-sub">${esc(t("ds_ask_d",{h:hs.length>1?t("ds_ask_hs"):hs.length?t("ds_ask_h"):""}))}</p>
    <div class="ds-thread">${dsBubbles(X,list)}</div>${dsForm(cid,X.uid,t("ds_ask_ph"))}</section>`;
 }
 function dsInbox(X){
@@ -4776,12 +4777,11 @@ async function dsWaSave(ev,cid){
   });
 }
 async function dsHead(cid,uid,btn){
-  if(dsIsDemo(cid)){const was=DSD.team.find(m=>m.user_id===uid).is_head;DSD.team.forEach(m=>m.is_head=false);DSD.team.find(m=>m.user_id===uid).is_head=!was;return render(true)}
+  if(dsIsDemo(cid)){const m=DSD.team.find(m=>m.user_id===uid);m.is_head=!m.is_head;return render(true)}
   const was=Boolean((CF.deleg.find(d=>String(d.conference_id)===String(cid)&&d.user_id===uid)||{}).is_head);
   await withBusy(btn,async()=>{
-    /* Un seul head delegate par conférence */
-    let r=await sb.from("conference_delegates").update({is_head:false}).eq("conference_id",cid).neq("user_id",uid);
-    if(!r.error)r=await sb.from("conference_delegates").update({is_head:!was}).eq("conference_id",cid).eq("user_id",uid);
+    /* Plusieurs head delegates possibles : on bascule seulement celui-ci */
+    const r=await sb.from("conference_delegates").update({is_head:!was}).eq("conference_id",cid).eq("user_id",uid);
     if(r.error)return toast(errMsg(r.error));
     await cfLoad();render(true);toast(t("t_ok"));
   });
@@ -4796,7 +4796,7 @@ function dsDemoInit(){
   const c=Object.assign({city:"Genève"},base||{},{id:"demo-ds",name:base?base.name:"GIMUN 2027",start_date:base?base.start_date:iso(48),end_date:base?base.end_date:iso(51)});
   const me={user_id:"u-lina",assignment:"UNHRC, Brésil",payment_status:"due",amount_paid:null,pay_skip:[]};
   const team=[{user_id:"u-lina",name:"Lina Haddad",assignment:"UNHRC, Brésil",is_head:false},{user_id:"u-camille",name:"Camille Martin",assignment:"Conseil de sécurité, France",is_head:true},
-    {user_id:"u-hugo",name:"Hugo Bernard",assignment:"ECOSOC, Japon",is_head:false},{user_id:"u-ines",name:"Inès Moreau",assignment:"UNESCO, Maroc",is_head:false},{user_id:"u-theo",name:"Théo Laurent",assignment:"OMS, Canada",is_head:false}];
+    {user_id:"u-hugo",name:"Hugo Bernard",assignment:"ECOSOC, Japon",is_head:false},{user_id:"u-ines",name:"Inès Moreau",assignment:"UNESCO, Maroc",is_head:true},{user_id:"u-theo",name:"Théo Laurent",assignment:"OMS, Canada",is_head:false}];
   const items=[{k:"insc",label:t("ds_s_reg"),amount:60},{k:"train",label:t("ds_s_train"),amount:55},{k:"hotel",label:"Logement (3 nuits)",amount:45}];
   DSD={c,role:"delegate",uid:"u-lina",meName:"Lina Haddad",me,team,
     pays:[me,{user_id:"u-camille",payment_status:"validated",amount_paid:160,pay_skip:[]},{user_id:"u-hugo",payment_status:"pending",amount_paid:null,pay_skip:[],pay_adjust:-20,pay_adjust_note:"Aide du fonds social"},
