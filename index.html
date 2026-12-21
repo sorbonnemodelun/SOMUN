@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#020259">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net; form-action 'self'; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net https://geocoding-api.open-meteo.com; form-action 'self'; base-uri 'self';">
 <title>SOMUN — Sorbonne Model United Nations</title>
 <meta name="description" content="Sorbonne Model United Nations (SOMUN) : trainings, conférences, voyages et visites. Toute la vie de l'association au même endroit.">
 <meta property="og:type" content="website">
@@ -1931,6 +1931,187 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .more-list button.more-join{background:var(--or);border-color:var(--or);color:var(--marine);font-weight:700}
 @media (prefers-reduced-motion:reduce){.nav-menu{transition:none}}
 </style>
+<style>
+/* ===== Accueil « donne envie d'adhérer » ===== */
+.bleed{margin-inline:calc(50% - 50vw)}
+/* Chiffres clés */
+.hs{position:relative;margin:34px 0 0}
+.hs-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border-top:1px solid rgba(2,2,89,.12);border-bottom:1px solid rgba(2,2,89,.12)}
+.hs-row li{padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.hs-row li+li{border-left:1px solid rgba(2,2,89,.12)}
+.hs-v{font:900 clamp(40px,5.4vw,68px)/1 var(--f-marque);color:var(--bleu);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hs-row span{font:500 15px/1.4 var(--f-texte);color:#4A4D72;max-width:22ch}
+.hs-tools{margin-top:10px}
+@media(max-width:620px){.hs-row{grid-template-columns:1fr 1fr}.hs-row li{padding:20px 14px}.hs-row li:nth-child(odd){border-left:0}.hs-row li:nth-child(n+3){border-top:1px solid rgba(2,2,89,.12)}.hs-row li:last-child:nth-child(odd){grid-column:1/-1}}
+/* Piliers */
+.pil-lead{margin:14px 0 0;max-width:62ch;font:400 17px/1.6 var(--f-texte);color:#4A4D72}
+.pil-grid{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.pil-grid li{grid-column:span 2}.pil-grid li:nth-child(4),.pil-grid li:nth-child(5){grid-column:span 3}
+.pil-card{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:26px 24px 22px;border-radius:22px;background:#fff;border:1px solid rgba(2,2,89,.1);color:var(--marine);text-decoration:none;overflow:hidden;transition:transform .35s var(--fx),box-shadow .35s var(--fx),border-color .35s var(--fx)}
+.pil-card:hover,.pil-card:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(2,2,89,.35);border-color:rgba(235,192,0,.8)}
+.pil-n{position:absolute;top:14px;right:18px;font:900 44px/1 var(--f-marque);color:rgba(2,2,89,.06)}
+.pil-ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--marine);color:var(--or)}
+.pil-card b{font:800 20px/1.25 var(--f-marque);margin-top:6px}
+.pil-tx{font:400 15px/1.55 var(--f-texte);color:#4A4D72;flex:1}
+.pil-go{display:inline-flex;align-items:center;gap:4px;font:600 14px var(--f-texte);color:var(--bleu)}
+@media(max-width:900px){.pil-grid{grid-template-columns:1fr 1fr}.pil-grid li,.pil-grid li:nth-child(4),.pil-grid li:nth-child(5){grid-column:auto}.pil-grid li:last-child{grid-column:1/-1}}
+@media(max-width:560px){.pil-grid{grid-template-columns:1fr}.pil-card{padding:22px 20px}}
+/* Photos */
+.ph-grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,17vw,230px)}
+.ph-it{position:relative;margin:0;border-radius:20px;overflow:hidden;background:#E9EAF5}
+.ph-it img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--fx)}
+.ph-it:hover img{transform:scale(1.04)}
+.ph-grid .ph-it:first-child{grid-column:span 2;grid-row:span 2}
+.ph-grid.n1 .ph-it:first-child{grid-column:1/-1}
+.ph-grid.n2 .ph-it{grid-column:span 2;grid-row:span 2}
+.ph-grid.n3 .ph-it:not(:first-child){grid-column:span 2}
+.ph-grid.n4 .ph-it:nth-child(4){grid-column:span 2}
+.ph-tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+@media(max-width:620px){.ph-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.ph-grid .ph-it:first-child,.ph-grid.n2 .ph-it,.ph-grid.n3 .ph-it:not(:first-child),.ph-grid.n4 .ph-it:nth-child(4){grid-column:span 2;grid-row:span 1}.ph-grid .ph-it:first-child{grid-row:span 2}.ph-grid.n5 .ph-it:nth-child(n+2){grid-column:span 1}}
+/* Mappemonde */
+.mp-sec{margin:72px calc(50% - 50vw) 0;scroll-margin-top:calc(var(--hdr-h,72px));background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 70px;overflow:hidden;position:relative}
+.mp-in{width:min(1180px,92vw);margin:0 auto}
+.mp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.h2-h.light{color:#fff}
+.mp-sub{margin:12px 0 0;max-width:56ch;color:rgba(255,255,255,.75);font:400 16px/1.55 var(--f-texte)}
+.mp-zoom{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.mp-zoom button{border:0;background:none;color:#fff;font:600 14px var(--f-texte);padding:8px 18px;border-radius:999px;cursor:pointer}
+.mp-zoom button.on{background:var(--or);color:var(--marine)}
+.mp-box{margin-top:26px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+#mpSvg{display:block;width:100%;height:auto;aspect-ratio:1000/520}
+.mp-sph{fill:rgba(255,255,255,.025);stroke:rgba(255,255,255,.12);stroke-width:.8}
+.mp-land{fill:#2A2DA8;stroke:#3C40C4;stroke-width:.35;stroke-linejoin:round}
+.mp-eu{fill:rgba(235,192,0,.06);stroke:rgba(235,192,0,.55);stroke-width:1.2;stroke-dasharray:5 5;cursor:zoom-in}
+.mp-eu:hover{fill:rgba(235,192,0,.14)}
+.mp-pt{cursor:pointer;outline:none}
+.mp-dot{fill:var(--or);stroke:var(--marine)}
+.mp-pulse{fill:rgba(235,192,0,.35);transform-box:fill-box;transform-origin:center;animation:mpPulse 2.4s ease-out infinite}
+.mp-pt.goal .mp-dot{fill:#fff;stroke:var(--or);stroke-dasharray:2 1.5}
+.mp-pt.goal .mp-pulse{fill:rgba(255,255,255,.25)}
+.mp-pt.sel .mp-dot,.mp-pt:focus-visible .mp-dot{fill:#fff}
+.mp-pt .mp-yr{fill:var(--or)}
+.mp-pt text{fill:#fff;font-family:var(--f-texte);font-weight:600;paint-order:stroke;stroke:var(--marine);stroke-width:.25em;pointer-events:none}
+@keyframes mpPulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.mp-hint,.mp-card{margin:16px 0 0;color:rgba(255,255,255,.8);font:400 15px/1.5 var(--f-texte);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mp-card b{font:800 20px var(--f-marque);color:#fff}
+.mp-tag{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px}
+.mp-tools{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:rgba(255,255,255,.65);font-size:13px}
+.mp-ed{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.mp-ed li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#E3E4F0);border-radius:12px}
+.mp-ed small{display:block;color:#6B6E90}
+.mp-add{display:grid;gap:8px;grid-template-columns:1fr 1fr;align-items:center}
+.mp-add .mp-g{display:flex;gap:6px;align-items:center}
+@media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
+/* Bloc final */
+.jn{margin:72px calc(50% - 50vw) 0;background:linear-gradient(170deg,#00008E 10%,#020259 75%);color:#fff;position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:center}
+.jn::before{content:"";position:absolute;inset:auto -10% -60% auto;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(235,192,0,.28),transparent 65%)}
+.jn-in{position:relative;width:min(900px,90vw);margin:0 auto;padding:90px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.jn .h2-kick{justify-content:center}
+.jn-h{margin:16px 0 0;font:900 clamp(46px,8vw,110px)/1.02 var(--f-marque);letter-spacing:-.015em}
+.jn-tx{margin:18px 0 0;max-width:52ch;font:400 18px/1.6 var(--f-texte);color:rgba(255,255,255,.8)}
+.jn-price{margin:26px 0 0;display:flex;flex-direction:column;gap:4px;align-items:center}
+.jn-price b{font:900 44px/1 var(--f-marque);color:var(--or)}
+.jn-price span{color:rgba(255,255,255,.7);font-size:14px}
+.jn-acts{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.jn-acts .btn{padding:15px 30px;font-size:16px}
+.home2:has(.jn){padding-bottom:0}
+/* Sections : elles montent en douceur à l'arrivée, puis se retirent comme la vidéo (pâlissent, montent, voile pierre depuis le bas) */
+.fx-t{opacity:calc(var(--sin,1)*(1 - var(--sout,0)*.9));transform:translate3d(0,calc((1 - var(--sin,1))*80px - var(--sout,0)*40px),0) scale(calc(.97 + var(--sin,1)*.03));will-change:transform,opacity}
+.mp-sec::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--sout,0)*13%),rgba(244,239,230,.85) calc(var(--sout,0)*43%),rgba(244,239,230,0) calc(var(--sout,0)*95%))}
+.mp-box{filter:blur(calc(var(--sout,0)*8px))}
+@media(prefers-reduced-motion:reduce){.fx-t{opacity:1;transform:none}.mp-sec::after{display:none}.mp-box{filter:none}}
+body.on-home main:has(.jn){padding-bottom:0}
+.jn{margin-bottom:-1px}
+/* Inversion : « Pourquoi nous rejoindre » en bleu nuit pleine largeur, la carte en clair */
+.pil{margin:72px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+.pil-in{width:min(1180px,92vw);margin:0 auto;position:relative}
+.pil .pil-lead{max-width:70ch;color:rgba(255,255,255,.8);display:grid;gap:10px}
+.pil .pil-lead p{margin:0}.pil .pil-lead b{color:var(--or);font-weight:700}
+.pil .pil-lead a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
+.pil .pil-grid{margin-top:30px}
+.pil .pil-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(4px)}
+.pil .pil-card:hover,.pil .pil-card:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(235,192,0,.8);box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
+.pil .pil-n{color:rgba(255,255,255,.08)}
+.pil .pil-ico{background:var(--or);color:var(--marine)}
+.pil .pil-tx{color:rgba(255,255,255,.75)}
+.pil .pil-go{color:var(--or)}
+.pil::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--sout,0)*13%),rgba(244,239,230,.85) calc(var(--sout,0)*43%),rgba(244,239,230,0) calc(var(--sout,0)*95%))}
+.mp-sec{background:none;color:var(--ink);padding:0;overflow:visible}
+.mp-sec::after{content:none}
+.mp-sub{color:#4A4D72}
+.mp-zoom{background:#fff;border-color:rgba(2,2,89,.14)}
+.mp-zoom button{color:var(--marine)}
+.mp-box{background:linear-gradient(180deg,#EEF0FA,#E4E7F6);border-color:rgba(2,2,89,.1);filter:none}
+.mp-sph{fill:#F7F8FD;stroke:rgba(2,2,89,.14)}
+.mp-land{fill:#C9CDEA;stroke:#AEB3DC}
+.mp-eu{fill:rgba(2,2,89,.04);stroke:rgba(140,110,0,.7)}
+.mp-eu:hover{fill:rgba(235,192,0,.14)}
+.mp-dot{stroke:var(--marine)}
+.mp-pulse{fill:rgba(235,192,0,.45)}
+.mp-pt.goal .mp-dot{fill:#fff;stroke:var(--marine)}
+.mp-pt.goal .mp-pulse{fill:rgba(2,2,89,.18)}
+.mp-pt.sel .mp-dot,.mp-pt:focus-visible .mp-dot{fill:var(--marine);stroke:var(--or)}
+.mp-pt .mp-yr{fill:#8C6E00}
+.mp-pt text{fill:var(--marine);stroke:#F7F8FD}
+.mp-hint,.mp-card{color:#4A4D72}
+.mp-card b{color:var(--marine)}
+.mp-tag{background:rgba(2,2,89,.07);color:var(--marine)}
+.mp-tools{color:#6B6E90}
+@media(prefers-reduced-motion:reduce){.pil::after{display:none}}
+/* Intro */
+body.intro-open{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:var(--marine);opacity:0;transition:opacity .5s var(--fx),transform .75s cubic-bezier(.7,0,.25,1)}
+.intro.on{opacity:1}
+.intro.drag{transition:none}
+.intro.drag .intro-in{opacity:calc(1 - var(--dr,0)*1.6)}
+.intro.out-up{transform:translateY(-100%)!important;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.intro.out-fog{pointer-events:none;opacity:0!important;transition:opacity 1.1s .35s ease}
+.intro.out-fog .intro-in{filter:blur(14px);opacity:0;transform:scale(1.06);transition:filter .9s ease,opacity .8s ease,transform 1.2s ease}
+.intro-fog{position:fixed;inset:0;z-index:201;pointer-events:none;overflow:hidden}
+.intro-fog i{position:absolute;width:90vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(236,240,255,.92),rgba(214,222,255,.55) 45%,rgba(214,222,255,0) 100%);filter:blur(28px);opacity:0;animation:fogIn .55s ease-out forwards,fogOut 1.9s .55s cubic-bezier(.3,.6,.3,1) forwards}
+.intro-fog .f1{left:-30vmax;top:-20vmax;--tx:-45vmax;--ty:-25vmax}
+.intro-fog .f2{right:-30vmax;top:-25vmax;--tx:45vmax;--ty:-30vmax}
+.intro-fog .f3{left:-35vmax;bottom:-25vmax;--tx:-50vmax;--ty:30vmax}
+.intro-fog .f4{right:-35vmax;bottom:-20vmax;--tx:50vmax;--ty:30vmax}
+.intro-fog .f5{left:5vw;top:15vh;width:70vmax;height:50vmax;--tx:-20vmax;--ty:-45vmax}
+.intro-fog .f6{right:0;top:35vh;width:70vmax;height:50vmax;--tx:25vmax;--ty:45vmax}
+@keyframes fogIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes fogOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.intro-fog{display:none}}
+.intro-ring{position:absolute;inset:-14%;width:128%;height:128%;transform:rotate(-90deg);pointer-events:none;opacity:0;animation:introIn .8s .5s forwards}
+.intro-ring circle{fill:none;stroke-width:1.4}
+.intro-ring .tr{stroke:rgba(255,255,255,.16)}
+.intro-ring .fl{stroke:var(--or);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.intro-ring::before{content:none}
+.intro-bg{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:.45;animation:introZoom 14s ease-out forwards}
+.intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,.55),rgba(2,2,89,.85) 60%,#020259)}
+@keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+.intro-in{position:relative;width:min(980px,90vw);text-align:center;display:flex;flex-direction:column;align-items:center}
+.intro-logo{position:relative;display:grid;place-items:center}
+.intro-logo::before{content:"";position:absolute;width:150%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(190,200,255,.22) 38%,transparent 68%);opacity:0;animation:introIn 1.2s .1s forwards}
+.intro-logo img{position:relative;width:clamp(150px,24vw,260px);height:auto;opacity:0;transform:translateY(14px) scale(.88);animation:introIn 1s .15s var(--fx) forwards;filter:drop-shadow(0 18px 40px rgba(0,0,0,.35))}
+.intro-kick{margin:18px 0 0;font:600 13px var(--f-texte);letter-spacing:.24em;text-transform:uppercase;color:var(--or);opacity:0;animation:introIn .7s .25s var(--fx) forwards}
+.intro .intro-h{display:block;color:#fff;text-align:center;margin:14px 0 0;font:900 clamp(42px,7.4vw,100px)/1.04 var(--f-marque);letter-spacing:-.02em}
+.intro .intro-h::before,.jn .jn-h::before{content:none}
+.jn .jn-h{display:block;color:#fff;text-align:center}
+.intro-h span{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(6px);animation:introWord .9s var(--d) var(--fx) forwards}
+.intro-h span:last-child{color:var(--or)}
+.intro-sub{margin:20px 0 0;max-width:46ch;font:400 clamp(16px,1.6vw,19px)/1.55 var(--f-texte);color:rgba(255,255,255,.82);opacity:0;animation:introIn .8s 1.25s var(--fx) forwards}
+.intro-hs{list-style:none;margin:34px 0 0;padding:0;display:flex;gap:clamp(18px,4vw,56px);justify-content:center;flex-wrap:wrap;opacity:0;animation:introIn .8s 1.5s var(--fx) forwards}
+.intro-hs li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px}
+.intro-hs .hs-v{color:#fff;font-size:clamp(34px,4.4vw,54px)}
+.intro-hs span{font:500 13.5px/1.35 var(--f-texte);color:rgba(255,255,255,.7);max-width:18ch}
+.intro-acts{margin-top:48px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(10px);animation:introIn .8s .9s var(--fx) forwards}
+.intro-acts .btn{padding:15px 30px;font-size:16px}
+.intro-skip{position:absolute;top:max(18px,env(safe-area-inset-top));right:20px;display:inline-flex;gap:6px;align-items:center;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font:600 14px var(--f-texte);padding:8px 14px;border-radius:999px;cursor:pointer}
+.intro-down{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:30px;height:48px;border:2px solid rgba(255,255,255,.5);border-radius:16px;background:none;cursor:pointer;opacity:0;animation:introIn .8s 2.2s forwards}
+.intro-down i{position:absolute;left:50%;top:9px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--or);animation:introScroll 1.6s 2.6s infinite}
+@keyframes introIn{to{opacity:1;transform:none}}
+@keyframes introWord{to{opacity:1;transform:none;filter:none}}
+@keyframes introScroll{0%{transform:none;opacity:1}100%{transform:translateY(16px);opacity:0}}
+@media(max-width:560px){.intro-hs{gap:14px 22px}.intro-hs li{min-width:0;flex:1 1 40%}.intro-acts{width:100%;flex-direction:column}.intro-acts .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.intro,.intro *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+</style>
 </head>
 <body>
 <div id="sp"></div>
@@ -2758,6 +2939,7 @@ function render(keep,instantThumb){
   if(!keep)window.scrollTo(0,0);
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
+  if(typeof homeAfter==="function")homeAfter();
   if(typeof hiAfterRender==="function")hiAfterRender();
   if(typeof h2OnScroll==="function")h2OnScroll();
   if(typeof adhAfterRender==="function")adhAfterRender();
@@ -3176,6 +3358,335 @@ function agRibbonHTML(){
   </section>`;
 }
 
+/* ===== Accueil « donne envie d'adhérer » : intro, chiffres, piliers, photos, mappemonde, bloc final ===== */
+/* Tout se règle depuis le site (mode édition du Bureau) et s'enregistre dans site_settings :
+   accueil_chiffres (JSON [{v,l}]), accueil_photos (JSON [url#pos]), carte_villes (JSON [{n,lat,lng,c,g}]) */
+const jsonCfg=(k,def)=>{const v=D.settings&&D.settings[k];if(v==null||String(v).trim()==="")return def;try{const x=JSON.parse(v);return Array.isArray(x)?x:def}catch(e){return def}};
+async function cfgSave(k,val){
+  const {error}=await sb.from("site_settings").upsert([{key:k,value:JSON.stringify(val)}],{onConflict:"key"});
+  if(!error)D.settings[k]=JSON.stringify(val);
+  return error;
+}
+const isAdhNow=()=>Boolean(S.user)&&isAdh();
+Object.assign(AGI,{
+  p_globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+  p_train:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.5 2.2 3 5 3s5-1.5 5-3V9M21 7v6"/>',
+  p_mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  p_game:'<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/>',
+  p_net:'<circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8 8.5l2.8 6.3M16 8.5l-2.8 6.3M8.5 7h7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>'
+});
+
+/* --- Chiffres clés --- */
+const HS_DEF=()=>[{v:"200",l:t("hs_l1")},{v:"7",l:t("hs_l2")},{v:"1 à 2",l:t("hs_l3")}];
+const hsList=()=>jsonCfg("accueil_chiffres",null)||HS_DEF();
+const hsNum=v=>{const m=String(v).match(/^(\D*)(\d+)(.*)$/);return m?m:null};
+function hsHTML(cls=""){
+  const L=hsList().filter(x=>x&&String(x.v||"").trim());if(!L.length&&!isStaff())return "";
+  return `<section class="hs ${cls}" aria-label="${esc(t("hs_aria"))}">
+   <ul class="hs-row">${L.map(x=>{const m=hsNum(x.v);return `<li class="reveal"><b class="hs-v"${m?` data-n="${esc(m[2])}" data-pre="${esc(m[1])}" data-suf="${esc(m[3])}"`:""}>${esc(lang==="en"?String(x.v).replace(/ à /," to "):x.v)}</b><span>${esc(T(x.l))}</span></li>`}).join("")}</ul>
+   ${isStaff()?`<div class="hs-tools staff-only"><button type="button" class="btn ghost xs" onclick="hsEdit()">${agIco("p_game",15)} ${t("hs_edit")}</button></div>`:""}
+  </section>`;
+}
+function hsCount(root){
+  const els=(root||document).querySelectorAll(".hs-v[data-n]:not([data-done])");
+  if(!els.length)return;
+  const run=el=>{
+    el.dataset.done=1;const n=Number(el.dataset.n),pre=el.dataset.pre||"",suf=el.dataset.suf||"";
+    if(reduceMotionGlobe()||n<2)return;
+    const t0=performance.now(),dur=1300;
+    const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(n*e)+suf;if(k<1)requestAnimationFrame(step)};
+    el.textContent=pre+"0"+suf;requestAnimationFrame(step);
+  };
+  if(!("IntersectionObserver" in window)){els.forEach(run);return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{threshold:.4});
+  els.forEach(el=>io.observe(el));
+}
+function hsEdit(){
+  if(!isStaff())return;
+  const L=hsList();while(L.length<4)L.push({v:"",l:""});
+  openSheet(`<h3>${t("hs_edit")}</h3><p class="mute">${t("hs_help")}</p>
+   <form onsubmit="hsSave(event)">${L.map((x,i)=>`<div class="hs-ed"><input name="v${i}" value="${esc(x.v||"")}" placeholder="${esc(t("hs_ph_v"))}" aria-label="${esc(t("hs_ph_v"))} ${i+1}"><input name="l${i}" value="${esc(x.l||"")}" placeholder="${esc(t("hs_ph_l"))}" aria-label="${esc(t("hs_ph_l"))} ${i+1}"></div>`).join("")}
+   <div class="row" style="margin-top:14px"><button class="btn" type="submit">${t("save")}</button><button class="btn ghost" type="button" onclick="closeSheet()">${t("cancel")}</button></div></form>`);
+}
+async function hsSave(ev){
+  ev.preventDefault();const f=new FormData(ev.target),out=[];
+  for(let i=0;i<4;i++){const v=String(f.get("v"+i)||"").trim(),l=String(f.get("l"+i)||"").trim();if(v)out.push({v,l})}
+  await withBusy(ev.target.querySelector("button[type=submit]"),async()=>{
+    const err=await cfgSave("accueil_chiffres",out);if(err)return toast(errMsg(err));
+    closeSheet();render(true);toast(t("t_ok"));
+  });
+}
+
+/* --- Ce que tu gagnes en adhérant --- */
+const PIL=[["p_globe","conferences"],["p_train","activites"],["p_mic","activites"],["p_game","jeu"],["p_net","partenaires"]];
+function pilHTML(){
+  return `<section class="pil" aria-labelledby="pil-h"><div class="pil-in">
+   <div class="h2-head"><div><p class="h2-kick"><span></span>${t("pil_kick")}</p><h2 class="h2-h light" id="pil-h">${t("pil_t")}</h2>
+    <div class="pil-lead"><p><b>${t("pil_stu")}</b> ${t("pil_stu_tx")}</p><p><b>${t("pil_ent")}</b> ${t("pil_ent_tx")} <a href="#partenaires" onclick="event.preventDefault();go('partenaires')">${t("pil_ent_go")}</a></p></div></div></div>
+   <ol class="pil-grid">${PIL.map(([ic,r],i)=>`<li class="reveal" style="transition-delay:${i*70}ms"><a class="pil-card" href="#${r}" onclick="event.preventDefault();go('${r}')">
+     <span class="pil-n" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="pil-ico">${agIco(ic,26,1.7)}</span>
+     <b>${t("pil_"+(i+1)+"t")}</b><span class="pil-tx">${t("pil_"+(i+1))}</span><span class="pil-go">${t("pil_more")}${agIco("chevr",15,2)}</span></a></li>`).join("")}</ol>
+  </div></section>`;
+}
+
+/* --- Photos de conférences (ajout, cadrage et retrait depuis le site) --- */
+const phList=()=>jsonCfg("accueil_photos",[]).map(u=>safeAsset(u)).filter(Boolean);
+function phHTML(){
+  const L=phList(),staff=isStaff();
+  if(!L.length&&!staff)return "";
+  return `<section class="h2-sec ph" aria-labelledby="ph-h">
+   <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("ph_kick")}</p><h2 class="h2-h" id="ph-h">${t("ph_t")}</h2></div></div>
+   ${L.length?`<div class="ph-grid n${Math.min(L.length,5)}">${L.slice(0,5).map((u,i)=>`<figure class="ph-it reveal" style="transition-delay:${i*80}ms"><img src="${esc(u)}" alt="${esc(t("ph_alt"))}" loading="lazy">
+     ${staff?`<span class="ph-tools staff-only"><input type="hidden" name="accueil_photo" value="${esc(u)}" oninput="phCropped(${i},this.value)"><button type="button" class="btn xs" onclick="cropOpen(this.previousElementSibling)">${agIco("crop",14)} ${t("crop_btn")}</button><button type="button" class="btn danger xs" onclick="phRemove(${i},this)">${agIco("x",14)}</button></span>`:""}</figure>`).join("")}</div>`:`<p class="mute staff-only">${t("ph_empty")}</p>`}
+   ${staff?`<div class="pbg-tools staff-only">${agIco("image",16)}<span>${t("ph_help")}</span><button type="button" class="btn ghost xs" id="phBtn" onclick="$('#phFile').click()">${agIco("plus",14)} ${t("ph_add")}</button><input type="file" id="phFile" accept="${UP_TYPES.join(",")}" multiple hidden onchange="phUpload(this)"><span class="up-msg" id="phMsg" role="status" aria-live="polite"></span></div>`:""}
+  </section>`;
+}
+async function phUpload(inp){
+  const files=[...(inp.files||[])];inp.value="";if(!files.length||!isStaff())return;
+  const msg=$("#phMsg"),btn=$("#phBtn");if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
+  const added=[];
+  try{
+    for(const f of files)added.push(await upImage(f,"site/accueil",2000));
+    const err=await cfgSave("accueil_photos",[...jsonCfg("accueil_photos",[]),...added]);
+    if(err){upRemove(added,"site/accueil/");throw err}
+    render(true);toast(t("t_ok"));
+  }catch(e){const m=$("#phMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
+  finally{const b=$("#phBtn");if(b)b.disabled=false}
+}
+async function phCropped(i,val){
+  const L=jsonCfg("accueil_photos",[]);if(!L[i])return;L[i]=val;
+  const err=await cfgSave("accueil_photos",L);if(err)return toast(errMsg(err));
+  render(true);toast(t("t_ok"));
+}
+async function phRemove(i,btn){
+  if(!isStaff()||!confirm(t("ph_confirm")))return;
+  const L=jsonCfg("accueil_photos",[]),old=L[i];if(!old)return;L.splice(i,1);
+  await withBusy(btn,async()=>{
+    const err=await cfgSave("accueil_photos",L);if(err)return toast(errMsg(err));
+    upRemove([old],"site/accueil/");render(true);toast(t("t_ok"));
+  });
+}
+
+/* --- Mappemonde des conférences : points ajoutés tout seuls, clic sur l'Europe pour zoomer --- */
+const MAP_W=1000,MAP_H=520,MAP_S=179.9787,MAP_TX=500,MAP_TY=260;
+function mapProj(lng,lat){ /* Natural Earth, mêmes réglages que carte-monde.svg */
+  const l=lng*Math.PI/180,p=lat*Math.PI/180,p2=p*p,p4=p2*p2;
+  const x=l*(0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4)));
+  const y=p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)));
+  return [MAP_TX+MAP_S*x,MAP_TY-MAP_S*y];
+}
+const MAP_EU=(()=>{const sm=window.innerWidth<720,W0=sm?-6:-11,E0=sm?16:31,N0=sm?54:60.5,S0=sm?38:34.5;const a=mapProj(W0,N0),b=mapProj(E0,N0),c=mapProj(W0,S0),d=mapProj(E0,S0);
+  let x0=Math.min(a[0],c[0]),x1=Math.max(b[0],d[0]),y0=Math.min(a[1],b[1]),y1=Math.max(c[1],d[1]);
+  const w=x1-x0,h=y1-y0,need=w*MAP_H/MAP_W;if(need>h){y0-=(need-h)/2;y1=y0+need}else{const nw=h*MAP_W/MAP_H;x0-=(nw-w)/2;x1=x0+nw}
+  return [x0,y0,x1-x0,y1-y0]})();
+const inEU=c=>c.lng>-12&&c.lng<32&&c.lat>34&&c.lat<61;
+const MAP_DEF=[
+  {n:"Genève",lat:46.2044,lng:6.1432,c:"GIMUN 2027"},{n:"Reims",lat:49.2583,lng:4.0317,c:"RIMUN 2027"},
+  {n:"Lille",lat:50.6292,lng:3.0573,c:"SPLIMUN 2027"},{n:"Barcelone",lat:41.3874,lng:2.1686,c:"UABMUN 2027"},
+  {n:"Paris",lat:48.8566,lng:2.3522,c:"PIMUN 2027"},{n:"Constance",lat:47.6779,lng:9.1732,c:"LAKEMUN 2027"},
+  {n:"New York",lat:40.7128,lng:-74.006,c:"2028",g:1}
+];
+const mapList=()=>jsonCfg("carte_villes",null)||MAP_DEF;
+const CITY_LL={"geneve":[46.2044,6.1432],"reims":[49.2583,4.0317],"lille":[50.6292,3.0573],"barcelone":[41.3874,2.1686],"barcelona":[41.3874,2.1686],"paris":[48.8566,2.3522],"constance":[47.6779,9.1732],"konstanz":[47.6779,9.1732],"new york":[40.7128,-74.006],"la haye":[52.0705,4.3007],"the hague":[52.0705,4.3007],"bruxelles":[50.8503,4.3517],"londres":[51.5074,-0.1278],"london":[51.5074,-0.1278],"rome":[41.9028,12.4964],"madrid":[40.4168,-3.7038],"berlin":[52.52,13.405],"vienne":[48.2082,16.3738],"prague":[50.0755,14.4378],"amsterdam":[52.3676,4.9041],"lisbonne":[38.7223,-9.1393],"porto":[41.1579,-8.6291],"varsovie":[52.2297,21.0122],"budapest":[47.4979,19.0402],"strasbourg":[48.5734,7.7521],"lyon":[45.764,4.8357],"marseille":[43.2965,5.3698],"bordeaux":[44.8378,-0.5792],"toulouse":[43.6047,1.4442],"nice":[43.7102,7.262],"rennes":[48.1173,-1.6778],"nantes":[47.2184,-1.5536],"grenoble":[45.1885,5.7245],"montpellier":[43.6108,3.8767],"oxford":[51.752,-1.2577],"cambridge":[52.2053,0.1218],"edimbourg":[55.9533,-3.1883],"dublin":[53.3498,-6.2603],"milan":[45.4642,9.19],"turin":[45.0703,7.6869],"florence":[43.7696,11.2558],"venise":[45.4408,12.3155],"naples":[40.8518,14.2681],"munich":[48.1351,11.582],"heidelberg":[49.3988,8.6724],"zurich":[47.3769,8.5417],"lausanne":[46.5197,6.6323],"berne":[46.948,7.4474],"copenhague":[55.6761,12.5683],"stockholm":[59.3293,18.0686],"oslo":[59.9139,10.7522],"helsinki":[60.1699,24.9384],"athenes":[37.9838,23.7275],"istanbul":[41.0082,28.9784],"valence":[39.4699,-0.3763],"seville":[37.3891,-5.9845],"maastricht":[50.8514,5.691],"leyde":[52.1601,4.497],"rotterdam":[51.9244,4.4777],"gand":[51.0543,3.7174],"louvain":[50.8798,4.7005],"luxembourg":[49.6116,6.1319],"bonn":[50.7374,7.0982],"hambourg":[53.5511,9.9937],"francfort":[50.1109,8.6821],"cologne":[50.9375,6.9603],"bucarest":[44.4268,26.1025],"sofia":[42.6977,23.3219],"belgrade":[44.7866,20.4489],"zagreb":[45.815,15.9819],"ljubljana":[46.0569,14.5058],"bratislava":[48.1486,17.1077],"cracovie":[50.0647,19.945],"vilnius":[54.6872,25.2797],"riga":[56.9496,24.1052],"tallinn":[59.437,24.7536],"kyiv":[50.4501,30.5234],"kiev":[50.4501,30.5234],"moscou":[55.7558,37.6173],"washington":[38.9072,-77.0369],"boston":[42.3601,-71.0589],"montreal":[45.5017,-73.5673],"toronto":[43.6532,-79.3832],"chicago":[41.8781,-87.6298],"mexico":[19.4326,-99.1332],"sao paulo":[-23.5505,-46.6333],"buenos aires":[-34.6037,-58.3816],"rabat":[34.0209,-6.8416],"casablanca":[33.5731,-7.5898],"tunis":[36.8065,10.1815],"alger":[36.7538,3.0588],"le caire":[30.0444,31.2357],"dakar":[14.7167,-17.4677],"nairobi":[-1.2921,36.8219],"le cap":[-33.9249,18.4241],"dubai":[25.2048,55.2708],"doha":[25.2854,51.531],"beyrouth":[33.8938,35.5018],"pekin":[39.9042,116.4074],"shanghai":[31.2304,121.4737],"hong kong":[22.3193,114.1694],"tokyo":[35.6762,139.6503],"seoul":[37.5665,126.978],"singapour":[1.3521,103.8198],"new delhi":[28.6139,77.209],"delhi":[28.6139,77.209],"sydney":[-33.8688,151.2093]};
+const cityKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^\s+|\s+$/g,"").replace(/\s+/g," ");
+async function geoCity(name){
+  const k=cityKey(name);if(CITY_LL[k])return CITY_LL[k];
+  try{
+    const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name="+encodeURIComponent(String(name).trim()));
+    const j=await r.json(),x=j&&j.results&&j.results[0];
+    if(x&&isFinite(x.latitude)&&isFinite(x.longitude))return [x.latitude,x.longitude];
+  }catch(e){}
+  return null;
+}
+let MAP_LAND=null,MAP_LOADING=null,MAP_VB=window.innerWidth<720?MAP_EU.slice():[0,0,MAP_W,MAP_H],MAP_SEL=-1;
+function mapLoad(){
+  if(MAP_LAND||MAP_LOADING)return MAP_LOADING;
+  MAP_LOADING=fetch("carte-monde.svg?v=1").then(r=>r.text()).then(s=>{
+    const m=[...s.matchAll(/class="(mp-[a-z]+)" d="([^"]+)"/g)];MAP_LAND=Object.fromEntries(m.map(x=>[x[1],x[2]]));mapFill();
+  }).catch(()=>{MAP_LOADING=null});
+  return MAP_LOADING;
+}
+function mapFill(){
+  const g=$("#mpBase");if(!g||!MAP_LAND||g.dataset.ok)return;
+  g.innerHTML=`<path class="mp-sph" d="${MAP_LAND["mp-sph"]||""}"/><path class="mp-land" d="${MAP_LAND["mp-land"]||""}"/>`;g.dataset.ok=1;
+}
+function mapPtsSVG(){
+  const eu=MAP_VB[2]<MAP_W*.6,sv=document.getElementById("mpSvg"),cw=(sv&&sv.clientWidth)||Math.min(window.innerWidth,1180);
+  const k=MAP_VB[2]/MAP_W*Math.max(1,Math.min(1.9,760/cw));
+  return mapList().map((c,i)=>{
+    if(!isFinite(c.lat)||!isFinite(c.lng))return "";
+    const [x,y]=mapProj(c.lng,c.lat),showLbl=eu?inEU(c):!inEU(c);
+    const left=showLbl&&mapList().some(o=>{if(o===c||!isFinite(o.lat))return false;const [ox,oy]=mapProj(o.lng,o.lat);return ox>x&&ox-x<75*k&&Math.abs(oy-y)<16*k});
+    return `<g class="mp-pt${c.g?" goal":""}${i===MAP_SEL?" sel":""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.n+(c.g?", "+t("mp_goal"):"")+(c.c?" "+c.c:""))}" onclick="mapPick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mapPick(${i})}">
+      <circle class="mp-pulse" r="${(11*k).toFixed(2)}"/><circle class="mp-dot" r="${(5*k).toFixed(2)}" stroke-width="${(2*k).toFixed(2)}"/>
+      ${showLbl?`<text${left?' text-anchor="end"':""} x="${((left?-9:9)*k).toFixed(2)}" y="${(4*k).toFixed(2)}" font-size="${(13*k).toFixed(2)}">${esc(c.n)}${c.g&&c.c?`<tspan class="mp-yr"> · ${esc(t("mp_goal"))} ${esc(c.c)}</tspan>`:""}</text>`:""}</g>`;
+  }).join("");
+}
+function mapInfo(){
+  const L=mapList(),c=L[MAP_SEL];
+  if(!c){const eu=L.filter(inEU).length,n=L.filter(x=>!x.g).length;return `<p class="mp-hint">${esc(t("mp_hint",{n,e:eu}))}</p>`}
+  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c?`<span>${esc(c.c)}</span>`:""}</p>`;
+}
+function mapHTML(){
+  mapLoad();
+  const eu=MAP_VB[2]<MAP_W*.6;
+  return `<section class="mp-sec" aria-labelledby="mp-h"><div class="mp-in">
+   <div class="mp-head"><div><p class="h2-kick dark"><span></span>${t("mp_kick")}</p><h2 class="h2-h" id="mp-h">${t("mp_t")}</h2><p class="mp-sub">${t("mp_sub")}</p></div>
+    <div class="mp-zoom" role="group" aria-label="${esc(t("mp_zoom"))}"><button type="button" class="${eu?"":"on"}" aria-pressed="${!eu}" onclick="mapZoom(0)">${t("mp_world")}</button><button type="button" class="${eu?"on":""}" aria-pressed="${eu}" onclick="mapZoom(1)">${t("mp_europe")}</button></div></div>
+   <div class="mp-box"><svg id="mpSvg" viewBox="${MAP_VB.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="${esc(t("mp_aria"))}" preserveAspectRatio="xMidYMid meet">
+    <g id="mpBase">${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>
+    <rect class="mp-eu" x="${MAP_EU[0].toFixed(1)}" y="${MAP_EU[1].toFixed(1)}" width="${MAP_EU[2].toFixed(1)}" height="${MAP_EU[3].toFixed(1)}" rx="6" onclick="mapZoom(1)"${eu?' style="display:none"':""}/>
+    <g id="mpPts">${mapPtsSVG()}</g></svg></div>
+   <div id="mpInfo" aria-live="polite">${mapInfo()}</div>
+   ${isStaff()?`<div class="mp-tools staff-only"><button type="button" class="btn ghost-dark xs" onclick="mapEdit()">${agIco("pin",15)} ${t("mp_edit")}</button><span>${t("mp_auto")}</span></div>`:""}
+  </div></section>`;
+}
+function mapRedraw(){const g=$("#mpPts");if(g)g.innerHTML=mapPtsSVG();const i=$("#mpInfo");if(i)i.innerHTML=mapInfo()}
+function mapZoom(eu,keepSel){
+  const svg=$("#mpSvg");const to=eu?MAP_EU.slice():[0,0,MAP_W,MAP_H],from=MAP_VB.slice();
+  if(!keepSel)MAP_SEL=-1;
+  document.querySelectorAll(".mp-zoom button").forEach((b,i)=>{const on=(i===1)===Boolean(eu);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  const r=document.querySelector(".mp-eu");if(r)r.style.display=eu?"none":"";
+  if(!svg||reduceMotionGlobe()){MAP_VB=to;if(svg)svg.setAttribute("viewBox",to.join(" "));mapRedraw();return}
+  const t0=performance.now(),dur=900;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    MAP_VB=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute("viewBox",MAP_VB.map(v=>v.toFixed(2)).join(" "));mapRedraw();
+    if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function mapPick(i){
+  const c=mapList()[i];if(!c)return;
+  const eu=MAP_VB[2]<MAP_W*.6;MAP_SEL=i;
+  if(inEU(c)&&!eu)return mapZoom(1,true);
+  if(!inEU(c)&&eu)return mapZoom(0,true);
+  mapRedraw();
+}
+function mapEdit(){
+  if(!isStaff())return;
+  const L=mapList();
+  openSheet(`<h3>${t("mp_edit")}</h3><p class="mute">${t("mp_edit_help")}</p>
+   <ul class="mp-ed">${L.map((c,i)=>`<li><span><b>${esc(c.n)}</b><small>${esc([c.c,c.g?t("mp_goal"):""].filter(Boolean).join(" · "))}</small></span><button type="button" class="btn danger xs" onclick="mapDel(${i},this)">${t("pbg_remove")}</button></li>`).join("")}</ul>
+   <form class="mp-add" onsubmit="mapAdd(event)"><input name="n" required placeholder="${esc(t("mp_ph_city"))}" aria-label="${esc(t("mp_ph_city"))}"><input name="c" placeholder="${esc(t("mp_ph_conf"))}" aria-label="${esc(t("mp_ph_conf"))}">
+    <label class="mp-g"><input type="checkbox" name="g"> ${t("mp_goal_cb")}</label><button class="btn" type="submit">${agIco("plus",15)} ${t("mp_add")}</button></form>`);
+}
+async function mapPut(L){const err=await cfgSave("carte_villes",L);if(err){toast(errMsg(err));return false}return true}
+async function mapAdd(ev){
+  ev.preventDefault();const f=new FormData(ev.target),n=String(f.get("n")||"").trim();if(!n)return;
+  await withBusy(ev.target.querySelector("button[type=submit]"),async()=>{
+    const ll=await geoCity(n);if(!ll)return toast(t("mp_notfound",{c:n}));
+    const L=mapList().filter(x=>cityKey(x.n)!==cityKey(n));
+    L.push({n,lat:ll[0],lng:ll[1],c:String(f.get("c")||"").trim(),g:f.get("g")?1:0});
+    if(await mapPut(L)){render(true);mapEdit();toast(t("t_ok"))}
+  });
+}
+async function mapDel(i,btn){
+  const L=mapList().slice();L.splice(i,1);
+  await withBusy(btn,async()=>{if(await mapPut(L)){MAP_SEL=-1;render(true);mapEdit()}});
+}
+/* Une conférence enregistrée avec une ville nouvelle ajoute son point sur la carte */
+async function mapAuto(city,conf){
+  try{
+    if(!isStaff()||!city)return;
+    const L=mapList(),k=cityKey(city),cur=L.find(x=>cityKey(x.n)===k);
+    if(cur){if(cur.g||(!cur.c&&conf)){cur.g=0;if(conf&&!cur.c)cur.c=conf;await cfgSave("carte_villes",L)}return}
+    const ll=await geoCity(city);if(!ll)return;
+    L.push({n:String(city).trim(),lat:ll[0],lng:ll[1],c:conf||""});await cfgSave("carte_villes",L);
+  }catch(e){}
+}
+
+/* --- Bloc final --- */
+function joinHTML(){
+  return `<section class="jn reveal" aria-labelledby="jn-h"><div class="jn-in">
+   <p class="h2-kick"><span></span>${t("jn_kick",{s:agSeason()})}</p>
+   <h2 class="jn-h" id="jn-h">${t("jn_t")}</h2>
+   <p class="jn-tx">${esc(t("jn_tx"))}</p>
+   <p class="jn-price"><b>${esc(String(adhPrice()))} €</b><span>${esc(t("jn_price",{b:adhPriceB(),d:adhUntil()}))}</span></p>
+   <div class="jn-acts"><button class="btn gold" onclick="go('adherer')">${t("join")}</button>${cfg("contact_email")?`<a class="btn ghost-dark" href="mailto:${esc(cfg("contact_email"))}">${t("jn_write")}</a>`:""}</div>
+  </div></section>`;
+}
+
+/* --- Intro à l'arrivée sur le site (visiteurs et non-adhérents, une fois par visite) --- */
+let INTRO_SEEN=false;try{INTRO_SEEN=sessionStorage.getItem("somun_intro")==="1"}catch(e){}
+const INTRO_MS=5000;
+/* Après une connexion depuis l'onglet Connexion : l'intro se rejoue sur l'accueil, une fois le statut d'adhérent connu */
+let INTRO_LOGIN=false;
+function introAfterLogin(){if(!INTRO_LOGIN)return;INTRO_LOGIN=false;if(route==="accueil"){INTRO_SEEN=false;introMaybe()}}
+function introMaybe(){
+  if(INTRO_LOGIN||INTRO_SEEN||route!=="accueil"||D.loading||$("#intro"))return;
+  const member=isAdhNow()||hasPaid();
+  if(/[?&]intro=0/.test(location.search))return;
+  INTRO_SEEN=true;try{sessionStorage.setItem("somun_intro","1")}catch(e){}
+  const ov=document.createElement("div");ov.id="intro";ov.className="intro";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","intro-h");
+  ov.innerHTML=`<div class="intro-bg" style="background-image:url('${HOME_VIDEO.poster}')" aria-hidden="true"></div><div class="intro-shade" aria-hidden="true"></div>
+   <div class="intro-in">
+    <div class="intro-logo">${logoImg()}<svg class="intro-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="47"/><circle class="fl" cx="50" cy="50" r="47" pathLength="100"/></svg></div>
+    <h2 class="sr" id="intro-h">Sorbonne Model United Nations</h2>
+    <div class="intro-acts">${member?"":`<button class="btn gold" onclick="introClose('adherer')">${t("intro_join")}</button>`}<button class="btn ${member?"gold":"ghost-dark"}" onclick="introClose()">${t("intro_disc")}</button></div>
+   </div>`;
+  document.body.appendChild(ov);document.body.classList.add("intro-open");
+  requestAnimationFrame(()=>ov.classList.add("on"));
+  const b=ov.querySelector(".intro-acts .btn");setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},400);
+  /* Compte à rebours visible : l'anneau doré se remplit autour du logo, puis la page s'ouvre toute seule */
+  const ring=ov.querySelector(".intro-ring .fl");let left=INTRO_MS,last=0,held=false,raf=0;
+  const tick=now=>{if(!last)last=now;if(!held)left-=now-last;last=now;
+    if(ring)ring.style.strokeDashoffset=String(Math.max(0,100*left/INTRO_MS));
+    if(left<=0)return introClose();raf=requestAnimationFrame(tick)};
+  setTimeout(()=>{if(ov.isConnected)raf=requestAnimationFrame(tick)},700);
+  /* Glisser vers le haut : la page suit le doigt, et s'en va si on lâche assez haut (sinon elle revient) */
+  let y0=null,t0=0,dy=0;
+  const tsS=e=>{y0=e.touches[0].clientY;t0=performance.now();dy=0;held=true;ov.classList.add("drag")};
+  const tsM=e=>{if(y0==null)return;dy=Math.max(0,y0-e.touches[0].clientY);ov.style.transform=`translateY(${-dy}px)`;ov.style.setProperty("--dr",Math.min(1,dy/window.innerHeight))};
+  const tsE=()=>{if(y0==null)return;const v=dy/Math.max(1,performance.now()-t0);y0=null;held=false;ov.classList.remove("drag");
+    if(dy>window.innerHeight*.18||v>.6)introClose(null,"swipe");else{ov.style.transform="";ov.style.removeProperty("--dr")}};
+  const wh=e=>{if(e.deltaY>12)introClose()};
+  const k=e=>{if(e.key==="Escape")introClose()};
+  ov._off=()=>{cancelAnimationFrame(raf);document.removeEventListener("keydown",k);ov.removeEventListener("wheel",wh);ov.removeEventListener("touchstart",tsS);ov.removeEventListener("touchmove",tsM);ov.removeEventListener("touchend",tsE);ov.removeEventListener("touchcancel",tsE)};
+  document.addEventListener("keydown",k);ov.addEventListener("wheel",wh,{passive:true});
+  ov.addEventListener("touchstart",tsS,{passive:true});ov.addEventListener("touchmove",tsM,{passive:true});ov.addEventListener("touchend",tsE);ov.addEventListener("touchcancel",tsE);
+}
+function introClose(to,how){
+  const ov=$("#intro");if(!ov||ov.classList.contains("out"))return;
+  ov._off&&ov._off();document.body.classList.remove("intro-open");
+  if(to)go(to);
+  if(reduceMotionGlobe()){ov.remove();return}
+  if(how==="swipe"){ov.classList.add("out","out-up");ov.style.transform="";setTimeout(()=>ov.remove(),650);return}
+  /* Transition « brume qui se dissipe » : des nappes de brouillard couvrent l'écran puis s'écartent et laissent apparaître la vidéo */
+  const fog=document.createElement("div");fog.className="intro-fog";fog.setAttribute("aria-hidden","true");
+  fog.innerHTML=[1,2,3,4,5,6].map(i=>`<i class="f${i}"></i>`).join("");
+  document.body.appendChild(fog);
+  ov.classList.add("out","out-fog");
+  setTimeout(()=>ov.remove(),1550);
+  setTimeout(()=>fog.remove(),2600);
+}
+/* Effet de défilement des sections (même principe que la vidéo : la valeur suit le défilement avec un léger retard) */
+const FX_SEL=[[".home2>.hs",".hs-row"],[".home2>.mp-sec",".mp-in"],[".home2>.pil",".pil-in"],[".home2>.ph",null],[".home2>.jn",".jn-in"]];
+let FX_RAF=0;
+function fxScroll(){
+  if(FX_RAF)return;
+  FX_RAF=requestAnimationFrame(function step(){
+    FX_RAF=0;if(route!=="accueil")return;
+    const calm=reduceMotionGlobe(),vh=innerHeight;let moving=false;
+    FX_SEL.forEach(([sel,inner])=>{
+      const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
+      const t=inner?el.querySelector(inner):el;if(t&&!t.classList.contains("fx-t"))t.classList.add("fx-t");
+      const r=el.getBoundingClientRect();
+      const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55))),eout=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9)));
+      const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
+      let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
+      ci+=(ein-ci)*.07;co+=(eout-co)*.07;
+      if(Math.abs(ein-ci)<.002)ci=ein;else moving=true;
+      if(Math.abs(eout-co)<.002)co=eout;else moving=true;
+      el.style.setProperty("--sin",ci.toFixed(3));el.style.setProperty("--sout",co.toFixed(3));
+    });
+    if(moving)FX_RAF=requestAnimationFrame(step);
+  });
+}
+window.addEventListener("scroll",fxScroll,{passive:true});window.addEventListener("resize",fxScroll,{passive:true});
+function homeAfter(){if(route!=="accueil")return;mapFill();hsCount();introMaybe();fxScroll()}
+
 /* Mise en page de l'accueil : "a" plein écran + bandeau, "b" titre centré, "c" cadre arrondi */
 let HOME_VARIANT="c";
 /* --- Accueil : la vidéo du Panthéon en plein écran, le prochain rendez-vous posé dessus, puis toute la saison --- */
@@ -3262,15 +3773,18 @@ function vAccueil(){
     </div>
     <a class="h2-scroll" href="#h2-prog" onclick="event.preventDefault();document.getElementById('h2-prog').scrollIntoView({behavior:'smooth'})"><span>${t("h2_disc")}</span><i></i></a>
    </section>
+   ${hsHTML()}
    ${below}
    ${gold?`<div class="h2-gold">${gold}</div>`:""}
-   ${S.user?"":aboutBlock()}
+   ${isAdhNow()?"":`<div id="h2-prog"></div>${pilHTML()}${mapHTML()}${phHTML()}${joinHTML()}`}
+   ${isAdhNow()?`${phHTML()}
    <section class="h2-sec" id="h2-prog">
     <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("h2_agenda")}</p><h2 class="h2-h">${t("h2_prog")}</h2></div>
      <a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div>
     ${agRibbonHTML()}
     <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${D.news.length||isStaff()?news:""}</aside></div>
    </section>
+   ${mapHTML()}`:""}
   </div>`;
 }
 function goMyRegs(){
@@ -3655,7 +4169,18 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Mettre la photo {i} en couverture",cf_ph_remove_n:"Retirer la photo {i}",cf_ph_open:"Agrandir la photo {i} sur {n}",cf_ph_max:"{n} photos au maximum par conférence.",
   cf_ph_done_1:"Photo ajoutée : n'oublie pas d'enregistrer.",cf_ph_done_n:"{n} photos ajoutées : n'oublie pas d'enregistrer.",
   cf_e_photos_col:"Conférence enregistrée, mais sans les photos : lance la dernière version de conferences.sql dans Supabase pour les activer.",
-  up_btn:"Choisir une photo",lock_t:"Réservé aux adhérents",lock_s:"Les ressources de formation, le quiz et la simulation diplomatique sont réservés aux adhérents de SOMUN. Adhère pour y accéder.",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
+  up_btn:"Choisir une photo",hs_aria:"SOMUN en chiffres",hs_l1:"adhérents",hs_l2:"conférences internationales en 2026-27",hs_l3:"trainings par semaine",hs_edit:"Modifier les chiffres",hs_help:"Un chiffre et sa légende par ligne. Laisse une ligne vide pour la retirer.",hs_ph_v:"Chiffre (ex. 200)",hs_ph_l:"Légende (ex. adhérents)",
+ pil_kick:"Pourquoi nous rejoindre et nous soutenir",pil_t:"Ce que SOMUN apporte",pil_stu:"Étudiants :",pil_stu_tx:"représente un pays, négocie et rédige des résolutions comme un vrai diplomate, à Paris et partout en Europe. Tu gagnes en aisance à l'oral, en anglais et en réseau.",pil_ent:"Entreprises :",pil_ent_tx:"soutenez 200 étudiants engagés, gagnez en visibilité auprès des profils de demain et associez votre nom à nos conférences internationales.",pil_ent_go:"Devenir partenaire",pil_more:"Découvrir",
+ pil_1t:"Des conférences dans toute l'Europe",pil_1:"Représente un pays à Genève, Barcelone, Lille ou Reims, avec ta délégation SOMUN.",
+ pil_2t:"Des trainings chaque semaine",pil_2:"Une à deux séances par semaine pour maîtriser la procédure, écrire une résolution et négocier.",
+ pil_3t:"Prendre la parole avec aisance",pil_3:"Discours, débats, cafés-débats : tu gagnes en confiance à l'oral, en français comme en anglais.",
+ pil_4t:"Des outils réservés aux adhérents",pil_4:"Quiz de 100 questions, simulation diplomatique et ressources de formation pour t'entraîner.",
+ pil_5t:"Un réseau et des partenaires",pil_5:"Étudiants de toute l'Europe, anciens et entreprises partenaires : un réseau qui ouvre des portes, des deux côtés.",
+ ph_kick:"En images",ph_t:"La vie de SOMUN en conférence",ph_alt:"Délégation SOMUN en conférence",ph_add:"Ajouter des photos",ph_help:"Photos de l'accueil (5 maximum affichées)",ph_empty:"Aucune photo pour l'instant : ajoute des photos de conférences.",ph_confirm:"Retirer cette photo de l'accueil ?",ph_v_tile:"Petite photo",ph_v_big:"Grande photo",
+ mp_kick:"Nos conférences",mp_t:"SOMUN dans le monde",mp_sub:"Chaque point est une ville où nos délégations sont allées cette année. Touche un point en Europe pour zoomer.",mp_world:"Monde",mp_europe:"Europe",mp_zoom:"Zoom de la carte",mp_aria:"Carte des villes de nos conférences",mp_goal:"Objectif",mp_hint:"{n} villes de conférence cette année. Touche un point pour en savoir plus.",mp_edit:"Modifier la carte",mp_auto:"Une conférence enregistrée avec une nouvelle ville ajoute son point toute seule.",mp_edit_help:"Ajoute une ville : son point se place tout seul. Coche « Objectif » pour une ville où l'on veut aller.",mp_ph_city:"Ville (ex. New York)",mp_ph_conf:"Conférence (facultatif)",mp_goal_cb:"Objectif",mp_add:"Ajouter",mp_notfound:"Ville introuvable : {c}. Vérifie l'orthographe.",
+ jn_kick:"Saison {s}",jn_t:"Rejoins SOMUN",jn_tx:"Conférences, trainings, voyages et un réseau d'étudiants passionnés : l'adhésion t'ouvre tout cela pour l'année.",jn_price:"{b} € pour les boursiers · valable jusqu'au {d}",jn_write:"Nous écrire",
+ intro_l1:"Débattre.|Négocier.|Voyager.",intro_sub:"Représente un pays dans les plus grandes conférences Model UN d'Europe, avec l'association de la Sorbonne.",intro_join:"Adhérer à SOMUN",intro_disc:"Découvrir le site",intro_skip:"Passer",
+ lock_t:"Réservé aux adhérents",lock_s:"Les ressources de formation, le quiz et la simulation diplomatique sont réservés aux adhérents de SOMUN. Adhère pour y accéder.",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
   up_wait:"Attends la fin de l'envoi des photos.",up_e_type:"Format non pris en charge : choisis une photo JPEG, PNG, WebP ou GIF.",
   up_e_big:"Photo trop lourde, même réduite (5 Mo au maximum).",up_e_bucket:"Le stockage des photos n'est pas encore activé : lance conferences.sql dans Supabase.",
   up_e_rights:"Seuls les membres du Bureau peuvent envoyer des photos.",
@@ -3701,7 +4226,18 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Make photo {i} the cover",cf_ph_remove_n:"Remove photo {i}",cf_ph_open:"Enlarge photo {i} of {n}",cf_ph_max:"{n} photos at most per conference.",
   cf_ph_done_1:"Photo added: remember to save.",cf_ph_done_n:"{n} photos added: remember to save.",
   cf_e_photos_col:"Conference saved, but without the photos: run the latest conferences.sql in Supabase to enable them.",
-  up_btn:"Choose a photo",lock_t:"Members only",lock_s:"Training resources, the quiz and the diplomacy simulation are for SOMUN members. Join to get access.",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
+  up_btn:"Choose a photo",hs_aria:"SOMUN in numbers",hs_l1:"members",hs_l2:"international conferences in 2026-27",hs_l3:"trainings a week",hs_edit:"Edit the numbers",hs_help:"One number and its caption per line. Leave a line empty to remove it.",hs_ph_v:"Number (e.g. 200)",hs_ph_l:"Caption (e.g. members)",
+ pil_kick:"Why join and support us",pil_t:"What SOMUN brings",pil_stu:"Students:",pil_stu_tx:"represent a country, negotiate and draft resolutions like a real diplomat, in Paris and all over Europe. Gain confidence speaking, in English and in networking.",pil_ent:"Companies:",pil_ent_tx:"support 200 committed students, gain visibility with tomorrow's talent and link your name to our international conferences.",pil_ent_go:"Become a partner",pil_more:"Discover",
+ pil_1t:"Conferences all over Europe",pil_1:"Represent a country in Geneva, Barcelona, Lille or Reims with your SOMUN delegation.",
+ pil_2t:"Trainings every week",pil_2:"One or two sessions a week to master procedure, draft resolutions and negotiate.",
+ pil_3t:"Speak with confidence",pil_3:"Speeches, debates, debate cafés: grow your public speaking in French and English.",
+ pil_4t:"Members-only tools",pil_4:"A 100-question quiz, a diplomacy simulation and training resources to practise.",
+ pil_5t:"A network and partners",pil_5:"Students from all over Europe, alumni and partner companies: a network that opens doors, both ways.",
+ ph_kick:"In pictures",ph_t:"SOMUN at conferences",ph_alt:"SOMUN delegation at a conference",ph_add:"Add photos",ph_help:"Home page photos (up to 5 shown)",ph_empty:"No photos yet: add conference photos.",ph_confirm:"Remove this photo from the home page?",ph_v_tile:"Small photo",ph_v_big:"Large photo",
+ mp_kick:"Our conferences",mp_t:"SOMUN around the world",mp_sub:"Each dot is a city our delegations visited this year. Tap a dot in Europe to zoom in.",mp_world:"World",mp_europe:"Europe",mp_zoom:"Map zoom",mp_aria:"Map of our conference cities",mp_goal:"Goal",mp_hint:"{n} conference cities this year. Tap a dot to learn more.",mp_edit:"Edit the map",mp_auto:"Saving a conference in a new city adds its dot automatically.",mp_edit_help:"Add a city: its dot is placed automatically. Tick “Goal” for a city we want to go to.",mp_ph_city:"City (e.g. New York)",mp_ph_conf:"Conference (optional)",mp_goal_cb:"Goal",mp_add:"Add",mp_notfound:"City not found: {c}. Check the spelling.",
+ jn_kick:"{s} season",jn_t:"Join SOMUN",jn_tx:"Conferences, trainings, trips and a network of passionate students: membership opens all of it for the year.",jn_price:"€{b} with a scholarship · valid until {d}",jn_write:"Write to us",
+ intro_l1:"Debate.|Negotiate.|Travel.",intro_sub:"Represent a country at Europe's top Model UN conferences, with the Sorbonne's association.",intro_join:"Join SOMUN",intro_disc:"Explore the site",intro_skip:"Skip",
+ lock_t:"Members only",lock_s:"Training resources, the quiz and the diplomacy simulation are for SOMUN members. Join to get access.",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
   up_wait:"Wait until the photos have finished uploading.",up_e_type:"Unsupported format: choose a JPEG, PNG, WebP or GIF photo.",
   up_e_big:"Photo too large, even after resizing (5 MB at most).",up_e_bucket:"Photo storage isn't set up yet: run conferences.sql in Supabase.",
   up_e_rights:"Only Board members can upload photos.",
@@ -3828,7 +4364,8 @@ const CROP_VIEWS={
   image_url:[["crop_v_card",4,false],["crop_v_page",2,false]],
   photo_url:[["crop_v_round",1,true],["crop_v_bio",.85,false]],
   bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]],
-  avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]]
+  avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]],
+  accueil_photo:[["ph_v_tile",1.5,false],["ph_v_big",1.1,false]]
 };
 function posApply(img){
   if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
@@ -4233,6 +4770,7 @@ async function cfSave(ev,id){
     if(error&&cfNoPhotoCol(error)){noCol=true;delete row.photos;({error}=await send(row))}
     if(error)return toast(errMsg(error));
     upRemove(noCol?g.added:[...g.orig,...g.added].filter(u=>!g.list.includes(u)));
+    mapAuto(row.city,row.name);
     const sentLink=row.application_url||null;
     CFP={list:[],orig:[],added:[],busy:false};
     closeSheet();await Promise.all([cfLoad(),loadPublic()]);cfMergeAgenda();render(true);
@@ -7143,6 +7681,7 @@ async function submitAuth(ev){
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)return toast(authErr(error));
     }
+    INTRO_LOGIN=true;setTimeout(introAfterLogin,5000);
     authInfo="";toast(t("t_welcome"));go(adhPeek()||"accueil",true);
   });
 }
@@ -7332,7 +7871,7 @@ async function init(){
       await syncCurrentUserMembership();
       await loadPrivate(false);
       {const n=adhNext();if(n&&!(n==="adherer"&&hasPaid()))route=n;else if(route==="login")route="accueil"}
-      syncHash(true);softRender();
+      syncHash(true);softRender();introAfterLogin();
     },0);
   });
   try{
