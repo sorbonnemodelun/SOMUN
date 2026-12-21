@@ -1201,6 +1201,35 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-acts{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .cf-sel{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:var(--or);color:var(--marine);font-weight:700;font-size:12.5px}
 
+/* ===== Notifications ===== */
+.nf-bell{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#E6E6F0);background:#fff;color:var(--marine);cursor:pointer;padding:0;transition:background .2s}
+.nf-bell:hover{background:var(--soft,#f2f3fa)}
+.nf-bell .nf-n{display:none;position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--rouge);color:#fff;font:700 11px/19px var(--f-texte);text-align:center;box-shadow:0 0 0 2px #fff}
+.nf-bell.has .nf-n{display:block}
+.nf-bell.has .agi{animation:nfRing 1.2s var(--fx) 1}
+@keyframes nfRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.nf-bell.has .agi{animation:none}}
+.nf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nf-head h3{margin:0;display:flex;align-items:center;gap:8px}
+.nf-h{margin:18px 0 8px;font:700 12px/1 var(--f-texte);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.nf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nf-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;margin:0;padding:12px 14px;border-radius:16px;border:1px solid #E6E6F0;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:background .2s,border-color .2s}
+.nf-item:hover{background:#F7F7FC}
+.nf-item.new{background:#F3F4FF;border-color:#D9DCFB}
+.nf-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#EEF0FF;color:var(--bleu);flex:none}
+.k-selected .nf-ico,.k-conf_selected .nf-ico{background:#E3F6EC;color:#1E8A52}
+.k-message .nf-ico,.k-message_head .nf-ico{background:#E9FBF0;color:#1FA855}
+.k-announcement .nf-ico,.k-conf_head .nf-ico{background:#FFF3CC;color:#8A6D00}
+.k-new_event .nf-ico{background:#FBE8EA;color:var(--rouge)}
+.nf-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nf-tx b{font-size:14.5px;line-height:1.35;color:var(--marine)}
+.nf-tx small{font-size:13.5px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nf-tx time{font-size:12px;color:var(--mute)}
+.nf-dot{position:absolute;top:16px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--rouge)}
+.nf-item.new .nf-tx{padding-right:16px}
+.nf-empty{margin-top:20px;padding:28px 16px;border-radius:18px;background:#F5F5FB;text-align:center;color:var(--mute)}
+.nf-empty .agi{color:var(--bleu);opacity:.6}
+.nf-empty p{margin:8px 0 4px;font-weight:700;color:var(--marine)}
 /* ===== Espace des sélectionné·e·s (visites, cafés débats) ===== */
 .ev3 .es{margin:18px 0 26px}
 .es-rdv-grid{display:grid;gap:12px;margin-top:14px}
@@ -2447,6 +2476,7 @@ async function loadPrivate(autoSync=true){
   D.myHistory=!hi.error?(hi.data||[]):[];
   if(isStaff()||Object.values(D.myPoleRoles).includes("lead"))await loadAdmin();
   else{D.members=[];D.memberPoles=[]}
+  nfLoad();
 }
 async function loadAdmin(){
   const [m,pm]=await Promise.all([
@@ -2687,7 +2717,7 @@ function render(keep,instantThumb){
   tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
   const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}</button>`;
-  $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
+  $("#auth").innerHTML=joinBtn+(S.user||NF_DEMO?nfBell():"")+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
@@ -5070,6 +5100,103 @@ Object.assign(I18N.en,{"Café débat":"Debate café",
   es_f_kit_h:"Adapt the list to the venue.",es_f_kit_reset:"Use the suggested list",es_f_notes:"Practical info",es_f_notes_ph:"E.g. security check, no large bags, no photos…",
   es_demo_p:"Participant",es_demo_b:"Board / External relations",es_demo_btr:"Board / Training lead",
   es_sql:"The participants' area (embassy visits and debate cafés) isn't enabled yet: a Board member must run event-selected.sql in Supabase (SQL Editor, New query, Run)."});
+
+/* ===== Notifications =====
+   Personnelles (table notifications, remplie par la base : sélection, attribution, message, annonce)
+   + nouveaux événements de l'agenda (calculés ici). Aperçu : ?apercu=notifs */
+let NF={list:[],ok:false,busy:false};
+const NF_DEMO=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="notifs"}catch(e){return false}})();
+async function nfLoad(){
+  if(NF_DEMO){if(!NF.ok)nfDemo();return nfBadge()}
+  if(!sb||!S.user||NF.busy)return;
+  NF.busy=true;
+  const r=await sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(60);
+  NF.busy=false;NF.ok=!r.error;NF.list=r.error?[]:(r.data||[]);
+  nfBadge();
+}
+setInterval(()=>{if(S.user&&!document.hidden)nfLoad()},90000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.user)nfLoad()});
+/* Nouveaux événements : publiés depuis moins de 30 jours et pas encore passés */
+const nfEvKey=()=>"somun_nf_ev:"+(S.user?S.user.id:"demo");
+function nfEvents(){
+  if(!S.user&&!NF_DEMO)return [];
+  const read=ls.get(nfEvKey(),{}),lim=new Date(Date.now()-30*864e5).toISOString(),today=todayStr();
+  return D.events.filter(e=>e.created_at&&String(e.created_at)>lim&&agOk(e)&&isoDay(e.date)>=today&&!/^cf-|^demo/.test(String(e.id)))
+    .map(e=>({id:"ev-"+e.id,kind:"new_event",data:{title:e.title,type:e.type,date:isoDay(e.date)},link:"event-"+e.id,created_at:e.created_at,read_at:read[e.id]||null,local:true}));
+}
+const nfAll=()=>[...NF.list,...nfEvents()].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+const nfUnread=()=>nfAll().filter(n=>!n.read_at).length;
+function nfBadge(){
+  const n=nfUnread();
+  document.querySelectorAll(".nf-bell").forEach(b=>{
+    b.classList.toggle("has",n>0);
+    const s=b.querySelector(".nf-n");if(s)s.textContent=n>9?"9+":String(n);
+    b.setAttribute("aria-label",n?t("nf_aria_n",{n}):t("nf_t"));
+  });
+}
+const nfBell=()=>{if(NF_DEMO&&!NF.ok&&!D.loading)nfDemo();const n=nfUnread();return `<button class="nf-bell${n?" has":""}" onclick="nfOpen()" aria-label="${esc(n?t("nf_aria_n",{n}):t("nf_t"))}">${agIco("bell",20,2)}<span class="nf-n" aria-hidden="true">${n>9?"9+":n}</span></button>`};
+function nfText(n){
+  const d=n.data||{},ti=T(d.title||""),cf=d.conf||"";
+  const asg=d.role==="chair"?"Chair":d.country?unName(d.country):"";
+  switch(n.kind){
+    case "new_event":return [agIco("calplus",18),t("nf_new_event",{e:ti}),[agTypeName(d.type),d.date?agCap(long(d.date)):""].filter(Boolean).join(" · ")];
+    case "selected":return [agIco("check",18,2.6),t("nf_selected",{e:ti}),t("nf_selected_s")];
+    case "assignment":return [agIco("globe",18),t("nf_assign",{e:ti}),[asg,d.committee].filter(Boolean).join(" · ")];
+    case "conf_selected":return [agIco("check",18,2.6),t("nf_selected",{e:cf}),t("nf_conf_s")];
+    case "conf_assignment":return [agIco("globe",18),t("nf_assign",{e:cf}),d.assignment||""];
+    case "conf_head":return [agIco("star",18,2),t("nf_head",{e:cf}),""];
+    case "message":return [agIco("chat",18),t("nf_msg",{n:d.from||t("ds_role_bureau")}),[cf,d.excerpt].filter(Boolean).join(" · ")];
+    case "message_head":return [agIco("chat",18),t("nf_msg_head",{n:d.from||""}),[cf,d.excerpt].filter(Boolean).join(" · ")];
+    case "announcement":return [agIco("bell",18),t("nf_ann",{e:cf}),d.excerpt||""];
+    default:return [agIco("bell",18),n.kind,""];
+  }
+}
+function nfOpen(){
+  const all=nfAll(),unread=all.filter(n=>!n.read_at);
+  const item=n=>{const [ico,h,sub]=nfText(n);return `<li><button class="nf-item${n.read_at?"":" new"} k-${esc(n.kind)}" onclick="nfGo('${sid(n.id)}')"><span class="nf-ico" aria-hidden="true">${ico}</span><span class="nf-tx"><b>${esc(h)}</b>${sub?`<small>${esc(sub)}</small>`:""}<time datetime="${esc(n.created_at)}">${esc(dsAgo(n.created_at))}</time></span>${n.read_at?"":`<i class="nf-dot" aria-label="${esc(t("ds_ann_new"))}"></i>`}</button></li>`};
+  const older=all.filter(n=>n.read_at);
+  openSheet(`<div class="nf-head"><h3>${agIco("bell",20,2)}${t("nf_t")}</h3>${unread.length?`<button class="btn ghost xs" onclick="nfReadAll(this)">${t("nf_all_read")}</button>`:""}</div>
+   ${!NF.ok&&!NF_DEMO&&isStaff()?`<div class="cf-warn">${t("nf_sql")}</div>`:""}
+   ${all.length?`${unread.length?`<h4 class="nf-h">${t("nf_new")}</h4><ul class="nf-list">${unread.map(item).join("")}</ul>`:""}${older.length?`<h4 class="nf-h">${t("nf_old")}</h4><ul class="nf-list">${older.slice(0,30).map(item).join("")}</ul>`:""}`
+   :`<div class="nf-empty">${agIco("bell",30,1.6)}<p>${t("nf_none")}</p><small>${t("nf_none_s")}</small></div>`}
+   <button class="btn ghost" style="width:100%;margin-top:14px" onclick="closeSheet()">${t("cf_close")}</button>`,"nf-sheet");
+}
+function nfMark(list){
+  const now=new Date().toISOString(),ev=ls.get(nfEvKey(),{}),ids=[];
+  list.forEach(n=>{if(n.read_at)return;n.read_at=now;if(n.local)ev[String(n.id).slice(3)]=now;else ids.push(n.id)});
+  ls.set(nfEvKey(),ev);
+  NF.list.forEach(n=>{if(ids.includes(n.id))n.read_at=now});
+  if(ids.length&&!NF_DEMO&&sb)sb.from("notifications").update({read_at:now}).in("id",ids).then(r=>{if(r.error)console.error(r.error)});
+  nfBadge();
+}
+function nfGo(id){
+  const n=nfAll().find(x=>sid(x.id)===id);if(!n)return;
+  nfMark([n]);closeSheet();
+  const m=String(n.link||"").match(/^event-([\w-]+)$/);
+  if(m)openEvent(m[1]);else if(n.link)go(n.link);
+}
+function nfReadAll(btn){nfMark(nfAll());nfOpen()}
+function nfDemo(){
+  NF.ok=true;const ago=h=>new Date(Date.now()-h*3600e3).toISOString();
+  NF.list=[{id:"d1",kind:"message",data:{conf:"GIMUN 2027",from:"Camille Martin",excerpt:"Oui, le train part à 7h12 de Gare de Lyon, rendez-vous 6h45 devant le panneau."},link:"conferences",created_at:ago(.3),read_at:null},
+    {id:"d2",kind:"assignment",data:{title:"Training : Conseil de sécurité",role:"delegate",country:"BR",committee:"Conseil de sécurité"},link:"conferences",created_at:ago(3),read_at:null},
+    {id:"d3",kind:"selected",data:{title:"Visite du Quai d'Orsay",type:"Visite"},link:"activites",created_at:ago(26),read_at:null},
+    {id:"d4",kind:"announcement",data:{conf:"GIMUN 2027",from:"Bureau",excerpt:"Pensez à déposer votre virement avant vendredi."},link:"conferences",created_at:ago(50),read_at:ago(40)},
+    {id:"d5",kind:"conf_head",data:{conf:"GIMUN 2027"},link:"conferences",created_at:ago(120),read_at:ago(100)},
+    {id:"d6",kind:"conf_selected",data:{conf:"GIMUN 2027"},link:"conferences",created_at:ago(200),read_at:ago(190)}];
+  const e=D.events.find(x=>agOk(x)&&isoDay(x.date)>=todayStr()&&!/^cf-/.test(String(x.id)));
+  if(e&&!e.created_at)e.created_at=ago(5);else if(e)e.created_at=ago(5);
+}
+Object.assign(I18N.fr,{nf_t:"Notifications",nf_aria_n:"Notifications : {n} non lue(s)",nf_new:"Nouveau",nf_old:"Plus tôt",nf_all_read:"Tout marquer comme lu",
+  nf_none:"Rien de nouveau pour l'instant",nf_none_s:"Tu seras prévenu·e ici des nouveaux événements, de tes sélections, attributions et messages.",
+  nf_new_event:"Nouvel événement : {e}",nf_selected:"Tu es sélectionné·e : {e}",nf_selected_s:"Ouvre l'événement pour voir le RDV et ce qu'il faut prendre.",nf_conf_s:"Ton espace délégation est ouvert.",
+  nf_assign:"Ton attribution pour {e}",nf_head:"Tu es head delegate : {e}",nf_msg:"Nouveau message de {n}",nf_msg_head:"Question de {n}",nf_ann:"Annonce : {e}",
+  nf_sql:"Les notifications automatiques ne sont pas encore activées : un membre du Bureau doit lancer notifications.sql dans Supabase."});
+Object.assign(I18N.en,{nf_t:"Notifications",nf_aria_n:"Notifications: {n} unread",nf_new:"New",nf_old:"Earlier",nf_all_read:"Mark all as read",
+  nf_none:"Nothing new for now",nf_none_s:"You'll be told here about new events, your selections, assignments and messages.",
+  nf_new_event:"New event: {e}",nf_selected:"You're selected: {e}",nf_selected_s:"Open the event to see the meeting point and what to bring.",nf_conf_s:"Your delegation area is open.",
+  nf_assign:"Your assignment for {e}",nf_head:"You're head delegate: {e}",nf_msg:"New message from {n}",nf_msg_head:"Question from {n}",nf_ann:"Announcement: {e}",
+  nf_sql:"Automatic notifications aren't enabled yet: a Board member must run notifications.sql in Supabase."});
 
 /* --- Aperçu avec données fictives (?apercu=delegation) --- */
 function dsDemoInit(){
