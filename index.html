@@ -1516,6 +1516,32 @@ h2.adh2-c{margin-top:14px}
 .nav-join{white-space:nowrap}
 @media(max-width:480px){.nav-join .nj-p{display:none}}
 @media(max-width:380px){#hdr .right,#auth{gap:6px}#hdr .right .btn.sm{padding-left:11px;padding-right:11px}#hdr .brand img,#hdr #logo img{max-height:40px}}
+/* Vue bureau : boutons de modification cachés hors mode édition */
+body.is-staff:not(.edit-on) :is(.staff-only,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff,.cf-staff,.ag-tools,.pbg-tools,.cf-warn,.cf-nodate){display:none!important}
+body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2px dashed rgba(235,192,0,.75);outline-offset:4px;border-radius:12px}
+.cf-staff .btn.danger{margin-left:auto}
+.edit-fab{position:fixed;right:18px;bottom:18px;z-index:90;border:1px solid var(--line);background:#fff;color:var(--marine);font-weight:600;font-size:14px;padding:11px 18px;border-radius:99px;box-shadow:0 14px 30px -14px rgba(2,2,89,.5);cursor:pointer;transition:background .2s var(--ease),transform .2s var(--ease)}
+.edit-fab:hover{transform:translateY(-2px)}
+.edit-fab.on{background:var(--or);border-color:var(--or)}
+@media(max-width:899px){.edit-fab{bottom:calc(84px + env(safe-area-inset-bottom));right:14px;padding:9px 14px;font-size:13px}}
+/* Admin : liste compacte des membres, fiche détaillée au clic */
+.mrows{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
+.mrow+.mrow{border-top:1px solid var(--line)}
+.mrow summary{display:grid;grid-template-columns:minmax(0,1.2fr) 210px minmax(0,1.4fr) 18px;gap:12px;align-items:center;padding:12px 16px;cursor:pointer;list-style:none}
+.mrow summary::-webkit-details-marker{display:none}
+.mrow summary::after{content:"›";font-size:20px;color:var(--mute);transition:transform .2s var(--ease);justify-self:end}
+.mrow[open] summary::after{transform:rotate(90deg)}
+.mrow summary:hover{background:var(--soft,#f2f3fa)}
+.mr-name{font-weight:700;color:var(--marine);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-tags{display:flex;gap:4px;flex-wrap:wrap}
+.mr-poles{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-body{padding:4px 16px 16px;background:var(--soft,#f7f8fc)}
+.mr-body .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px}
+.mr-body select{width:auto;padding:6px 12px;min-height:36px;font-size:13px}
+@media(max-width:640px){.mrow summary{grid-template-columns:minmax(0,1fr) 18px;row-gap:4px}.mr-tags{grid-column:1}.mr-poles{grid-column:1}.mrow summary::after{grid-row:1;grid-column:2}}
+/* Espace pôles : cartes alignées, description sur 3 lignes */
+.pole-pick button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.pole-pick small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .more-list button.more-join{background:var(--or);border-color:var(--or);color:var(--marine);font-weight:700}
 @media (prefers-reduced-motion:reduce){.nav-menu{transition:none}}
 </style>
@@ -1912,7 +1938,7 @@ const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
   
 /* ===== TEXTES FR / EN ===== */
 const I18N={
-fr:{nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
+fr:{edit_mode:"Mode édition",edit_done:"Terminer",edit_on_toast:"Mode édition activé : les boutons de modification sont visibles.",edit_off_toast:"Mode édition désactivé.",nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
  hero_out:"Débattre, négocier, changer le monde.",hero_sub_out:"Trainings, conférences, voyages et visites : toute la vie de l'association au même endroit.",hero_sub_in:"Voici ce qui t'attend à SOMUN.",
  hello:"Bonjour",see_acts:"Voir les activités",st_events:"événements",st_poles:"pôles",st_regs:"inscriptions",st_my_regs:"mes inscriptions",
  next:"Prochains événements",see_all:"Tout voir →",news:"Actualités",search:"Rechercher un événement, un voyage ou un lieu",all:"Tous",mine:"Mes inscriptions",trips_confs:"🌍 Voyages & Conférences",
@@ -1995,7 +2021,7 @@ fr:{nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_inst
  ag_conf_sub:"Retrouve-la dans Mes inscriptions.",ag_pend_sub:"Ta place est gardée 2 jours après ta réservation.",ag_free_line:"Inscription gratuite, confirmée tout de suite.",ag_secure:"Paiement sécurisé par HelloAsso, versé directement à l'association.",ag_past_line:"Cet événement est terminé.",ag_full_line:"Toutes les places sont prises.",ag_mem_line:"Réservé aux adhérents à jour de cotisation.",ag_form_line:"L'inscription se fait sur un formulaire externe.",ag_form_btn:"Remplir le formulaire",ag_also:"Également au programme",
  ag_step_k:"Étape {a} sur 3",ag_pay_h:"Plus qu'à payer",ag_book_h:"Réserver ma place",ag_reg_h:"Confirmer l'inscription",ag_hold_b:"Ta place t'attend 2 jours.",ag_hold_d:"Passé ce délai, elle peut être libérée.",ag_pay_ha:"Payer {p} € sur HelloAsso",ag_later:"Je paierai plus tard",
  ag_facts:"Infos pratiques",ag_f_when:"Quand",ag_f_where:"Où",ag_f_access:"Accès",ag_mr_sum:"{u} à venir, {p}",ag_mr_past_1:"1 passée",ag_mr_past_n:"{n} passées",ag_badge_season:"Année {s}",ag_past_regs:"Passées"},
-en:{nav_learn:"Learn",nav_asso:"About us",nav_regs:"My registrations",app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
+en:{edit_mode:"Edit mode",edit_done:"Done",edit_on_toast:"Edit mode on: editing buttons are visible.",edit_off_toast:"Edit mode off.",nav_learn:"Learn",nav_asso:"About us",nav_regs:"My registrations",app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
  hero_out:"Debate, negotiate, change the world.",hero_sub_out:"Trainings, conferences, trips and visits: everything about the association in one place.",hero_sub_in:"Here is what's coming up at SOMUN.",
  hello:"Hello",see_acts:"See activities",st_events:"events",st_poles:"teams",st_regs:"registrations",st_my_regs:"my registrations",
  next:"Upcoming events",see_all:"See all →",news:"News",search:"Search an event, trip or venue",all:"All",mine:"My registrations",trips_confs:"🌍 Trips & Conferences",
@@ -2595,6 +2621,7 @@ function render(keep,instantThumb){
   document.documentElement.lang=lang;
   document.body.classList.toggle("pg3",Boolean(configured)&&["accueil","activites","event","conferences","histoire"].includes(route));
   document.body.classList.toggle("on-home",Boolean(configured)&&route==="accueil");
+  editModeSync();
   {const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdr-h",hd.offsetHeight+"px")}
   $("#langbtn").textContent=lang==="fr"?"EN":"FR";
   const fl=[],cMail=cfg("contact_email")||DEFAULT_CONTACT,ig=normalizeUrl(cfg("instagram_url"),"instagram"),li=normalizeUrl(cfg("linkedin_url"),"linkedin");
@@ -2808,7 +2835,7 @@ function evCard(e){
   else if(formHref)action=`<button class="btn sm" onclick="openFormEvent(${id})">${t("open_form")}</button>`;
   else if(left<=0)action="";
   else action=`<button class="btn sm" onclick="openReg(${id})">${t("reg")}${e.prix?" · "+e.prix+" €":""}</button>`;
-  const staffBtns=isStaff()?`<div style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);justify-content:flex-end">${evStaffBtns(e,"sm")}</div>`:"";
+  const staffBtns=isStaff()?`<div class="staff-only" style="display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);justify-content:flex-end">${evStaffBtns(e,"sm")}</div>`:"";
   return `<div class="card ev ${past?"past":""} ${isTripOrConf?"is-trip":""} reveal">
    <div class="date"><b>${dd(e.date).getDate()||"—"}</b><span>${mon(e.date)}</span></div>
    <div class="body">
@@ -3119,7 +3146,7 @@ function vAccueil(){
     </article>`;
   }
   const agenda=`<div class="tile ag-tile">
-   <div class="ag-tile-h"><h2 class="agh">${t("ag_odj")}</h2><div>${isStaff()?`<button class="btn ghost sm" onclick="openNewEvent()">+ ${t("add_ev")}</button>`:""}<a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div></div>
+   <div class="ag-tile-h"><h2 class="agh">${t("ag_odj")}</h2><div>${isStaff()?`<button class="btn ghost sm staff-only" onclick="openNewEvent()">+ ${t("add_ev")}</button>`:""}<a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div></div>
    ${up.length?`<ol class="ag-rows">${up.slice(0,6).map(agRow).join("")}</ol>`:`<p class="ag-none">${t("no_events")}</p>`}
   </div>`;
   const news=`<div class="tile bn-news"><h2 class="agh">${t("news")}</h2>
@@ -3177,7 +3204,7 @@ function vActivites(){
     <div class="ag-tools">
      <label class="ag-search">${agIco("search")}<span class="sr">${t("search")}</span><input id="q" type="search" autocomplete="off" placeholder="${esc(t("ag_search"))}" value="${esc(q)}" oninput="agSearch(this.value)"></label>
      <div class="ag-seg" role="group" aria-label="${esc(t("ag_view"))}"><button type="button" data-v="month" aria-pressed="${v==="month"}" onclick="agSetView('month')">${agIco("grid",16)}${t("ag_month")}</button><button type="button" data-v="list" aria-pressed="${v==="list"}" onclick="agSetView('list')">${agIco("list",16)}${t("ag_list")}</button></div>
-     ${isStaff()?`<button class="btn" onclick="openNewEvent()">+ ${t("add_ev")}</button>`:""}
+     ${isStaff()?`<button class="btn staff-only" onclick="openNewEvent()">+ ${t("add_ev")}</button>`:""}
     </div>
    </div>
    <div class="ag-filters" id="agf" role="group" aria-label="${esc(t("ag_filter"))}">${agFiltersHTML()}</div>
@@ -4573,7 +4600,7 @@ function openBoardBio(id){
       <div class="bio-text">${esc(bioText)}${sigShow(m)}</div>
       <div class="bio-footer">
         <div class="bio-actions">
-          ${isStaff()?`<button class="btn sm" onclick="editBoardBio(${idArg(m.id)})">✏️ ${t("edit_bio_photo")}</button>`:""}
+          ${isStaff()?`<button class="btn sm staff-only" onclick="editBoardBio(${idArg(m.id)})">✏️ ${t("edit_bio_photo")}</button>`:""}
           <button class="btn ghost sm" onclick="closeSheet()">${t("cancel")}</button>
         </div>
         ${socialBlock}
@@ -5313,11 +5340,14 @@ function memberListHTML(){
     return `${m.prenom||""} ${m.nom||""} ${m.email||""} ${m.helloasso_email||""}`.toLowerCase().includes(needle);
   });
   if(!list.length)return `<div class="empty">${t("no_members")}</div>`;
-  return list.map(m=>{
+  return `<div class="mrows">`+list.map(m=>{
     const mine=new Set(byUser[m.id]||[]),uid=sid(m.id);
-    return `<div class="card member">
-     <div class="top">
-      <div><b>${esc(protectProperNames(m.prenom))} ${esc(protectProperNames(m.nom))}</b> ${m.paid?`<span class="tag free">${t("ha_verified")}</span>`:`<span class="tag gray">${t("ha_unverified")}</span>`}${m.role==="bureau"?`<span class="tag">${t("role_bureau")}</span>`:""}
+    const pnames=D.poles.filter(p=>mine.has(p.id)).map(p=>`${p.icon||""} ${poleName(p)}`.trim());
+    return `<details class="mrow" data-uid="${esc(uid)}" ${MEM_OPEN.has(uid)?"open":""} ontoggle="memToggle(this)">
+     <summary><span class="mr-name">${esc(protectProperNames(m.prenom))} ${esc(protectProperNames(m.nom))}</span>
+      <span class="mr-tags">${m.paid?`<span class="tag free">${t("ha_verified")}</span>`:`<span class="tag gray">${t("ha_unverified")}</span>`}${m.role==="bureau"?`<span class="tag">${t("role_bureau")}</span>`:""}</span>
+      <span class="mr-poles mute">${pnames.length?esc(pnames.join(" · ")):"—"}</span></summary>
+     <div class="mr-body"><div class="top"><div>
       <div class="mute">${esc(m.email)}${m.helloasso_email&&m.helloasso_email!==m.email?" · HelloAsso: "+esc(m.helloasso_email):""}${m.paid_until?" · "+t("paid_until",{d:isoDay(m.paid_until)}):""}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
         <button class="btn sm ${m.paid?"ghost":"gold"}" onclick="toggleMemberPaid('${uid}',${!m.paid},this)">${m.paid?t("toggle_paid_off"):t("toggle_paid_on")}</button>
@@ -5327,8 +5357,8 @@ function memberListHTML(){
       </div>
      </div>
      <div class="pchips">${D.poles.map(p=>`<button class="chip sm ${mine.has(p.id)?"on":""}" onclick="togglePole('${uid}',${idArg(p.id)},this)">${esc(p.icon||"")} ${esc(poleName(p))}</button>`).join("")}</div>
-    </div>`;
-  }).join("");
+    </div></details>`;
+  }).join("")+`</div>`;
 }
 const memberList=()=>{$("#mlist").innerHTML=memberListHTML()};
 async function setRole(uid,role){
@@ -6349,6 +6379,28 @@ Object.assign(AGI,{
   a_vote:'<path d="M4 13h16v8H4z"/><path d="M8 13V5h8v8M10 9l1.5 1.5L14 8"/>',
   a_ok:'<path d="M5 12.5l4.5 4.5L19 7"/>'
 });
+/* ===== VUE BUREAU : mode édition et liste compacte des membres ===== */
+/* Les boutons Modifier / Supprimer / Ajouter ne s'affichent que quand le bureau active le mode édition */
+let EDIT_ON=false;try{EDIT_ON=localStorage.getItem("somun_edit")==="1"}catch(e){}
+function editModeSync(){
+  const staff=Boolean(configured)&&isStaff();
+  document.body.classList.toggle("is-staff",staff);
+  document.body.classList.toggle("edit-on",staff&&EDIT_ON);
+  let b=$("#editfab");
+  if(!staff||route==="admin"){if(b)b.remove();return}
+  if(!b){b=document.createElement("button");b.id="editfab";b.type="button";b.className="edit-fab";b.onclick=()=>toggleEditMode();document.body.appendChild(b)}
+  b.classList.toggle("on",EDIT_ON);
+  b.setAttribute("aria-pressed",EDIT_ON?"true":"false");
+  b.innerHTML=EDIT_ON?`✓ ${esc(t("edit_done"))}`:`✏️ ${esc(t("edit_mode"))}`;
+}
+function toggleEditMode(){
+  EDIT_ON=!EDIT_ON;
+  try{localStorage.setItem("somun_edit",EDIT_ON?"1":"0")}catch(e){}
+  editModeSync();
+  toast(EDIT_ON?t("edit_on_toast"):t("edit_off_toast"));
+}
+const MEM_OPEN=new Set();
+function memToggle(el){const u=el.dataset.uid;if(el.open)MEM_OPEN.add(u);else MEM_OPEN.delete(u)}
 /* ===== MENU : groupes et sous-menus ===== */
 const NAV_GROUPS={
   grp_forme:{l:"nav_learn",items:[["ressources","📘","resources"],["jeu","🎮","game"]]},
