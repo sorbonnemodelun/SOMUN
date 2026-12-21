@@ -1520,6 +1520,15 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-ph-b.rm{right:5px}
 .cf-ph-none{grid-column:1/-1;margin:0;padding:14px;border-radius:12px;border:1.5px dashed var(--line);color:var(--mute);font-size:13.5px;text-align:center}
 .up-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.ag-switch{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin:0 0 14px}
+.ag-switch button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;font-size:14px;color:var(--marine);cursor:pointer}
+.ag-switch button.on{background:var(--marine);color:#fff;box-shadow:0 4px 12px rgba(2,2,89,.18)}
+.lock-card{max-width:560px;margin:30px auto;text-align:center;padding:34px 26px}
+.lock-ico{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--bleu-soft);color:var(--marine)}
+.lock-ico svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock-card h1{font-size:clamp(26px,5vw,36px);margin:0 0 8px}
+.lock-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
 .crop-ov{position:fixed;inset:0;z-index:600;background:rgba(2,2,40,.55);display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .crop-modal{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(2,2,89,.3)}
 .crop-modal h3{margin:0 0 4px}
@@ -2947,15 +2956,20 @@ function render(keep,instantThumb){
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
   const evCf=route==="event"&&evSel!=null&&(D.events||[]).some(e=>String(e.id)===String(evSel)&&e.conference_id!=null);
-  const cur=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeu":route;
+  const adh=isAdh();
+  const cur0=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeu":route;
+  const cur=!adh&&cur0==="conferences"?"activites":cur0;
   /* Menu ordinateur : 5 entrées, dont 2 groupes qui ouvrent un sous-menu */
   const gcur=navGroupOf(cur)||cur;
-  const nav=[["accueil",t("home")],["activites",t("activities")],["conferences",t("cf_nav")],
-    ...Object.keys(NAV_GROUPS).map(g=>[g,t(NAV_GROUPS[g].l)+" \u25BE",null,`navMenu('${g}',this)`])];
+  const NG=navGroups();
+  const nav=[["accueil",t("home")],["activites",t("activities")],
+    ...(adh?[["conferences",t("cf_nav")]]:[["partenaires",t("partners")],["histoire",t("hist_nav")]]),
+    ...Object.keys(NG).map(g=>[g,t(NG[g].l)+" \u25BE",null,`navMenu('${g}',this)`])];
   tabsBuild("dnav",nav,gcur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
   navMenuSync();
   /* Barre du bas sur mobile : « Se former » ouvre un sous-menu, « Plus » garde le reste */
-  const main=[["accueil","home","home"],["activites","cal","activities"],["conferences","globe","cf_nav"],["grp_forme","learn","nav_learn","navSheet('grp_forme')"]];
+  const main=adh?[["accueil","home","home"],["activites","cal","activities"],["conferences","globe","cf_nav"],["grp_forme","learn","nav_learn","navSheet('grp_forme')"]]
+    :[["accueil","home","home"],["activites","cal","activities"],["partenaires","hand","partners"],["histoire","scroll","hist_nav"]];
   const tcur=gcur==="grp_forme"?"grp_forme":cur;
   const inMore=!main.some(m=>m[0]===tcur);
   tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
@@ -2975,7 +2989,7 @@ function render(keep,instantThumb){
     ghost.querySelectorAll("a,button,input,select,textarea").forEach(e=>e.setAttribute("tabindex","-1"));
     ghost.style.top=(prev.getBoundingClientRect().top-appEl.getBoundingClientRect().top)+"px";
   }
-  const viewHtml=configured?errBox()+(V[route]||vAccueil)():vSetup();
+  const viewHtml=configured?errBox()+(ADH_ONLY.includes(route)&&!D.loading&&!isAdh()?vLocked:(V[route]||vAccueil))():vSetup();
   /* Re-rendu sur place qui ne change rien à la page (retour sur l'onglet, reconnexion Supabase, traductions déjà
      affichées…) : on ne touche pas au contenu, pour que rien ne clignote, surtout les photos sur iPad et iPhone */
   if(keep&&LAST_VIEW.route===route&&LAST_VIEW.html===viewHtml&&appEl.querySelector(":scope>.view:not(.view-ghost)")){
@@ -3075,7 +3089,7 @@ function closeSheet(){
   document.body.style.overflow="";
 }
 function openMore(){
-  const items=NAV_GROUPS.grp_asso.items.map(([k,i,l])=>[k,i,t(l)]);
+  const items=navGroups().grp_asso.items.map(([k,i,l])=>[k,i,t(l)]);
   if(!hasPaid())items.unshift(["adherer","🎟️",t("join")]);
   if(isStaff())items.push(["admin","⚙️",t("admin")]);
   openSheet(`<h3>${t("more")}</h3><div class="more-list">${items.map(([k,i,l])=>`<button${k==="adherer"?' class="more-join"':""} onclick="go('${k}')">${i}  ${esc(l)}</button>`).join("")}${appInstalled()?"":`<button onclick="showInstall()">📲  ${esc(t("app_install"))}</button>`}</div>`);
@@ -3522,7 +3536,7 @@ function vActivites(){
   if(!S.user&&filt==="mine")filt="all";
   if(!agMonth)agMonth=todayStr().slice(0,7);
   const v=agV();
-  return `<div class="v3 v3-page ag-page">
+  return `<div class="v3 v3-page ag-page">${agSwitch("activites")}
    <div class="ag-head">
     <div><h1 class="ag-h1">${t("activities")}</h1><p class="ag-sub">${esc(t("ag_sub",{s:agSeason()}))}</p></div>
     <div class="ag-tools">
@@ -3889,7 +3903,7 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Mettre la photo {i} en couverture",cf_ph_remove_n:"Retirer la photo {i}",cf_ph_open:"Agrandir la photo {i} sur {n}",cf_ph_max:"{n} photos au maximum par conférence.",
   cf_ph_done_1:"Photo ajoutée : n'oublie pas d'enregistrer.",cf_ph_done_n:"{n} photos ajoutées : n'oublie pas d'enregistrer.",
   cf_e_photos_col:"Conférence enregistrée, mais sans les photos : lance la dernière version de conferences.sql dans Supabase pour les activer.",
-  up_btn:"Choisir une photo",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
+  up_btn:"Choisir une photo",lock_t:"Réservé aux adhérents",lock_s:"Les ressources de formation, le quiz et la simulation diplomatique sont réservés aux adhérents de SOMUN. Adhère pour y accéder.",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
   up_wait:"Attends la fin de l'envoi des photos.",up_e_type:"Format non pris en charge : choisis une photo JPEG, PNG, WebP ou GIF.",
   up_e_big:"Photo trop lourde, même réduite (5 Mo au maximum).",up_e_bucket:"Le stockage des photos n'est pas encore activé : lance conferences.sql dans Supabase.",
   up_e_rights:"Seuls les membres du Bureau peuvent envoyer des photos.",
@@ -3935,7 +3949,7 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Make photo {i} the cover",cf_ph_remove_n:"Remove photo {i}",cf_ph_open:"Enlarge photo {i} of {n}",cf_ph_max:"{n} photos at most per conference.",
   cf_ph_done_1:"Photo added: remember to save.",cf_ph_done_n:"{n} photos added: remember to save.",
   cf_e_photos_col:"Conference saved, but without the photos: run the latest conferences.sql in Supabase to enable them.",
-  up_btn:"Choose a photo",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
+  up_btn:"Choose a photo",lock_t:"Members only",lock_s:"Training resources, the quiz and the diplomacy simulation are for SOMUN members. Join to get access.",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
   up_wait:"Wait until the photos have finished uploading.",up_e_type:"Unsupported format: choose a JPEG, PNG, WebP or GIF photo.",
   up_e_big:"Photo too large, even after resizing (5 MB at most).",up_e_bucket:"Photo storage isn't set up yet: run conferences.sql in Supabase.",
   up_e_rights:"Only Board members can upload photos.",
@@ -4263,7 +4277,7 @@ function vConferences(){
     return loadingBox();
   }
   const head=`<div class="ag-head"><div><h1 class="ag-h1">${t("cf_nav")}</h1><p class="ag-sub">${esc(t("cf_sub"))}</p></div>${isStaff()?`<div class="ag-tools"><button class="btn" onclick="cfEdit()">+ ${t("cf_add")}</button></div>`:""}</div>`;
-  const wrap=html=>`<div class="v3 v3-page cf-page">${head}${html}</div>`;
+  const wrap=html=>`<div class="v3 v3-page cf-page">${agSwitch("conferences")}${head}${html}</div>`;
   const up=CF.list.filter(c=>!cfPast(c)),past=CF.list.filter(cfPast).reverse(),mine=up.filter(c=>cfIsDelegate(c.id));
   /* Hors adhérents : tout est visible, seule l'inscription est réservée */
   const note=cfSignupOk()||!CF.list.length?"":`<div class="cf-note"><span>${agIco("lock",18)}${S.user?t("cf_join_note"):t("cf_login_note")}</span><button class="btn sm" onclick="go('adherer')">${S.user?t("join"):t("login")}</button></div>`;
@@ -7449,7 +7463,7 @@ const NAV_GROUPS={
   grp_forme:{l:"nav_learn",items:[["ressources","📘","resources"],["jeu","🎮","game"]]},
   grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"],["pole","👥","poles"],["partenaires","🤝","partners"],["histoire","📜","hist_nav"]]}
 };
-function navGroupOf(r){for(const g in NAV_GROUPS)if(NAV_GROUPS[g].items.some(i=>i[0]===r))return g;return null}
+function navGroupOf(r){const G=typeof navGroups==="function"?navGroups():NAV_GROUPS;for(const g in G)if(G[g].items.some(i=>i[0]===r))return g;return null}
 let NAV_OPEN=null;
 function navMenuItems(g){
   if(g==="me"){
@@ -7458,7 +7472,7 @@ function navMenuItems(g){
     it.push(["__logout","↩️",t("logout")]);
     return it;
   }
-  return NAV_GROUPS[g].items.map(([k,i,l])=>[k,i,t(l)]);
+  return navGroups()[g].items.map(([k,i,l])=>[k,i,t(l)]);
 }
 function navPick(k){
   navMenuClose();
@@ -7517,6 +7531,31 @@ window.addEventListener("resize",navMenuPlace,{passive:true});
 window.addEventListener("scroll",navMenuPlace,{passive:true});
 Object.assign(TABICON,{learn:'<svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/><path d="M21.5 9v5.5"/></svg>'});
 Object.assign(TABICON,{globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'});
+
+Object.assign(TABICON,{
+  hand:'<svg viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.2L21 3.5"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>',
+  scroll:'<svg viewBox="0 0 24 24"><path d="M8 21h11a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M10 8h6M10 12h6"/></svg>'
+});
+/* ===== Visiteurs et non-adhérents =====
+   « Se former » (ressources, jeux, quiz, simulation) est réservé aux adhérents. Pour les autres, le menu montre
+   Héritage et Partenaires, et les conférences sont rangées dans l'Agenda. */
+const isAdh=()=>hasPaid()||isStaff()||Object.values(D.myPoleRoles||{}).includes("lead");
+const ADH_ONLY=["ressources","jeu","quiz","diplomatie"];
+const NAV_PUB={grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"],["pole","👥","poles"]]}};
+const navGroups=()=>isAdh()?NAV_GROUPS:NAV_PUB;
+function vLocked(){
+  return `<div class="v3 v3-page lock-page"><div class="card lock-card reveal">
+    <div class="lock-ico" aria-hidden="true">${TABICON.learn}</div>
+    <h1>${t("lock_t")}</h1>
+    <p class="mute">${t("lock_s")}</p>
+    <div class="lock-act"><button class="btn gold" onclick="go('adherer')">${t("join")} · ${esc(String(adhPrice()))} €</button>${S.user?"":`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div>
+  </div></div>`;
+}
+/* Agenda | Conférences : deux onglets en haut de l'Agenda pour les non-adhérents */
+function agSwitch(cur){
+  if(isAdh())return "";
+  return `<div class="ag-switch" role="tablist">${[["activites","activities"],["conferences","cf_nav"]].map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?"on":""}" onclick="go('${k}')">${t(l)}</button>`).join("")}</div>`;
+}
 Object.assign(I18N.fr,{
   ag_join_t:"Adhère pour l'année {s}",
   adh_t:"Rejoins la délégation SOMUN",
