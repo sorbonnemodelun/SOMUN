@@ -57,6 +57,7 @@ begin
   new.created_at := now();
   return new;
 end $$;
+revoke execute on function public.cf_set_author() from anon, public;
 
 -- 4. Annonces
 create table if not exists public.conference_announcements (
