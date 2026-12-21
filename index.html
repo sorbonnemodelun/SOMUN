@@ -1505,6 +1505,17 @@ h2.adh2-c{margin-top:14px}
 @media(min-width:900px){.adh2-bar{display:none}}
 /* Accueil : prix sous les boutons, pour les visiteurs */
 .h2-hint{margin:12px 0 0;font-size:13px;color:rgba(255,255,255,.82)}
+/* Menu : sous-menus des groupes (Se former, L'asso) et du compte */
+.nav-menu{position:fixed;z-index:150;min-width:220px;padding:8px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 24px 48px -20px rgba(2,2,89,.38);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top center;transition:opacity .18s var(--ease),transform .22s var(--ease),visibility 0s linear .22s}
+.nav-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s var(--ease),transform .22s var(--ease)}
+.nav-menu button{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;border:0;background:none;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--marine);cursor:pointer}
+.nav-menu button:hover,.nav-menu button:focus-visible{background:var(--soft,#f2f3fa);outline:none}
+.nav-menu button.on{background:var(--soft,#f2f3fa);font-weight:700}
+.nav-menu .nm-ico{width:22px;text-align:center}
+#auth{display:inline-flex;align-items:center;gap:8px}
+.nav-join{white-space:nowrap}
+@media(max-width:899px){.nav-join{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-menu{transition:none}}
 </style>
 </head>
 <body>
@@ -1899,7 +1910,7 @@ const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
   
 /* ===== TEXTES FR / EN ===== */
 const I18N={
-fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
+fr:{nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
  hero_out:"Débattre, négocier, changer le monde.",hero_sub_out:"Trainings, conférences, voyages et visites : toute la vie de l'association au même endroit.",hero_sub_in:"Voici ce qui t'attend à SOMUN.",
  hello:"Bonjour",see_acts:"Voir les activités",st_events:"événements",st_poles:"pôles",st_regs:"inscriptions",st_my_regs:"mes inscriptions",
  next:"Prochains événements",see_all:"Tout voir →",news:"Actualités",search:"Rechercher un événement, un voyage ou un lieu",all:"Tous",mine:"Mes inscriptions",trips_confs:"🌍 Voyages & Conférences",
@@ -1982,7 +1993,7 @@ fr:{app_install:"Installer l'application",app_t:"Installer l'application SOMUN",
  ag_conf_sub:"Retrouve-la dans Mes inscriptions.",ag_pend_sub:"Ta place est gardée 2 jours après ta réservation.",ag_free_line:"Inscription gratuite, confirmée tout de suite.",ag_secure:"Paiement sécurisé par HelloAsso, versé directement à l'association.",ag_past_line:"Cet événement est terminé.",ag_full_line:"Toutes les places sont prises.",ag_mem_line:"Réservé aux adhérents à jour de cotisation.",ag_form_line:"L'inscription se fait sur un formulaire externe.",ag_form_btn:"Remplir le formulaire",ag_also:"Également au programme",
  ag_step_k:"Étape {a} sur 3",ag_pay_h:"Plus qu'à payer",ag_book_h:"Réserver ma place",ag_reg_h:"Confirmer l'inscription",ag_hold_b:"Ta place t'attend 2 jours.",ag_hold_d:"Passé ce délai, elle peut être libérée.",ag_pay_ha:"Payer {p} € sur HelloAsso",ag_later:"Je paierai plus tard",
  ag_facts:"Infos pratiques",ag_f_when:"Quand",ag_f_where:"Où",ag_f_access:"Accès",ag_mr_sum:"{u} à venir, {p}",ag_mr_past_1:"1 passée",ag_mr_past_n:"{n} passées",ag_badge_season:"Année {s}",ag_past_regs:"Passées"},
-en:{app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
+en:{nav_learn:"Learn",nav_asso:"About us",nav_regs:"My registrations",app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
  hero_out:"Debate, negotiate, change the world.",hero_sub_out:"Trainings, conferences, trips and visits: everything about the association in one place.",hero_sub_in:"Here is what's coming up at SOMUN.",
  hello:"Hello",see_acts:"See activities",st_events:"events",st_poles:"teams",st_regs:"registrations",st_my_regs:"my registrations",
  next:"Upcoming events",see_all:"See all →",news:"News",search:"Search an event, trip or venue",all:"All",mine:"My registrations",trips_confs:"🌍 Trips & Conferences",
@@ -2469,7 +2480,7 @@ function go(r,replace){
   const oldRank=rankOf(route);
   const newRank=rankOf(r);
   navDir=newRank<oldRank?"left":"right";
-  closeSheet();route=r;if(r!=="pole")poleSel=null;if(r!=="event")evSel=null;
+  closeSheet();navMenuClose();route=r;if(r!=="pole")poleSel=null;if(r!=="event")evSel=null;
   syncHash(replace);render();
   if(r==="pole"&&poleSel)loadTasks().then(()=>render(true));
   if(r==="event")loadRegistrants();
@@ -2590,15 +2601,21 @@ function render(keep,instantThumb){
   if(ig)fl.push(`<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
-  const staff=isStaff(),cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
-  const nav=[["accueil","home"],...(hasPaid()?[]:[["adherer","join"]]),["activites","activities"],["conferences","cf_nav"],["ressources","resources"],["jeu","game"],["pole","poles"],["bureau","bureau"],["partenaires","partners"],["histoire","hist_nav"]];
-  if(staff)nav.push(["admin","admin"]);
-  tabsBuild("dnav",nav.map(([k,l])=>[k,t(l)]),cur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
-  const main=[["accueil","home","home"],["activites","cal","activities"],hasPaid()?["conferences","globe","cf_nav"]:["adherer","ticket","join"],["pole","users","poles"]];
-  const inMore=!main.some(m=>m[0]===cur);
-  tabsBuild("tabbar",main.map(([k,i,l])=>[k,t(l),TABICON[i]]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":cur,{pill:"tab-pill",label:"Menu"});
+  const cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
+  /* Menu ordinateur : 5 entrées, dont 2 groupes qui ouvrent un sous-menu */
+  const gcur=navGroupOf(cur)||cur;
+  const nav=[["accueil",t("home")],["activites",t("activities")],["conferences",t("cf_nav")],
+    ...Object.keys(NAV_GROUPS).map(g=>[g,t(NAV_GROUPS[g].l)+" \u25BE",null,`navMenu('${g}',this)`])];
+  tabsBuild("dnav",nav,gcur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
+  navMenuSync();
+  /* Barre du bas sur mobile : « Se former » ouvre un sous-menu, « Plus » garde le reste */
+  const main=[["accueil","home","home"],["activites","cal","activities"],["conferences","globe","cf_nav"],["grp_forme","learn","nav_learn","navSheet('grp_forme')"]];
+  const tcur=gcur==="grp_forme"?"grp_forme":cur;
+  const inMore=!main.some(m=>m[0]===tcur);
+  tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
-  $("#auth").innerHTML=S.user?`<button class="avatar" onclick="go('account')" aria-label="${esc(t("account"))}">${esc(initial).toUpperCase()}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`;
+  const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))} · ${esc(String(adhPrice()))} €</button>`;
+  $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${esc(initial).toUpperCase()}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
@@ -2712,7 +2729,8 @@ function closeSheet(){
   document.body.style.overflow="";
 }
 function openMore(){
-  const items=[["jeu","🎮",t("game")],["conferences",agIco("globe",19),t("cf_nav")],["ressources","📘",t("resources")],["bureau","👔",t("bureau")],["partenaires","🤝",t("partners")],["histoire",agIco("book",19),t("hist_nav")],["actus","📰",t("news")],[S.user?"account":"login","👤",S.user?t("account"):t("login")],["mentions","⚖️",t("legal_link")]];
+  const items=NAV_GROUPS.grp_asso.items.map(([k,i,l])=>[k,i,t(l)]);
+  if(!hasPaid())items.unshift(["adherer","🎟️",t("join")]);
   if(isStaff())items.push(["admin","⚙️",t("admin")]);
   openSheet(`<h3>${t("more")}</h3><div class="more-list">${items.map(([k,i,l])=>`<button onclick="go('${k}')">${i}  ${esc(l)}</button>`).join("")}${appInstalled()?"":`<button onclick="showInstall()">📲  ${esc(t("app_install"))}</button>`}</div>`);
 }
@@ -3134,7 +3152,7 @@ function vAccueil(){
     <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("h2_agenda")}</p><h2 class="h2-h">${t("h2_prog")}</h2></div>
      <a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div>
     ${agRibbonHTML()}
-    <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${news}</aside></div>
+    <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${D.news.length||isStaff()?news:""}</aside></div>
    </section>
   </div>`;
 }
@@ -6329,6 +6347,78 @@ Object.assign(AGI,{
   a_vote:'<path d="M4 13h16v8H4z"/><path d="M8 13V5h8v8M10 9l1.5 1.5L14 8"/>',
   a_ok:'<path d="M5 12.5l4.5 4.5L19 7"/>'
 });
+/* ===== MENU : groupes et sous-menus ===== */
+const NAV_GROUPS={
+  grp_forme:{l:"nav_learn",items:[["ressources","📘","resources"],["jeu","🎮","game"]]},
+  grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"],["pole","👥","poles"],["partenaires","🤝","partners"],["histoire","📜","hist_nav"]]}
+};
+function navGroupOf(r){for(const g in NAV_GROUPS)if(NAV_GROUPS[g].items.some(i=>i[0]===r))return g;return null}
+let NAV_OPEN=null;
+function navMenuItems(g){
+  if(g==="me"){
+    const it=[["account","👤",t("account")],["__regs","🎟️",t("nav_regs")]];
+    if(isStaff())it.push(["admin","⚙️",t("admin")]);
+    it.push(["__logout","↩️",t("logout")]);
+    return it;
+  }
+  return NAV_GROUPS[g].items.map(([k,i,l])=>[k,i,t(l)]);
+}
+function navPick(k){
+  navMenuClose();
+  if(k==="__regs")return goMyRegs();
+  if(k==="__logout")return logout();
+  go(k);
+}
+function navMenu(g,btn){
+  if(NAV_OPEN&&NAV_OPEN.g===g){navMenuClose();return}
+  navMenuClose();
+  let m=$("#navmenu");
+  if(!m){m=document.createElement("div");m.id="navmenu";m.className="nav-menu";m.setAttribute("role","menu");document.body.appendChild(m)}
+  const cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
+  m.innerHTML=navMenuItems(g).map(([k,i,l])=>`<button type="button" role="menuitem" class="${k===cur?"on":""}" onclick="navPick('${k}')"><span class="nm-ico" aria-hidden="true">${i}</span>${esc(l)}</button>`).join("");
+  NAV_OPEN={g,btn};
+  btn.setAttribute("aria-expanded","true");
+  navMenuPlace();
+  requestAnimationFrame(()=>{m.classList.add("open");const f=m.querySelector("button");if(f)f.focus({preventScroll:true})});
+}
+function navMenuPlace(){
+  const m=$("#navmenu");if(!m||!NAV_OPEN)return;
+  const r=NAV_OPEN.btn.getBoundingClientRect(),w=m.offsetWidth,vw=document.documentElement.clientWidth;
+  let left=NAV_OPEN.g==="me"?r.right-w:r.left+r.width/2-w/2;
+  left=Math.max(12,Math.min(left,vw-w-12));
+  m.style.left=left+"px";m.style.top=(r.bottom+10)+"px";
+}
+function navMenuClose(){
+  const m=$("#navmenu");if(m)m.classList.remove("open");
+  if(NAV_OPEN&&NAV_OPEN.btn)NAV_OPEN.btn.setAttribute("aria-expanded","false");
+  NAV_OPEN=null;
+}
+/* Après chaque rendu du menu : attributs d'accessibilité des boutons de groupe */
+function navMenuSync(){
+  document.querySelectorAll("#dnav>button").forEach(b=>{if(NAV_GROUPS[b.dataset.k]){b.setAttribute("aria-haspopup","menu");b.setAttribute("aria-expanded",NAV_OPEN&&NAV_OPEN.g===b.dataset.k?"true":"false")}});
+}
+function navSheet(g){
+  openSheet(`<h3>${esc(t(NAV_GROUPS[g].l))}</h3><div class="more-list">${navMenuItems(g).map(([k,i,l])=>`<button onclick="go('${k}')">${i}  ${esc(l)}</button>`).join("")}</div>`);
+}
+document.addEventListener("click",e=>{
+  if(!NAV_OPEN)return;
+  const m=$("#navmenu");
+  if(m&&m.contains(e.target))return;
+  if(NAV_OPEN.btn&&NAV_OPEN.btn.contains(e.target))return;
+  navMenuClose();
+});
+document.addEventListener("keydown",e=>{
+  if(!NAV_OPEN)return;
+  if(e.key==="Escape"){const b=NAV_OPEN.btn;navMenuClose();if(b)b.focus();return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    const bs=[...$("#navmenu").querySelectorAll("button")],i=bs.indexOf(document.activeElement);
+    const n=e.key==="ArrowDown"?(i+1)%bs.length:(i-1+bs.length)%bs.length;
+    bs[n].focus();e.preventDefault();
+  }
+});
+window.addEventListener("resize",navMenuPlace,{passive:true});
+window.addEventListener("scroll",navMenuPlace,{passive:true});
+Object.assign(TABICON,{learn:'<svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-5"/><path d="M21.5 9v5.5"/></svg>'});
 Object.assign(TABICON,{globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'});
 Object.assign(I18N.fr,{
   ag_join_t:"Adhère pour l'année {s}",
