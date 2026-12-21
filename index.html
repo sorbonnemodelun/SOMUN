@@ -1516,6 +1516,25 @@ h2.adh2-c{margin-top:14px}
 .nav-join{white-space:nowrap}
 @media(max-width:480px){.nav-join .nj-p{display:none}}
 @media(max-width:380px){#hdr .right,#auth{gap:6px}#hdr .right .btn.sm{padding-left:11px;padding-right:11px}#hdr .brand img,#hdr #logo img{max-height:40px}}
+/* Accueil : compte à rebours, « Pour toi », chiffres */
+.bn-next-chips{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cd-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);margin-right:6px;vertical-align:middle}
+.cd-chip.soon{background:var(--or);color:var(--marine);border-color:var(--or)}
+.cd-chip svg{width:14px;height:14px}
+.nx-s-lbl .cd-chip{background:var(--or-soft);color:var(--marine);border-color:transparent}
+.h2-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:6px 0 18px}
+.h2-stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.h2-stat b{display:block;font:800 40px/1 var(--f-titre);color:var(--marine);font-variant-numeric:tabular-nums}
+.h2-stat span{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.bn-foryou ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.bn-foryou li button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--marine)}
+.bn-foryou li button:hover{border-color:var(--bleu)}
+.bn-foryou li button.hot{border-color:var(--or);background:var(--or-soft)}
+.bn-foryou .fy-ico{font-size:18px}
+.bn-foryou .fy-txt{flex:1;min-width:0}
+.bn-foryou .fy-txt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn-foryou .fy-txt small{display:block;font-size:12.5px;color:var(--mute)}
+.bn-foryou li svg{width:16px;height:16px;flex:none;color:var(--mute)}
 /* Vue bureau : boutons de modification cachés hors mode édition */
 body.is-staff:not(.edit-on) :is(.staff-only,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff,.cf-staff,.ag-tools,.pbg-tools,.cf-warn,.cf-nodate){display:none!important}
 body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2px dashed rgba(235,192,0,.75);outline-offset:4px;border-radius:12px}
@@ -1938,7 +1957,7 @@ const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
   
 /* ===== TEXTES FR / EN ===== */
 const I18N={
-fr:{edit_mode:"Mode édition",edit_done:"Terminer",edit_on_toast:"Mode édition activé : les boutons de modification sont visibles.",edit_off_toast:"Mode édition désactivé.",nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
+fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_in:"Dans {n} jours",cd_title:"Compte à rebours",fy_t:"Pour toi",fy_none:"Rien d'urgent pour toi en ce moment.",fy_to_pay:"À régler",fy_dl:"Inscriptions : clôture dans {n} jours",fy_dl_today:"Inscriptions : clôture aujourd'hui",fy_join:"Adhère à SOMUN",fy_join_s:"{p} € pour l'année, accès aux conférences",fy_renew:"Renouvelle ton adhésion",fy_renew_s:"Elle expire le {d}",hs_confs:"conférences cette année",hs_cities:"villes",hs_events:"rendez-vous à venir",hs_poles:"pôles",edit_mode:"Mode édition",edit_done:"Terminer",edit_on_toast:"Mode édition activé : les boutons de modification sont visibles.",edit_off_toast:"Mode édition désactivé.",nav_learn:"Se former",nav_asso:"L'asso",nav_regs:"Mes inscriptions",app_install:"Installer l'application",app_t:"Installer l'application SOMUN",app_s:"Ajoutez SOMUN à votre écran d'accueil : le site s'ouvre alors en plein écran, comme une application, avec son icône.",app_ios1:"Dans <b>Safari</b>, touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut). Sur iOS 26, touchez d'abord le bouton <b>…</b>, puis <b>Partager</b>.",app_ios2:"Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.",app_ios3:"Touchez <b>Ajouter</b>. L'icône SOMUN apparaît sur votre écran d'accueil.",app_and1:"Dans <b>Chrome</b>, touchez le menu <b>⋮</b> en haut à droite.",app_and2:"Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>, puis confirmez.",app_btn:"Installer l'application",app_note:"Dans l'application, connectez-vous une première fois : sur iPhone, elle ne partage pas la session de Safari.",app_done:"Application installée",jeux_t:"Jeux",jeux_s:"Entraînez-vous à la négociation et aux règles de procédure de SOMUN.",back_games:"← Tous les jeux",diplo:"Simulation diplomatique",diplo_s:"Représentez un État à l'ONU ou à l'UNESCO : prenez la parole, négociez avec les autres délégations, rédigez une résolution et faites-la adopter.",diplo_m1:"10 organes de l'ONU et de l'UNESCO",diplo_m2:"Scénarios fictifs, toujours différents",diplo_go:"Lancer une simulation",diplo_new:"Nouvelle simulation",diplo_resume:"Reprendre la partie",diplo_saved:"Partie en cours, phase {p} sur 7",quiz_go:"Jouer au quiz",diplo_load:"Chargement de la simulation diplomatique…",diplo_err:"La simulation diplomatique n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.",home:"Accueil",activities:"Agenda",resources:"Ressources",join:"Adhérer",poles:"Pôles",partners:"Partenaires",bureau:"Bureau",admin:"Admin",more:"Plus",account:"Mon compte",login:"Connexion",logout:"Se déconnecter",
  hero_out:"Débattre, négocier, changer le monde.",hero_sub_out:"Trainings, conférences, voyages et visites : toute la vie de l'association au même endroit.",hero_sub_in:"Voici ce qui t'attend à SOMUN.",
  hello:"Bonjour",see_acts:"Voir les activités",st_events:"événements",st_poles:"pôles",st_regs:"inscriptions",st_my_regs:"mes inscriptions",
  next:"Prochains événements",see_all:"Tout voir →",news:"Actualités",search:"Rechercher un événement, un voyage ou un lieu",all:"Tous",mine:"Mes inscriptions",trips_confs:"🌍 Voyages & Conférences",
@@ -2021,7 +2040,7 @@ fr:{edit_mode:"Mode édition",edit_done:"Terminer",edit_on_toast:"Mode édition 
  ag_conf_sub:"Retrouve-la dans Mes inscriptions.",ag_pend_sub:"Ta place est gardée 2 jours après ta réservation.",ag_free_line:"Inscription gratuite, confirmée tout de suite.",ag_secure:"Paiement sécurisé par HelloAsso, versé directement à l'association.",ag_past_line:"Cet événement est terminé.",ag_full_line:"Toutes les places sont prises.",ag_mem_line:"Réservé aux adhérents à jour de cotisation.",ag_form_line:"L'inscription se fait sur un formulaire externe.",ag_form_btn:"Remplir le formulaire",ag_also:"Également au programme",
  ag_step_k:"Étape {a} sur 3",ag_pay_h:"Plus qu'à payer",ag_book_h:"Réserver ma place",ag_reg_h:"Confirmer l'inscription",ag_hold_b:"Ta place t'attend 2 jours.",ag_hold_d:"Passé ce délai, elle peut être libérée.",ag_pay_ha:"Payer {p} € sur HelloAsso",ag_later:"Je paierai plus tard",
  ag_facts:"Infos pratiques",ag_f_when:"Quand",ag_f_where:"Où",ag_f_access:"Accès",ag_mr_sum:"{u} à venir, {p}",ag_mr_past_1:"1 passée",ag_mr_past_n:"{n} passées",ag_badge_season:"Année {s}",ag_past_regs:"Passées"},
-en:{edit_mode:"Edit mode",edit_done:"Done",edit_on_toast:"Edit mode on: editing buttons are visible.",edit_off_toast:"Edit mode off.",nav_learn:"Learn",nav_asso:"About us",nav_regs:"My registrations",app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
+en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_in:"In {n} days",cd_title:"Countdown",fy_t:"For you",fy_none:"Nothing urgent for you right now.",fy_to_pay:"To pay",fy_dl:"Sign-ups close in {n} days",fy_dl_today:"Sign-ups close today",fy_join:"Join SOMUN",fy_join_s:"€{p} for the year, access to conferences",fy_renew:"Renew your membership",fy_renew_s:"It expires on {d}",hs_confs:"conferences this year",hs_cities:"cities",hs_events:"upcoming events",hs_poles:"teams",edit_mode:"Edit mode",edit_done:"Done",edit_on_toast:"Edit mode on: editing buttons are visible.",edit_off_toast:"Edit mode off.",nav_learn:"Learn",nav_asso:"About us",nav_regs:"My registrations",app_install:"Install the app",app_t:"Install the SOMUN app",app_s:"Add SOMUN to your home screen: the site then opens full screen, like an app, with its own icon.",app_ios1:"In <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow pointing up). On iOS 26, tap the <b>…</b> button first, then <b>Share</b>.",app_ios2:"Scroll down and choose <b>Add to Home Screen</b>.",app_ios3:"Tap <b>Add</b>. The SOMUN icon appears on your home screen.",app_and1:"In <b>Chrome</b>, tap the <b>⋮</b> menu at the top right.",app_and2:"Choose <b>Install app</b> or <b>Add to Home screen</b>, then confirm.",app_btn:"Install the app",app_note:"Sign in once inside the app: on iPhone, it does not share your Safari session.",app_done:"App installed",jeux_t:"Games",jeux_s:"Practise negotiation and SOMUN's Rules of Procedure.",back_games:"← All games",diplo:"Diplomatic simulation",diplo_s:"Represent a country at the UN or UNESCO: take the floor, negotiate with other delegations, draft a resolution and get it adopted.",diplo_m1:"10 UN and UNESCO bodies",diplo_m2:"In French",diplo_go:"Start a simulation",diplo_new:"New simulation",diplo_resume:"Resume the game",diplo_saved:"Game in progress, phase {p} of 7",quiz_go:"Play the quiz",diplo_load:"Loading the diplomatic simulation…",diplo_err:"The diplomatic simulation could not be loaded. Check your connection, then reload the page.",home:"Home",activities:"Calendar",resources:"Resources",join:"Join",poles:"Teams",partners:"Partners",bureau:"Board",admin:"Admin",more:"More",account:"My account",login:"Log in",logout:"Log out",
  hero_out:"Debate, negotiate, change the world.",hero_sub_out:"Trainings, conferences, trips and visits: everything about the association in one place.",hero_sub_in:"Here is what's coming up at SOMUN.",
  hello:"Hello",see_acts:"See activities",st_events:"events",st_poles:"teams",st_regs:"registrations",st_my_regs:"my registrations",
  next:"Upcoming events",see_all:"See all →",news:"News",search:"Search an event, trip or venue",all:"All",mine:"My registrations",trips_confs:"🌍 Trips & Conferences",
@@ -2675,7 +2694,7 @@ function render(keep,instantThumb){
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo(0,0);
-  observe(keep);if(!keep)stagger();animateStats();agAfterRender();
+  observe(keep);if(!keep)stagger();animateStats();animateHomeStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
   if(typeof hiAfterRender==="function")hiAfterRender();
   if(typeof h2OnScroll==="function")h2OnScroll();
@@ -2859,6 +2878,58 @@ function socialLinks(){
   if(li)l.push(`<a class="btn ghost sm" href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   if(cMail)l.push(`<a class="btn ghost sm" href="mailto:${esc(cMail)}">✉️ ${t("contact")}</a>`);
   return l;
+}
+/* ===== ACCUEIL PLUS VIVANT : compte à rebours, « Pour toi », chiffres animés ===== */
+function cdDays(e){
+  const s=isoDay(e.date||e.start_date),f=agEnd(e)||s,today=todayStr();
+  if(!s)return null;
+  if(s<=today&&today<=f)return 0;
+  return Math.round((dd(s)-dd(today))/86400000);
+}
+function cdLabel(n){return n<=0?t("cd_now"):n===1?t("cd_tomorrow"):t("cd_in",{n})}
+function cdChip(e){
+  const s=isoDay(e.date),f=agEnd(e)||s,today=todayStr();
+  if(!s||f<today)return "";
+  const n=s<=today?0:Math.round((dd(s)-dd(today))/86400000);
+  return `<span class="cd-chip${n<=7?" soon":""}" title="${esc(t("cd_title"))}">${agIco("clock",14,2)}${esc(n<=0&&s<=today?t("cd_now"):n===1?t("cd_tomorrow"):"J-"+n)}</span>`;
+}
+function forYouHTML(mineUp){
+  const it=[],today=todayStr();
+  mineUp.slice(0,3).forEach(e=>{
+    const s=isoDay(e.date),n=Math.round((dd(s)-dd(today))/86400000),st=D.myRegs[e.id];
+    it.push({ico:"🎟️",t:T(e.title),s:(st==="pending"&&agPaid(e)?t("fy_to_pay")+" · ":"")+(s<=today?t("cd_now"):n===1?t("cd_tomorrow"):t("cd_in",{n})),go:`openEvent(${idArg(e.id)})`});
+  });
+  (CF.list||[]).forEach(c=>{
+    const dl=cfDay(c.application_deadline);if(!dl||dl<today||cfPast(c)||cfIsDelegate(c.id))return;
+    const n=Math.round((dd(dl)-dd(today))/86400000);if(n>21)return;
+    it.push({ico:"🌍",t:c.name,s:n===0?t("fy_dl_today"):t("fy_dl",{n}),go:"go('conferences')",hot:n<=7});
+  });
+  const pu=S.profile&&S.profile.paid_until?isoDay(S.profile.paid_until):"";
+  if(!hasPaid())it.push({ico:"⭐",t:t("fy_join"),s:t("fy_join_s",{p:adhPrice()}),go:"go('adherer')",hot:true});
+  else if(pu){const n=Math.round((dd(pu)-dd(today))/86400000);if(n>=0&&n<=45)it.push({ico:"⭐",t:t("fy_renew"),s:t("fy_renew_s",{d:long(pu)}),go:"go('adherer')",hot:true})}
+  return `<div class="tile bn-foryou"><h2 class="agh">${t("fy_t")}</h2>${it.length?`<ul>${it.map(x=>`<li><button type="button" class="${x.hot?"hot":""}" onclick="${x.go}"><span class="fy-ico" aria-hidden="true">${x.ico}</span><span class="fy-txt"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${agIco("chevr",16,2)}</button></li>`).join("")}</ul>`:`<p class="mute" style="margin:6px 0 4px">${t("fy_none")}</p>`}</div>`;
+}
+function homeStatsHTML(up){
+  const confs=(CF.list||[]).filter(c=>!cfPast(c));
+  const cities=new Set(confs.map(c=>String(c.city||"").trim().toLowerCase()).filter(Boolean));
+  const items=[[confs.length,"hs_confs"],[cities.size,"hs_cities"],[up.length,"hs_events"],[(D.poles||[]).length,"hs_poles"]].filter(x=>x[0]>0);
+  if(items.length<2)return "";
+  return `<div class="h2-stats">${items.map(([n,k])=>`<div class="h2-stat"><b data-to="${n}">${n}</b><span>${esc(t(k))}</span></div>`).join("")}</div>`;
+}
+/* Les chiffres de l'accueil comptent depuis 0 quand ils arrivent à l'écran */
+function animateHomeStats(){
+  const els=[...document.querySelectorAll(".h2-stat b[data-to]:not([data-done])")];
+  if(!els.length)return;
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const run=el=>{
+    el.dataset.done="1";const to=Number(el.dataset.to);if(reduce||!(to>0)){el.textContent=to;return}
+    const t0=performance.now(),dur=900;
+    const step=now=>{const p=Math.min(1,(now-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};
+    el.textContent="0";requestAnimationFrame(step);
+  };
+  if(!("IntersectionObserver" in window)){els.forEach(run);return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target)}}),{threshold:.6});
+  els.forEach(el=>io.observe(el));
 }
 function aboutBlock(){
   const s=socialLinks();
@@ -3130,13 +3201,13 @@ function vAccueil(){
     else acts=(left>0?`<button class="btn gold" onclick="openReg(${id})">${agPaid(nx)?t("go_pay"):t("reg")}</button>`:"")+ics;
     strip=`<div class="nx-strip">
       <div class="nx-s-date"><span class="nx-s-num">${num}</span><span class="nx-s-dl"><b>${esc(wd)}</b><span>${esc(my)}${time?" · "+esc(time):""}</span></span></div>
-      <div class="nx-s-main"><span class="nx-s-lbl">${st?t("ag_next_mine"):t("ag_next")} · <span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></span>
+      <div class="nx-s-main"><span class="nx-s-lbl">${st?t("ag_next_mine"):t("ag_next")} · ${cdChip(nx)}<span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></span>
         <a class="nx-s-title" ${agGo(nx)}>${esc(T(nx.title))}</a>${nx.lieu?`<span class="nx-s-place">${agIco("pin",15)}${esc(T(nx.lieu))}</span>`:""}</div>
       <div class="nx-s-acts">${acts}</div>
     </div>`;
     next=`<article class="bn-next nx-glass" aria-labelledby="bn-next-h">
      <div class="hero-globe" aria-hidden="true"></div>
-     <div class="bn-next-top"><h2 class="agh bn-next-lbl" id="bn-next-h">${st?t("ag_next_mine"):t("ag_next")}</h2><span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></div>
+     <div class="bn-next-top"><h2 class="agh bn-next-lbl" id="bn-next-h">${st?t("ag_next_mine"):t("ag_next")}</h2><span class="bn-next-chips">${cdChip(nx)}<span class="ag-chip" style="${agTC(nx.type)}">${esc(agTypeName(nx.type))}</span></span></div>
      <div class="bn-date"><span class="sr">${esc(multi?t("ag_from_to",{a:long(s),b:long(f)}):long(s))}${time?", "+esc(time):""}</span><span class="bn-num${multi?" rng":""}" aria-hidden="true">${num}</span><span class="bn-dl" aria-hidden="true"><span class="bn-wd">${esc(wd)}</span><span class="bn-my">${esc(my)}</span>${time?`<span class="bn-time">${agIco("clock",20,2)}${esc(time)}</span>`:""}</span></div>
      <h3 class="bn-title"><a ${agGo(nx)}>${esc(T(nx.title))}</a></h3>
      ${nx.lieu?`<p class="bn-place">${agIco("pin",17)}${esc(T(nx.lieu))}</p>`:""}
@@ -3180,8 +3251,9 @@ function vAccueil(){
    <section class="h2-sec" id="h2-prog">
     <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("h2_agenda")}</p><h2 class="h2-h">${t("h2_prog")}</h2></div>
      <a class="ag-link" href="#activites" onclick="event.preventDefault();go('activites')">${t("ag_all")}${agIco("chevr",16,2)}</a></div>
+    ${homeStatsHTML(up)}
     ${agRibbonHTML()}
-    <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${agMiniHTML()}${D.news.length||isStaff()?news:""}</aside></div>
+    <div class="bn-row2">${agenda}<aside class="bn-aside" aria-label="${esc(t("ag_aside"))}">${S.user?forYouHTML(mineUp):""}${agMiniHTML()}${D.news.length||isStaff()?news:""}</aside></div>
    </section>
   </div>`;
 }
