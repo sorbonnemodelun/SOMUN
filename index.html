@@ -1969,7 +1969,7 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .ph-tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
 @media(max-width:620px){.ph-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.ph-grid .ph-it:first-child,.ph-grid.n2 .ph-it,.ph-grid.n3 .ph-it:not(:first-child),.ph-grid.n4 .ph-it:nth-child(4){grid-column:span 2;grid-row:span 1}.ph-grid .ph-it:first-child{grid-row:span 2}.ph-grid.n5 .ph-it:nth-child(n+2){grid-column:span 1}}
 /* Mappemonde */
-.mp-sec{margin:72px calc(50% - 50vw) 0;scroll-margin-top:calc(var(--hdr-h,72px));background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:150px 0 150px;overflow:hidden;margin-top:24px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 130px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 130px),transparent 100%)}
+.mp-sec{margin:72px calc(50% - 50vw) 0;scroll-margin-top:calc(var(--hdr-h,72px));background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 70px;overflow:hidden;position:relative}
 .mp-in{width:min(1180px,92vw);margin:0 auto}
 .mp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
 .h2-h.light{color:#fff}
@@ -1989,6 +1989,7 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .mp-pt.goal .mp-dot{fill:#fff;stroke:var(--or);stroke-dasharray:2 1.5}
 .mp-pt.goal .mp-pulse{fill:rgba(255,255,255,.25)}
 .mp-pt.sel .mp-dot,.mp-pt:focus-visible .mp-dot{fill:#fff}
+.mp-pt .mp-yr{fill:var(--or)}
 .mp-pt text{fill:#fff;font-family:var(--f-texte);font-weight:600;paint-order:stroke;stroke:var(--marine);stroke-width:.25em;pointer-events:none}
 @keyframes mpPulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
 .mp-hint,.mp-card{margin:16px 0 0;color:rgba(255,255,255,.8);font:400 15px/1.5 var(--f-texte);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -2002,9 +2003,9 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .mp-add .mp-g{display:flex;gap:6px;align-items:center}
 @media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
 /* Bloc final */
-.jn{margin:40px calc(50% - 50vw) 0;background:linear-gradient(170deg,#00008E 10%,#020259 75%);color:#fff;position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:center;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 220px);mask-image:linear-gradient(180deg,transparent 0,#000 220px)}
+.jn{margin:72px calc(50% - 50vw) 0;background:linear-gradient(170deg,#00008E 10%,#020259 75%);color:#fff;position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:center}
 .jn::before{content:"";position:absolute;inset:auto -10% -60% auto;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(235,192,0,.28),transparent 65%)}
-.jn-in{position:relative;width:min(900px,90vw);margin:0 auto;padding:200px 0 60px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.jn-in{position:relative;width:min(900px,90vw);margin:0 auto;padding:90px 0;text-align:center;display:flex;flex-direction:column;align-items:center}
 .jn .h2-kick{justify-content:center}
 .jn-h{margin:16px 0 0;font:900 clamp(46px,8vw,110px)/1.02 var(--f-marque);letter-spacing:-.015em}
 .jn-tx{margin:18px 0 0;max-width:52ch;font:400 18px/1.6 var(--f-texte);color:rgba(255,255,255,.8)}
@@ -2014,6 +2015,11 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .jn-acts{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .jn-acts .btn{padding:15px 30px;font-size:16px}
 .home2:has(.jn){padding-bottom:0}
+/* Sections : elles montent en douceur à l'arrivée, puis se retirent comme la vidéo (pâlissent, montent, voile pierre depuis le bas) */
+.fx-t{opacity:calc(var(--sin,1)*(1 - var(--sout,0)*.9));transform:translate3d(0,calc((1 - var(--sin,1))*80px - var(--sout,0)*40px),0) scale(calc(.97 + var(--sin,1)*.03));will-change:transform,opacity}
+.mp-sec::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--sout,0)*13%),rgba(244,239,230,.85) calc(var(--sout,0)*43%),rgba(244,239,230,0) calc(var(--sout,0)*95%))}
+.mp-box{filter:blur(calc(var(--sout,0)*8px))}
+@media(prefers-reduced-motion:reduce){.fx-t{opacity:1;transform:none}.mp-sec::after{display:none}.mp-box{filter:none}}
 body.on-home main:has(.jn){padding-bottom:0}
 .jn{margin-bottom:-1px}
 /* Intro */
@@ -3444,7 +3450,7 @@ const MAP_DEF=[
   {n:"Genève",lat:46.2044,lng:6.1432,c:"GIMUN 2027"},{n:"Reims",lat:49.2583,lng:4.0317,c:"RIMUN 2027"},
   {n:"Lille",lat:50.6292,lng:3.0573,c:"SPLIMUN 2027"},{n:"Barcelone",lat:41.3874,lng:2.1686,c:"UABMUN 2027"},
   {n:"Paris",lat:48.8566,lng:2.3522,c:"PIMUN 2027"},{n:"Constance",lat:47.6779,lng:9.1732,c:"LAKEMUN 2027"},
-  {n:"New York",lat:40.7128,lng:-74.006,c:"",g:1}
+  {n:"New York",lat:40.7128,lng:-74.006,c:"2028",g:1}
 ];
 const mapList=()=>jsonCfg("carte_villes",null)||MAP_DEF;
 const CITY_LL={"geneve":[46.2044,6.1432],"reims":[49.2583,4.0317],"lille":[50.6292,3.0573],"barcelone":[41.3874,2.1686],"barcelona":[41.3874,2.1686],"paris":[48.8566,2.3522],"constance":[47.6779,9.1732],"konstanz":[47.6779,9.1732],"new york":[40.7128,-74.006],"la haye":[52.0705,4.3007],"the hague":[52.0705,4.3007],"bruxelles":[50.8503,4.3517],"londres":[51.5074,-0.1278],"london":[51.5074,-0.1278],"rome":[41.9028,12.4964],"madrid":[40.4168,-3.7038],"berlin":[52.52,13.405],"vienne":[48.2082,16.3738],"prague":[50.0755,14.4378],"amsterdam":[52.3676,4.9041],"lisbonne":[38.7223,-9.1393],"porto":[41.1579,-8.6291],"varsovie":[52.2297,21.0122],"budapest":[47.4979,19.0402],"strasbourg":[48.5734,7.7521],"lyon":[45.764,4.8357],"marseille":[43.2965,5.3698],"bordeaux":[44.8378,-0.5792],"toulouse":[43.6047,1.4442],"nice":[43.7102,7.262],"rennes":[48.1173,-1.6778],"nantes":[47.2184,-1.5536],"grenoble":[45.1885,5.7245],"montpellier":[43.6108,3.8767],"oxford":[51.752,-1.2577],"cambridge":[52.2053,0.1218],"edimbourg":[55.9533,-3.1883],"dublin":[53.3498,-6.2603],"milan":[45.4642,9.19],"turin":[45.0703,7.6869],"florence":[43.7696,11.2558],"venise":[45.4408,12.3155],"naples":[40.8518,14.2681],"munich":[48.1351,11.582],"heidelberg":[49.3988,8.6724],"zurich":[47.3769,8.5417],"lausanne":[46.5197,6.6323],"berne":[46.948,7.4474],"copenhague":[55.6761,12.5683],"stockholm":[59.3293,18.0686],"oslo":[59.9139,10.7522],"helsinki":[60.1699,24.9384],"athenes":[37.9838,23.7275],"istanbul":[41.0082,28.9784],"valence":[39.4699,-0.3763],"seville":[37.3891,-5.9845],"maastricht":[50.8514,5.691],"leyde":[52.1601,4.497],"rotterdam":[51.9244,4.4777],"gand":[51.0543,3.7174],"louvain":[50.8798,4.7005],"luxembourg":[49.6116,6.1319],"bonn":[50.7374,7.0982],"hambourg":[53.5511,9.9937],"francfort":[50.1109,8.6821],"cologne":[50.9375,6.9603],"bucarest":[44.4268,26.1025],"sofia":[42.6977,23.3219],"belgrade":[44.7866,20.4489],"zagreb":[45.815,15.9819],"ljubljana":[46.0569,14.5058],"bratislava":[48.1486,17.1077],"cracovie":[50.0647,19.945],"vilnius":[54.6872,25.2797],"riga":[56.9496,24.1052],"tallinn":[59.437,24.7536],"kyiv":[50.4501,30.5234],"kiev":[50.4501,30.5234],"moscou":[55.7558,37.6173],"washington":[38.9072,-77.0369],"boston":[42.3601,-71.0589],"montreal":[45.5017,-73.5673],"toronto":[43.6532,-79.3832],"chicago":[41.8781,-87.6298],"mexico":[19.4326,-99.1332],"sao paulo":[-23.5505,-46.6333],"buenos aires":[-34.6037,-58.3816],"rabat":[34.0209,-6.8416],"casablanca":[33.5731,-7.5898],"tunis":[36.8065,10.1815],"alger":[36.7538,3.0588],"le caire":[30.0444,31.2357],"dakar":[14.7167,-17.4677],"nairobi":[-1.2921,36.8219],"le cap":[-33.9249,18.4241],"dubai":[25.2048,55.2708],"doha":[25.2854,51.531],"beyrouth":[33.8938,35.5018],"pekin":[39.9042,116.4074],"shanghai":[31.2304,121.4737],"hong kong":[22.3193,114.1694],"tokyo":[35.6762,139.6503],"seoul":[37.5665,126.978],"singapour":[1.3521,103.8198],"new delhi":[28.6139,77.209],"delhi":[28.6139,77.209],"sydney":[-33.8688,151.2093]};
@@ -3477,15 +3483,15 @@ function mapPtsSVG(){
     if(!isFinite(c.lat)||!isFinite(c.lng))return "";
     const [x,y]=mapProj(c.lng,c.lat),showLbl=eu?inEU(c):!inEU(c);
     const left=showLbl&&mapList().some(o=>{if(o===c||!isFinite(o.lat))return false;const [ox,oy]=mapProj(o.lng,o.lat);return ox>x&&ox-x<75*k&&Math.abs(oy-y)<16*k});
-    return `<g class="mp-pt${c.g?" goal":""}${i===MAP_SEL?" sel":""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.n+(c.c?", "+c.c:"")+(c.g?", "+t("mp_goal"):""))}" onclick="mapPick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mapPick(${i})}">
+    return `<g class="mp-pt${c.g?" goal":""}${i===MAP_SEL?" sel":""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.n+(c.g?", "+t("mp_goal"):"")+(c.c?" "+c.c:""))}" onclick="mapPick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mapPick(${i})}">
       <circle class="mp-pulse" r="${(11*k).toFixed(2)}"/><circle class="mp-dot" r="${(5*k).toFixed(2)}" stroke-width="${(2*k).toFixed(2)}"/>
-      ${showLbl?`<text${left?' text-anchor="end"':""} x="${((left?-9:9)*k).toFixed(2)}" y="${(4*k).toFixed(2)}" font-size="${(13*k).toFixed(2)}">${esc(c.n)}</text>`:""}</g>`;
+      ${showLbl?`<text${left?' text-anchor="end"':""} x="${((left?-9:9)*k).toFixed(2)}" y="${(4*k).toFixed(2)}" font-size="${(13*k).toFixed(2)}">${esc(c.n)}${c.g&&c.c?`<tspan class="mp-yr"> · ${esc(t("mp_goal"))} ${esc(c.c)}</tspan>`:""}</text>`:""}</g>`;
   }).join("");
 }
 function mapInfo(){
   const L=mapList(),c=L[MAP_SEL];
   if(!c){const eu=L.filter(inEU).length,n=L.filter(x=>!x.g).length;return `<p class="mp-hint">${esc(t("mp_hint",{n,e:eu}))}</p>`}
-  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.c?`<span>${esc(c.c)}</span>`:""}${c.g?`<span class="mp-tag">${t("mp_goal")}</span>`:""}</p>`;
+  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c?`<span>${esc(c.c)}</span>`:""}</p>`;
 }
 function mapHTML(){
   mapLoad();
@@ -3615,7 +3621,31 @@ function introClose(to,how){
   setTimeout(()=>ov.remove(),1550);
   setTimeout(()=>fog.remove(),2600);
 }
-function homeAfter(){if(route!=="accueil")return;mapFill();hsCount();introMaybe()}
+/* Effet de défilement des sections (même principe que la vidéo : la valeur suit le défilement avec un léger retard) */
+const FX_SEL=[[".home2>.hs",".hs-row"],[".home2>.mp-sec",".mp-in"],[".home2>.pil",null],[".home2>.ph",null],[".home2>.jn",".jn-in"]];
+let FX_RAF=0;
+function fxScroll(){
+  if(FX_RAF)return;
+  FX_RAF=requestAnimationFrame(function step(){
+    FX_RAF=0;if(route!=="accueil")return;
+    const calm=reduceMotionGlobe(),vh=innerHeight;let moving=false;
+    FX_SEL.forEach(([sel,inner])=>{
+      const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
+      const t=inner?el.querySelector(inner):el;if(t&&!t.classList.contains("fx-t"))t.classList.add("fx-t");
+      const r=el.getBoundingClientRect();
+      const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55))),eout=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9)));
+      const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
+      let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
+      ci+=(ein-ci)*.07;co+=(eout-co)*.07;
+      if(Math.abs(ein-ci)<.002)ci=ein;else moving=true;
+      if(Math.abs(eout-co)<.002)co=eout;else moving=true;
+      el.style.setProperty("--sin",ci.toFixed(3));el.style.setProperty("--sout",co.toFixed(3));
+    });
+    if(moving)FX_RAF=requestAnimationFrame(step);
+  });
+}
+window.addEventListener("scroll",fxScroll,{passive:true});window.addEventListener("resize",fxScroll,{passive:true});
+function homeAfter(){if(route!=="accueil")return;mapFill();hsCount();introMaybe();fxScroll()}
 
 /* Mise en page de l'accueil : "a" plein écran + bandeau, "b" titre centré, "c" cadre arrondi */
 let HOME_VARIANT="c";
