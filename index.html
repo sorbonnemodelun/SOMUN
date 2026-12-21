@@ -13,6 +13,8 @@
 <meta property="og:title" content="SOMUN">
 <meta property="og:description" content="Débattre, négocier, changer le monde. Trainings, conférences, voyages et visites.">
 <meta property="og:image" content="logo-somun.png">
+<script>/* Arrivée sur l'accueil : rien de la page n'est montré avant l'intro (fond bleu nuit) */try{var h=location.hash;if((!h||h==="#"||h==="#accueil")&&!/[?&]intro=0/.test(location.search)){document.documentElement.classList.add("intro-pre");setTimeout(function(){document.documentElement.classList.remove("intro-pre")},6000)}}catch(e){}</script>
+<style>html.intro-pre,html.intro-pre body{background:#020259}html.intro-pre body>*:not(#intro){visibility:hidden}</style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -2946,6 +2948,7 @@ function render(keep,instantThumb){
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
   if(typeof homeAfter==="function")homeAfter();
+  if(!$("#intro"))document.documentElement.classList.remove("intro-pre");
   if(typeof hiAfterRender==="function")hiAfterRender();
   if(typeof h2OnScroll==="function")h2OnScroll();
   if(typeof adhAfterRender==="function")adhAfterRender();
@@ -3652,6 +3655,7 @@ function introMaybe(){
   if(D.loading)INTRO_LOGIN=true;
   const member=INTRO_LOGIN||isAdhNow()||hasPaid();
   INTRO_SEEN=true;
+  document.documentElement.classList.add("intro-pre");
   const ov=document.createElement("div");ov.id="intro";ov.className="intro";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","intro-h");
   ov.innerHTML=`<div class="intro-bg" style="background-image:url('${HOME_VIDEO.poster}')" aria-hidden="true"></div><div class="intro-shade" aria-hidden="true"></div>
    <div class="intro-in">
@@ -3661,6 +3665,8 @@ function introMaybe(){
    </div>`;
   document.body.appendChild(ov);document.body.classList.add("intro-open");
   requestAnimationFrame(()=>ov.classList.add("on"));
+  /* La page reste masquée derrière tant que l'intro n'est pas entièrement affichée */
+  setTimeout(()=>document.documentElement.classList.remove("intro-pre"),900);
   const b=ov.querySelector(".intro-acts .btn");setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},400);
   /* Compte à rebours visible : l'anneau doré se remplit autour du logo, puis la page s'ouvre toute seule */
   const ring=ov.querySelector(".intro-ring .fl");let left=INTRO_MS,last=0,held=false,raf=0;
