@@ -1188,6 +1188,7 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-card{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;padding:20px 18px;background:#fff;overflow-anchor:none}
 .cf-card.past{background:var(--soft);box-shadow:none}
 .cf-body{min-width:0}
+.cf-title a{color:inherit;text-decoration:none}.cf-title a:hover{text-decoration:underline;text-underline-offset:4px}
 .cf-title{margin:8px 0 0;font:800 clamp(22px,3vw,28px)/1.1 var(--f-titre);letter-spacing:-.02em;color:var(--marine)}
 .cf-desc{margin:12px 0 0;max-width:46em;font-size:15px;line-height:1.65;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
 .cf-facts{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute)}
@@ -1338,6 +1339,8 @@ body.lb-open{overflow:hidden}
 /* ===== En-tête sans bandeau : seuls le logo, les onglets, la langue et le compte restent, posés sur la page ===== */
 header,header.scrolled,body:has(.bureau-wrap) header,body.on-home header,body.on-home header:not(.scrolled){background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header{pointer-events:none}
+/* Quand on fait défiler une page, un voile flou passe sous le logo et les onglets pour que le texte ne se mélange plus avec eux */
+body:not(.on-home) header.scrolled::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-18px;z-index:-1;pointer-events:none;background:rgba(250,250,254,.78);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 header .bar>*{pointer-events:auto}
 
 /* ===== Bureau : boutons de modification sur toutes les cartes événements ===== */
@@ -2637,7 +2640,8 @@ function render(keep,instantThumb){
   if(ig)fl.push(`<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
-  const cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
+  const evCf=route==="event"&&evSel!=null&&(D.events||[]).some(e=>String(e.id)===String(evSel)&&e.conference_id!=null);
+  const cur=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeu":route;
   /* Menu ordinateur : 5 entrées, dont 2 groupes qui ouvrent un sous-menu */
   const gcur=navGroupOf(cur)||cur;
   const nav=[["accueil",t("home")],["activites",t("activities")],["conferences",t("cf_nav")],
@@ -2999,7 +3003,7 @@ function agGauge(e){
 }
 function agAction(e,big){
   const id=idArg(e.id),st=D.myRegs[e.id],past=agPast(e),sz=big?"":" sm";
-  if(e.conference_id)return past?`<span class="ag-muted">${t("ended")}</span>`:`<button class="btn ghost${sz}" onclick="go('conferences')">${t("cf_see")}</button>`;
+  if(e.conference_id)return past?`<span class="ag-muted">${t("ended")}</span>`:`<button class="btn ghost${sz}" onclick="openEvent(${idArg(e.id)})">${t("cf_see")}</button>`;
   if(st==="confirmed")return `<span class="ag-done"><i>${agIco("check",15,2.6)}</i>${t("ag_confirmed")}</span>`;
   if(st==="pending"&&!past)return agPaid(e)?`<button class="btn gold${sz}" onclick="payEvent(${id})">${t("ag_pay_x",{p:esc(e.prix)})}</button>`:`<span class="ag-wait">${agIco("hourglass",16,2)}${t("pending")}</span>`;
   if(past)return `<span class="ag-muted">${t("ended")}</span>`;
@@ -3139,7 +3143,7 @@ function vAccueil(){
     let acts;
     if(st==="confirmed")acts=(canSG?`<a class="btn gold" href="${esc(sg)}" target="_blank" rel="noopener noreferrer">${agIco("doc")}${t("ag_sg")}</a>`:"")+ics;
     else if(st==="pending")acts=(agPaid(nx)?`<button class="btn gold" onclick="payEvent(${id})">${t("ag_pay_x",{p:esc(nx.prix)})}</button>`:"")+ics;
-    else if(nx.conference_id)acts=`<button class="btn gold" onclick="go('conferences')">${t("cf_see")}</button>`+ics;
+    else if(nx.conference_id)acts=`<button class="btn gold" onclick="openEvent(${id})">${t("cf_see")}</button>`+ics;
     else if(safeUrl(nx.form_url))acts=`<button class="btn gold" onclick="openFormEvent(${id})">${t("ag_form_btn")}${agIco("ext",16)}</button>`+ics;
     else acts=(left>0?`<button class="btn gold" onclick="openReg(${id})">${agPaid(nx)?t("go_pay"):t("reg")}</button>`:"")+ics;
     strip=`<div class="nx-strip">
@@ -3565,7 +3569,7 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_f_mymun:"Lien MyMUN ou formulaire d'inscription de la conférence",cf_f_hb:"Lien du delegate handbook",cf_f_notes:"Autres infos (contacts, tenue, à emporter…)",
   cf_e_url:"Lien invalide : colle une adresse complète, par exemple https://…",cf_e_dates:"Le dernier jour doit être après le premier.",
   cf_confirm_del:"Supprimer cette conférence, sa délégation, ses infos réservées et ses photos ? Elle disparaîtra aussi de l'agenda.",cf_confirm_rm:"Retirer {n} de la délégation ?",cf_close:"Fermer",
-  ag_on_sel:"Sur sélection",cf_see:"Voir la conférence",cf_edit_in:"Modifier dans Conférences",
+  ag_on_sel:"Sur sélection",cf_open:"Voir la fiche",cf_see:"Voir la conférence",cf_edit_in:"Modifier dans Conférences",
   cf_ev_line:"Toutes les infos sont dans l'onglet Conférences ; l'inscription y est réservée aux adhérents.",
   cf_login_note:"Les conférences sont ouvertes aux adhérents : connecte-toi pour accéder aux formulaires d'inscription.",
   cf_join_note:"Les formulaires d'inscription sont réservés aux adhérents à jour de cotisation.",
@@ -3611,7 +3615,7 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_f_mymun:"MyMUN link or conference sign-up form",cf_f_hb:"Delegate handbook link",cf_f_notes:"Other details (contacts, dress code, what to bring…)",
   cf_e_url:"Invalid link: paste a full address, for example https://…",cf_e_dates:"The last day must come after the first.",
   cf_confirm_del:"Delete this conference, its delegation, its delegate-only details and its photos? It will also disappear from the calendar.",cf_confirm_rm:"Remove {n} from the delegation?",cf_close:"Close",
-  ag_on_sel:"By selection",cf_see:"See the conference",cf_edit_in:"Edit in Conferences",
+  ag_on_sel:"By selection",cf_open:"See details",cf_see:"See the conference",cf_edit_in:"Edit in Conferences",
   cf_ev_line:"All the details are in the Conferences tab; sign-up there is for members only.",
   cf_login_note:"Conferences are open to members: log in to reach the sign-up forms.",
   cf_join_note:"Sign-up forms are for members with an up-to-date membership.",
@@ -3828,13 +3832,15 @@ function vConferences(){
    <section class="cf-sec"><h2 class="agh">${t("cf_season")}</h2>${up.length?`<div class="cf-list">${up.map(c=>cfCard(c,false)).join("")}</div>`:`<div class="tile ag-nores" style="margin-top:16px">${t("cf_none")}</div>`}</section>
    ${past.length?`<details class="tile ag-tile ag-pastg cf-past"><summary><h2 class="agh">${t("cf_past")}</h2><span class="ag-cnt">${past.length}</span></summary><div class="cf-list">${past.map(c=>cfCard(c,true)).join("")}</div></details>`:""}`);
 }
+/* Fiche de la conférence dans l'agenda (événement réel lié, ou celui créé à partir de la conférence) */
+const cfEvOf=c=>(D.events||[]).find(e=>e.conference_id!=null&&String(e.conference_id)===String(c.id))||null;
 function cfCard(c,compact){
-  const p=cfParts(c),id=idArg(c.id),me=cfIsDelegate(c.id),ph=cfPhotosOf(c);
+  const p=cfParts(c),id=idArg(c.id),me=cfIsDelegate(c.id),ph=cfPhotosOf(c),ev=cfEvOf(c);
   const apply=cfUrl(c.application_url),site=cfUrl(c.website_url),dl=cfDay(c.application_deadline),closed=Boolean(dl)&&dl<todayStr();
   const date=p?`<div class="ag-when"><span class="sr">${esc(p.long)}</span><small aria-hidden="true">${esc(p.wd)}</small><span class="ag-day${p.multi?" rng":""}" aria-hidden="true">${esc(p.day)}</span><small aria-hidden="true">${esc(p.mon)}</small></div>`:`<div class="ag-when"><small>${t("cf_dates_tbd")}</small></div>`;
   const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",dl?`<span>${esc(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))}</span>`:""].join("");
   const locked=!apply&&c.has_application&&!closed&&!cfSignupOk();
-  const acts=compact?"":(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
+  const acts=compact?"":(ev?`<button class="btn gold" onclick="openEvent(${idArg(ev.id)})">${t("cf_open")}</button>`:"")+(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
     (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
   const n=CF.deleg.filter(d=>String(d.conference_id)===String(c.id)).length;
   const staff=isStaff()?`<div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div>`:"";
@@ -3844,7 +3850,7 @@ function cfCard(c,compact){
   const thumbs=rest.length?`<div class="cf-thumbs">${rest.slice(0,MAX).map((u,k)=>{const last=k===MAX-1&&extra>0;return `<button type="button" class="cf-th${last?" more":""}" onclick="cfLb(${id},${from+k})" aria-label="${esc(t("cf_ph_open",{i:from+k+1,n:ph.length}))}"><img src="${esc(u)}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.hidden=true">${last?`<span aria-hidden="true">+${extra+1}</span>`:""}</button>`}).join("")}</div>`:"";
   return `<article class="tile cf-card${compact?" past":""}${cover?" has-cover":""}" style="${agTC("Conférence")}">${cover}${date}<div class="cf-body">
    <div class="ag-tags"><span class="ag-chip">${esc(agTypeName("Conférence"))}</span>${c.city?`<span class="ag-lock">${agIco("pin",14)}${esc(T(c.city))}</span>`:""}${me?`<span class="cf-sel">${agIco("check",13,2.8)}${t("cf_selected")}</span>`:""}</div>
-   <h3 class="cf-title">${esc(T(c.name))}</h3>
+   <h3 class="cf-title">${ev?`<a ${agGo(ev)}>${esc(T(c.name))}</a>`:esc(T(c.name))}</h3>
    ${!compact&&c.description?`<p class="cf-desc">${esc(T(c.description))}</p>`:""}
    ${!compact&&facts?`<p class="cf-facts">${facts}</p>`:""}
    ${!p&&isStaff()?`<p class="cf-nodate">${t("cf_nodate")}</p>`:""}
