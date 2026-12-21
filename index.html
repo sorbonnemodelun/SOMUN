@@ -2022,6 +2022,42 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 @media(prefers-reduced-motion:reduce){.fx-t{opacity:1;transform:none}.mp-sec::after{display:none}.mp-box{filter:none}}
 body.on-home main:has(.jn){padding-bottom:0}
 .jn{margin-bottom:-1px}
+/* Inversion : « Pourquoi nous rejoindre » en bleu nuit pleine largeur, la carte en clair */
+.pil{margin:72px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+.pil-in{width:min(1180px,92vw);margin:0 auto;position:relative}
+.pil .pil-lead{max-width:70ch;color:rgba(255,255,255,.8);display:grid;gap:10px}
+.pil .pil-lead p{margin:0}.pil .pil-lead b{color:var(--or);font-weight:700}
+.pil .pil-lead a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
+.pil .pil-grid{margin-top:30px}
+.pil .pil-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(4px)}
+.pil .pil-card:hover,.pil .pil-card:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(235,192,0,.8);box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
+.pil .pil-n{color:rgba(255,255,255,.08)}
+.pil .pil-ico{background:var(--or);color:var(--marine)}
+.pil .pil-tx{color:rgba(255,255,255,.75)}
+.pil .pil-go{color:var(--or)}
+.pil::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--sout,0)*13%),rgba(244,239,230,.85) calc(var(--sout,0)*43%),rgba(244,239,230,0) calc(var(--sout,0)*95%))}
+.mp-sec{background:none;color:var(--ink);padding:0;overflow:visible}
+.mp-sec::after{content:none}
+.mp-sub{color:#4A4D72}
+.mp-zoom{background:#fff;border-color:rgba(2,2,89,.14)}
+.mp-zoom button{color:var(--marine)}
+.mp-box{background:linear-gradient(180deg,#EEF0FA,#E4E7F6);border-color:rgba(2,2,89,.1);filter:none}
+.mp-sph{fill:#F7F8FD;stroke:rgba(2,2,89,.14)}
+.mp-land{fill:#C9CDEA;stroke:#AEB3DC}
+.mp-eu{fill:rgba(2,2,89,.04);stroke:rgba(140,110,0,.7)}
+.mp-eu:hover{fill:rgba(235,192,0,.14)}
+.mp-dot{stroke:var(--marine)}
+.mp-pulse{fill:rgba(235,192,0,.45)}
+.mp-pt.goal .mp-dot{fill:#fff;stroke:var(--marine)}
+.mp-pt.goal .mp-pulse{fill:rgba(2,2,89,.18)}
+.mp-pt.sel .mp-dot,.mp-pt:focus-visible .mp-dot{fill:var(--marine);stroke:var(--or)}
+.mp-pt .mp-yr{fill:#8C6E00}
+.mp-pt text{fill:var(--marine);stroke:#F7F8FD}
+.mp-hint,.mp-card{color:#4A4D72}
+.mp-card b{color:var(--marine)}
+.mp-tag{background:rgba(2,2,89,.07);color:var(--marine)}
+.mp-tools{color:#6B6E90}
+@media(prefers-reduced-motion:reduce){.pil::after{display:none}}
 /* Intro */
 body.intro-open{overflow:hidden}
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:var(--marine);opacity:0;transition:opacity .5s var(--fx),transform .75s cubic-bezier(.7,0,.25,1)}
@@ -3387,12 +3423,13 @@ async function hsSave(ev){
 /* --- Ce que tu gagnes en adhérant --- */
 const PIL=[["p_globe","conferences"],["p_train","activites"],["p_mic","activites"],["p_game","jeu"],["p_net","partenaires"]];
 function pilHTML(){
-  return `<section class="h2-sec pil" aria-labelledby="pil-h">
-   <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("pil_kick")}</p><h2 class="h2-h" id="pil-h">${t("pil_t")}</h2><p class="pil-lead">${t("about_txt")}</p></div></div>
+  return `<section class="pil" aria-labelledby="pil-h"><div class="pil-in">
+   <div class="h2-head"><div><p class="h2-kick"><span></span>${t("pil_kick")}</p><h2 class="h2-h light" id="pil-h">${t("pil_t")}</h2>
+    <div class="pil-lead"><p><b>${t("pil_stu")}</b> ${t("pil_stu_tx")}</p><p><b>${t("pil_ent")}</b> ${t("pil_ent_tx")} <a href="#partenaires" onclick="event.preventDefault();go('partenaires')">${t("pil_ent_go")}</a></p></div></div></div>
    <ol class="pil-grid">${PIL.map(([ic,r],i)=>`<li class="reveal" style="transition-delay:${i*70}ms"><a class="pil-card" href="#${r}" onclick="event.preventDefault();go('${r}')">
      <span class="pil-n" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="pil-ico">${agIco(ic,26,1.7)}</span>
      <b>${t("pil_"+(i+1)+"t")}</b><span class="pil-tx">${t("pil_"+(i+1))}</span><span class="pil-go">${t("pil_more")}${agIco("chevr",15,2)}</span></a></li>`).join("")}</ol>
-  </section>`;
+  </div></section>`;
 }
 
 /* --- Photos de conférences (ajout, cadrage et retrait depuis le site) --- */
@@ -3497,7 +3534,7 @@ function mapHTML(){
   mapLoad();
   const eu=MAP_VB[2]<MAP_W*.6;
   return `<section class="mp-sec" aria-labelledby="mp-h"><div class="mp-in">
-   <div class="mp-head"><div><p class="h2-kick"><span></span>${t("mp_kick")}</p><h2 class="h2-h light" id="mp-h">${t("mp_t")}</h2><p class="mp-sub">${t("mp_sub")}</p></div>
+   <div class="mp-head"><div><p class="h2-kick dark"><span></span>${t("mp_kick")}</p><h2 class="h2-h" id="mp-h">${t("mp_t")}</h2><p class="mp-sub">${t("mp_sub")}</p></div>
     <div class="mp-zoom" role="group" aria-label="${esc(t("mp_zoom"))}"><button type="button" class="${eu?"":"on"}" aria-pressed="${!eu}" onclick="mapZoom(0)">${t("mp_world")}</button><button type="button" class="${eu?"on":""}" aria-pressed="${eu}" onclick="mapZoom(1)">${t("mp_europe")}</button></div></div>
    <div class="mp-box"><svg id="mpSvg" viewBox="${MAP_VB.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="${esc(t("mp_aria"))}" preserveAspectRatio="xMidYMid meet">
     <g id="mpBase">${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>
@@ -3574,8 +3611,11 @@ function joinHTML(){
 /* --- Intro à l'arrivée sur le site (visiteurs et non-adhérents, une fois par visite) --- */
 let INTRO_SEEN=false;try{INTRO_SEEN=sessionStorage.getItem("somun_intro")==="1"}catch(e){}
 const INTRO_MS=5000;
+/* Après une connexion depuis l'onglet Connexion : l'intro se rejoue sur l'accueil, une fois le statut d'adhérent connu */
+let INTRO_LOGIN=false;
+function introAfterLogin(){if(!INTRO_LOGIN)return;INTRO_LOGIN=false;if(route==="accueil"){INTRO_SEEN=false;introMaybe()}}
 function introMaybe(){
-  if(INTRO_SEEN||route!=="accueil"||D.loading||$("#intro"))return;
+  if(INTRO_LOGIN||INTRO_SEEN||route!=="accueil"||D.loading||$("#intro"))return;
   const member=isAdhNow()||hasPaid();
   if(/[?&]intro=0/.test(location.search))return;
   INTRO_SEEN=true;try{sessionStorage.setItem("somun_intro","1")}catch(e){}
@@ -3622,7 +3662,7 @@ function introClose(to,how){
   setTimeout(()=>fog.remove(),2600);
 }
 /* Effet de défilement des sections (même principe que la vidéo : la valeur suit le défilement avec un léger retard) */
-const FX_SEL=[[".home2>.hs",".hs-row"],[".home2>.mp-sec",".mp-in"],[".home2>.pil",null],[".home2>.ph",null],[".home2>.jn",".jn-in"]];
+const FX_SEL=[[".home2>.hs",".hs-row"],[".home2>.mp-sec",".mp-in"],[".home2>.pil",".pil-in"],[".home2>.ph",null],[".home2>.jn",".jn-in"]];
 let FX_RAF=0;
 function fxScroll(){
   if(FX_RAF)return;
@@ -3736,7 +3776,7 @@ function vAccueil(){
    ${hsHTML()}
    ${below}
    ${gold?`<div class="h2-gold">${gold}</div>`:""}
-   ${isAdhNow()?"":`<div id="h2-prog"></div>${mapHTML()}${pilHTML()}${phHTML()}${joinHTML()}`}
+   ${isAdhNow()?"":`<div id="h2-prog"></div>${pilHTML()}${mapHTML()}${phHTML()}${joinHTML()}`}
    ${isAdhNow()?`${phHTML()}
    <section class="h2-sec" id="h2-prog">
     <div class="h2-head"><div><p class="h2-kick dark"><span></span>${t("h2_agenda")}</p><h2 class="h2-h">${t("h2_prog")}</h2></div>
@@ -4130,12 +4170,12 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_ph_done_1:"Photo ajoutée : n'oublie pas d'enregistrer.",cf_ph_done_n:"{n} photos ajoutées : n'oublie pas d'enregistrer.",
   cf_e_photos_col:"Conférence enregistrée, mais sans les photos : lance la dernière version de conferences.sql dans Supabase pour les activer.",
   up_btn:"Choisir une photo",hs_aria:"SOMUN en chiffres",hs_l1:"adhérents",hs_l2:"conférences internationales en 2026-27",hs_l3:"trainings par semaine",hs_edit:"Modifier les chiffres",hs_help:"Un chiffre et sa légende par ligne. Laisse une ligne vide pour la retirer.",hs_ph_v:"Chiffre (ex. 200)",hs_ph_l:"Légende (ex. adhérents)",
- pil_kick:"Pourquoi adhérer",pil_t:"Ce que tu gagnes en adhérant",pil_more:"Découvrir",
+ pil_kick:"Pourquoi nous rejoindre et nous soutenir",pil_t:"Ce que SOMUN apporte",pil_stu:"Étudiants :",pil_stu_tx:"représente un pays, négocie et rédige des résolutions comme un vrai diplomate, à Paris et partout en Europe. Tu gagnes en aisance à l'oral, en anglais et en réseau.",pil_ent:"Entreprises :",pil_ent_tx:"soutenez 200 étudiants engagés, gagnez en visibilité auprès des profils de demain et associez votre nom à nos conférences internationales.",pil_ent_go:"Devenir partenaire",pil_more:"Découvrir",
  pil_1t:"Des conférences dans toute l'Europe",pil_1:"Représente un pays à Genève, Barcelone, Lille ou Reims, avec ta délégation SOMUN.",
  pil_2t:"Des trainings chaque semaine",pil_2:"Une à deux séances par semaine pour maîtriser la procédure, écrire une résolution et négocier.",
  pil_3t:"Prendre la parole avec aisance",pil_3:"Discours, débats, cafés-débats : tu gagnes en confiance à l'oral, en français comme en anglais.",
  pil_4t:"Des outils réservés aux adhérents",pil_4:"Quiz de 100 questions, simulation diplomatique et ressources de formation pour t'entraîner.",
- pil_5t:"Un réseau et des partenaires",pil_5:"Rencontre des étudiants de toute l'Europe, nos partenaires et les anciens de l'association.",
+ pil_5t:"Un réseau et des partenaires",pil_5:"Étudiants de toute l'Europe, anciens et entreprises partenaires : un réseau qui ouvre des portes, des deux côtés.",
  ph_kick:"En images",ph_t:"La vie de SOMUN en conférence",ph_alt:"Délégation SOMUN en conférence",ph_add:"Ajouter des photos",ph_help:"Photos de l'accueil (5 maximum affichées)",ph_empty:"Aucune photo pour l'instant : ajoute des photos de conférences.",ph_confirm:"Retirer cette photo de l'accueil ?",ph_v_tile:"Petite photo",ph_v_big:"Grande photo",
  mp_kick:"Nos conférences",mp_t:"SOMUN dans le monde",mp_sub:"Chaque point est une ville où nos délégations sont allées cette année. Touche un point en Europe pour zoomer.",mp_world:"Monde",mp_europe:"Europe",mp_zoom:"Zoom de la carte",mp_aria:"Carte des villes de nos conférences",mp_goal:"Objectif",mp_hint:"{n} villes de conférence cette année. Touche un point pour en savoir plus.",mp_edit:"Modifier la carte",mp_auto:"Une conférence enregistrée avec une nouvelle ville ajoute son point toute seule.",mp_edit_help:"Ajoute une ville : son point se place tout seul. Coche « Objectif » pour une ville où l'on veut aller.",mp_ph_city:"Ville (ex. New York)",mp_ph_conf:"Conférence (facultatif)",mp_goal_cb:"Objectif",mp_add:"Ajouter",mp_notfound:"Ville introuvable : {c}. Vérifie l'orthographe.",
  jn_kick:"Saison {s}",jn_t:"Rejoins SOMUN",jn_tx:"Conférences, trainings, voyages et un réseau d'étudiants passionnés : l'adhésion t'ouvre tout cela pour l'année.",jn_price:"{b} € pour les boursiers · valable jusqu'au {d}",jn_write:"Nous écrire",
@@ -4187,12 +4227,12 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_ph_done_1:"Photo added: remember to save.",cf_ph_done_n:"{n} photos added: remember to save.",
   cf_e_photos_col:"Conference saved, but without the photos: run the latest conferences.sql in Supabase to enable them.",
   up_btn:"Choose a photo",hs_aria:"SOMUN in numbers",hs_l1:"members",hs_l2:"international conferences in 2026-27",hs_l3:"trainings a week",hs_edit:"Edit the numbers",hs_help:"One number and its caption per line. Leave a line empty to remove it.",hs_ph_v:"Number (e.g. 200)",hs_ph_l:"Caption (e.g. members)",
- pil_kick:"Why join",pil_t:"What you get as a member",pil_more:"Discover",
+ pil_kick:"Why join and support us",pil_t:"What SOMUN brings",pil_stu:"Students:",pil_stu_tx:"represent a country, negotiate and draft resolutions like a real diplomat, in Paris and all over Europe. Gain confidence speaking, in English and in networking.",pil_ent:"Companies:",pil_ent_tx:"support 200 committed students, gain visibility with tomorrow's talent and link your name to our international conferences.",pil_ent_go:"Become a partner",pil_more:"Discover",
  pil_1t:"Conferences all over Europe",pil_1:"Represent a country in Geneva, Barcelona, Lille or Reims with your SOMUN delegation.",
  pil_2t:"Trainings every week",pil_2:"One or two sessions a week to master procedure, draft resolutions and negotiate.",
  pil_3t:"Speak with confidence",pil_3:"Speeches, debates, debate cafés: grow your public speaking in French and English.",
  pil_4t:"Members-only tools",pil_4:"A 100-question quiz, a diplomacy simulation and training resources to practise.",
- pil_5t:"A network and partners",pil_5:"Meet students from all over Europe, our partners and the association's alumni.",
+ pil_5t:"A network and partners",pil_5:"Students from all over Europe, alumni and partner companies: a network that opens doors, both ways.",
  ph_kick:"In pictures",ph_t:"SOMUN at conferences",ph_alt:"SOMUN delegation at a conference",ph_add:"Add photos",ph_help:"Home page photos (up to 5 shown)",ph_empty:"No photos yet: add conference photos.",ph_confirm:"Remove this photo from the home page?",ph_v_tile:"Small photo",ph_v_big:"Large photo",
  mp_kick:"Our conferences",mp_t:"SOMUN around the world",mp_sub:"Each dot is a city our delegations visited this year. Tap a dot in Europe to zoom in.",mp_world:"World",mp_europe:"Europe",mp_zoom:"Map zoom",mp_aria:"Map of our conference cities",mp_goal:"Goal",mp_hint:"{n} conference cities this year. Tap a dot to learn more.",mp_edit:"Edit the map",mp_auto:"Saving a conference in a new city adds its dot automatically.",mp_edit_help:"Add a city: its dot is placed automatically. Tick “Goal” for a city we want to go to.",mp_ph_city:"City (e.g. New York)",mp_ph_conf:"Conference (optional)",mp_goal_cb:"Goal",mp_add:"Add",mp_notfound:"City not found: {c}. Check the spelling.",
  jn_kick:"{s} season",jn_t:"Join SOMUN",jn_tx:"Conferences, trainings, trips and a network of passionate students: membership opens all of it for the year.",jn_price:"€{b} with a scholarship · valid until {d}",jn_write:"Write to us",
@@ -7641,6 +7681,7 @@ async function submitAuth(ev){
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)return toast(authErr(error));
     }
+    INTRO_LOGIN=true;setTimeout(introAfterLogin,5000);
     authInfo="";toast(t("t_welcome"));go(adhPeek()||"accueil",true);
   });
 }
@@ -7830,7 +7871,7 @@ async function init(){
       await syncCurrentUserMembership();
       await loadPrivate(false);
       {const n=adhNext();if(n&&!(n==="adherer"&&hasPaid()))route=n;else if(route==="login")route="accueil"}
-      syncHash(true);softRender();
+      syncHash(true);softRender();introAfterLogin();
     },0);
   });
   try{
