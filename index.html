@@ -2239,7 +2239,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  tab_members:"Membres",tab_content:"Contenu",tab_org:"Organisation & Site",search_member:"Rechercher un membre…",role_member:"Membre",role_bureau:"Bureau",no_members:"Aucun membre",
  filter_all:"Tous",filter_paid:"Adhérents ✓",filter_unpaid:"Non reconnus",filter_bureau:"Bureau",
  toggle_paid_on:"Valider l'adhésion ✓",toggle_paid_off:"Retirer l'adhésion",
- ha_tools:"Synchronisation HelloAsso & Passation",import_csv:"Importer CSV HelloAsso",sync_ha:"Synchroniser l'API HelloAsso",reset_year:"Passation (nouvelle année)",confirm_reset_year:"Réinitialiser les cotisations expirées pour la nouvelle année universitaire ? Les comptes étudiants et leur historique sont conservés.",reset_year_done:"Passation effectuée ({n} adhésion(s) expirée(s) réinitialisée(s)).",csv_done:"{m} compte(s) mis à jour, {q} e-mail(s) pré-enregistré(s).",ha_sync_info:"Synchronise les paiements HelloAsso ou clôture les cotisations expirées lors de la passation annuelle.",
+ ha_tools:"Synchronisation HelloAsso & Passation",import_csv:"Importer CSV HelloAsso",sync_ha:"Synchroniser l'API HelloAsso",reset_year:"Passation (nouvelle année)",confirm_reset_year:"Réinitialiser les cotisations expirées pour la nouvelle année universitaire ? Les comptes étudiants et leur historique sont conservés.",reset_year_done:"Passation effectuée ({n} adhésion(s) expirée(s) réinitialisée(s)).",csv_done:"{r} adhésion(s) lue(s) dans l'export, {m} compte(s) validé(s).",ha_csv_bad:"Ce fichier ne ressemble pas à un export des adhésions HelloAsso (colonnes « Référence commande » et « Adresse email » introuvables).",ha_sync_info:"Un compte dont l'e-mail a payé l'adhésion sur HelloAsso cette année passe adhérent tout seul. Pour ajouter les dernières adhésions, importe l'export CSV HelloAsso.",
  add_ev:"Ajouter un événement",add_news:"Publier une actualité",f_title:"Titre",f_type:"Type",f_place:"Lieu",f_date:"Date",f_price:"Prix (€)",f_cap:"Capacité",f_text:"Texte",f_slug:"Identifiant ou lien HelloAsso (si payant)",f_form_url:"Lien formulaire externe, ex. Google Form (facultatif)",f_members:"Réservé aux adhérents à jour",publish:"Publier",existing:"Déjà publié",del:"Supprimer",confirm_del:"Supprimer définitivement ?",slug_warn:"Astuce : renseigne l'identifiant HelloAsso pour que les inscrits puissent payer en ligne.",
  acc_role:"Rôle",pole_l:"Pôles",none:"Aucun",my_regs:"Mes inscriptions",my_history:"Historique des cotisations",hist_season:"Année {s}",hist_source:"Validée le {d} ({src})",none_yet:"Aucune pour l'instant.",
  login_t:"Connexion",signup_t:"Créer un compte",fn:"Prénom",ln:"Nom",email:"E-mail",pwd:"Mot de passe",pwd_new:"Nouveau mot de passe (12 caractères min.)",pwd_hint:"12 caractères minimum",
@@ -2322,7 +2322,7 @@ en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_title:"Countdown",edit_mode
  tab_members:"Members",tab_content:"Content",tab_org:"Organisation & Site",search_member:"Search a member…",role_member:"Member",role_bureau:"Board",no_members:"No members",
  filter_all:"All",filter_paid:"Members ✓",filter_unpaid:"Unverified",filter_bureau:"Board",
  toggle_paid_on:"Verify membership ✓",toggle_paid_off:"Revoke membership",
- ha_tools:"HelloAsso Sync & Handover",import_csv:"Import HelloAsso CSV",sync_ha:"Sync HelloAsso API",reset_year:"Handover (new year)",confirm_reset_year:"Reset expired memberships for the new academic year? Student accounts and history will be kept.",reset_year_done:"Handover completed ({n} expired membership(s) reset).",csv_done:"{m} account(s) updated, {q} email(s) pre-approved.",ha_sync_info:"Sync HelloAsso payments or reset expired memberships during the annual handover.",
+ ha_tools:"HelloAsso Sync & Handover",import_csv:"Import HelloAsso CSV",sync_ha:"Sync HelloAsso API",reset_year:"Handover (new year)",confirm_reset_year:"Reset expired memberships for the new academic year? Student accounts and history will be kept.",reset_year_done:"Handover completed ({n} expired membership(s) reset).",csv_done:"{r} membership(s) read from the export, {m} account(s) validated.",ha_csv_bad:"This file does not look like a HelloAsso membership export (columns « Référence commande » and « Adresse email » not found).",ha_sync_info:"An account whose email paid the membership on HelloAsso this year becomes a member automatically. To add the latest memberships, import the HelloAsso CSV export.",
  add_ev:"Add an event",add_news:"Publish news",f_title:"Title",f_type:"Type",f_place:"Place",f_date:"Date",f_price:"Price (€)",f_cap:"Capacity",f_text:"Text",f_slug:"HelloAsso form identifier or link (if paid)",f_form_url:"External form link, e.g. Google Form (optional)",f_members:"Paid-up members only",publish:"Publish",existing:"Already published",del:"Delete",confirm_del:"Delete permanently?",slug_warn:"Tip: fill in the HelloAsso identifier so members can pay online.",
  acc_role:"Role",pole_l:"Teams",none:"None",my_regs:"My registrations",my_history:"Membership history",hist_season:"Year {s}",hist_source:"Verified on {d} ({src})",none_yet:"None yet.",
  login_t:"Log in",signup_t:"Create an account",fn:"First name",ln:"Last name",email:"Email",pwd:"Password",pwd_new:"New password (min. 12 characters)",pwd_hint:"At least 12 characters",
@@ -7158,7 +7158,6 @@ function adminMembers(){
       <div><strong>🔄 ${t("ha_tools")}</strong><div class="mute" style="font-size:13px">${t("ha_sync_info")} (${paidCount}/${D.members.length} ${t("filter_paid").toLowerCase()})</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <label class="btn sm gold" style="margin:0;cursor:pointer">📄 ${t("import_csv")}<input type="file" accept=".csv,text/csv" style="display:none" onchange="importHelloAssoCSV(this)"></label>
-        <button class="btn sm ghost" onclick="syncHelloAssoAPI(this)">⚡ ${t("sync_ha")}</button>
         <button class="btn sm danger" onclick="resetAcademicYear(this)">🎓 ${t("reset_year")}</button>
       </div>
     </div>
@@ -7219,31 +7218,42 @@ async function toggleMemberPaid(uid,paid,btn){
     render(true);toast(t("t_ok"));
   });
 }
+/* Import de l'export HelloAsso (« Adhésions » → Exporter en CSV) : les lignes rejoignent la liste des adhésions,
+   et la base valide toute seule les comptes dont l'e-mail correspond (déclencheur zz_helloasso_auto). */
+const HA_COLS=["Référence commande","Date de la commande","Statut de la commande","Nom adhérent","Prénom adhérent","Carte d'adhérent","Nom payeur","Prénom payeur","Email payeur","Raison sociale","Moyen de paiement","Tarif","Montant tarif","Code Promo","Montant code promo","Adresse email","Université fréquentée","Date de naissance","Commentaires (Hors ligne)"];
+function csvRows(text){
+  text=text.replace(/^\uFEFF/,"");
+  const first=text.split(/\r?\n/,1)[0]||"",sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":",";
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===sep){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()))rows.push(row);row=[]}
+    else f+=c;
+  }
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);
+  return rows;
+}
 async function importHelloAssoCSV(input){
   const file=input.files&&input.files[0];if(!file)return;
   const text=await file.text();input.value="";
-  const lines=text.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return toast(t("e_generic"));
-  const sep=lines[0].includes(";")?";":",";
-  const headers=lines[0].split(sep).map(h=>h.replace(/^"|"$/g,"").trim().toLowerCase());
-  const emailIdx=headers.findIndex(h=>h.includes("email")||h.includes("e-mail")||h.includes("courriel"));
-  if(emailIdx<0)return toast("Colonne e-mail introuvable dans le CSV.");
-  const emails=[...new Set(lines.slice(1).map(l=>(l.split(sep)[emailIdx]||"").replace(/^"|"$/g,"").trim().toLowerCase()).filter(e=>e.includes("@")))];
-  const until=academicYearEnd(),season=currentSeason();
-  let matched=0,queued=0;
-  for(const em of emails){
-    const m=D.members.find(x=>(x.email||"").toLowerCase()===em||(x.helloasso_email||"").toLowerCase()===em);
-    if(m){
-      const {error}=await sb.from("profiles").update({paid:true,paid_until:until}).eq("id",m.id);
-      if(!error){
-        matched++;
-        await sb.from("membership_history").insert({user_id:m.id,season,source:"Import CSV HelloAsso",paid_until:until});
-      }
-    }else{
-      const {error}=await sb.from("helloasso_pending").upsert({email:em,season,paid_until:until},{onConflict:"email"});
-      if(!error)queued++;
-    }
+  const rows=csvRows(text);if(rows.length<2)return toast(t("e_generic"));
+  const norm=h=>String(h||"").trim().toLowerCase();
+  const head=rows[0].map(norm),idx=HA_COLS.map(c=>head.indexOf(norm(c)));
+  const iRef=idx[0],iMail=idx[HA_COLS.indexOf("Adresse email")],iPay=idx[HA_COLS.indexOf("Email payeur")];
+  if(iRef<0||(iMail<0&&iPay<0))return toast(t("ha_csv_bad"));
+  const recs=rows.slice(1).map(r=>{const o={};HA_COLS.forEach((c,k)=>{if(idx[k]>=0){const v=(r[idx[k]]||"").trim();o[c]=v||null}});
+    o["Référence commande"]=Number(String(o["Référence commande"]||"").replace(/\D/g,""))||null;return o}).filter(o=>o["Référence commande"]);
+  const before=new Set(D.members.filter(m=>m.paid).map(m=>m.id));
+  for(let k=0;k<recs.length;k+=200){
+    const {error}=await sb.from("helloasso_paid_emails").upsert(recs.slice(k,k+200),{onConflict:"Référence commande",ignoreDuplicates:true});
+    if(error)return toast(errMsg(error));
   }
-  await loadAdmin();render(true);toast(t("csv_done",{m:matched,q:queued}));
+  await loadAdmin();render(true);
+  const newly=D.members.filter(m=>m.paid&&!before.has(m.id)).length;
+  toast(t("csv_done",{r:recs.length,m:newly}));
 }
 async function syncHelloAssoAPI(btn){
   await withBusy(btn,async()=>{
