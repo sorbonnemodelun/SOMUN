@@ -6391,7 +6391,7 @@ function editModeSync(){
   if(!b){b=document.createElement("button");b.id="editfab";b.type="button";b.className="edit-fab";b.onclick=()=>toggleEditMode();document.body.appendChild(b)}
   b.classList.toggle("on",EDIT_ON);
   b.setAttribute("aria-pressed",EDIT_ON?"true":"false");
-  b.innerHTML=EDIT_ON?`✓ ${esc(t("edit_done"))}`:`✏️ ${esc(t("edit_mode"))}`;
+  b.innerHTML=EDIT_ON?`✓ ${esc(t("edit_done"))}`:esc(t("edit_mode"));
 }
 function toggleEditMode(){
   EDIT_ON=!EDIT_ON;
