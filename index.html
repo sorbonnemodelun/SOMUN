@@ -1380,10 +1380,16 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .ds-demo-sw button{min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid #D9B200;background:#fff;color:#5C4500;font:600 13px/1 var(--f-texte);cursor:pointer}
 .ds-demo-sw button.on{background:var(--marine);border-color:var(--marine);color:#fff}
 .cf-sheet-h{margin:22px 0 2px;font:800 17px/1.2 var(--f-titre);color:var(--marine)}
-.ds-wa-set{margin-top:14px}
+.ds-wa-set{margin-top:12px}
 .ds-wa-set label{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
 .ds-wa-set>div{display:flex;gap:8px}
-.ds-wa-set input{flex:1;min-width:0;min-height:42px}
+.ds-wa-set input{flex:1;min-width:0;min-height:44px}
+.ds-wa-set.big{margin-top:14px;padding:14px;border-radius:16px;background:#E9FBF0;border:2px dashed #25D366}
+.ds-wa-k{margin:0 0 10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:#0B6B35}
+.ds-wa-set.big input{background:#fff}
+.ds-wa-save{background:#25D366;border-color:#25D366;color:#073B1E}
+.ds-wa-ch{margin-top:10px}
+.ds-wa-ch summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--bleu);width:max-content}
 .ds-open-btn{background:var(--marine);border-color:var(--marine)}
 .ds-dot{position:relative}
 .ds-dot::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px #fff}
@@ -4570,7 +4576,7 @@ Object.assign(I18N.fr,{
   ds_pay_ok_d:"La trésorerie a bien reçu ton paiement. Tout est en ordre.",
   ds_pay_declare:"J'ai fait le virement",ds_pay_declared:"C'est noté : la trésorerie va vérifier.",ds_pay_none:"Le montant et les coordonnées bancaires seront publiés ici par la trésorerie.",
   ds_pay_track:"Suivi des paiements",ds_pay_track_sum:"{a} validés sur {b}",ds_pay_set:"Statut du paiement de {n}",
-  ds_wa:"Groupe WhatsApp",ds_wa_d:"Le groupe de la délégation, pour l'organisation au quotidien.",ds_wa_btn:"Rejoindre le groupe",ds_wa_none:"Le lien du groupe sera bientôt ajouté.",ds_wa_add:"Colle le lien d'invitation du groupe",ds_wa_change:"Changer le lien du groupe",
+  ds_wa:"Groupe WhatsApp",ds_wa_d:"Le groupe de la délégation, pour l'organisation au quotidien.",ds_wa_btn:"Rejoindre le groupe",ds_wa_none:"Le lien du groupe sera bientôt ajouté.",ds_wa_add:"Colle le lien d'invitation du groupe",ds_wa_add_t:"Ajoute le lien du groupe : les délégués pourront le rejoindre en un clic.",ds_wa_change:"Changer le lien du groupe",
   ds_trip:"Voyage et hébergement",ds_trip_edit:"Modifier les infos",
   ds_team:"La délégation",ds_team_n_1:"1 délégué·e",ds_team_n_n:"{n} délégué·es",ds_you:"toi",ds_make_head:"Nommer head delegate",ds_unmake_head:"Retirer le rôle de head delegate",
   ds_team_hidden:"La liste de la délégation s'affichera ici.",
@@ -4612,7 +4618,7 @@ Object.assign(I18N.en,{
   ds_pay_ok_d:"The treasurer has received your payment. You're all set.",
   ds_pay_declare:"I've made the transfer",ds_pay_declared:"Noted: the treasurer will check.",ds_pay_none:"The treasurer will post the amount and bank details here.",
   ds_pay_track:"Payment tracking",ds_pay_track_sum:"{a} of {b} confirmed",ds_pay_set:"Payment status for {n}",
-  ds_wa:"WhatsApp group",ds_wa_d:"The delegation's group, for day-to-day organisation.",ds_wa_btn:"Join the group",ds_wa_none:"The group link will be added soon.",ds_wa_add:"Paste the group invite link",ds_wa_change:"Change the group link",
+  ds_wa:"WhatsApp group",ds_wa_d:"The delegation's group, for day-to-day organisation.",ds_wa_btn:"Join the group",ds_wa_none:"The group link will be added soon.",ds_wa_add:"Paste the group invite link",ds_wa_add_t:"Add the group link: delegates can then join in one tap.",ds_wa_change:"Change the group link",
   ds_trip:"Travel and accommodation",ds_trip_edit:"Edit the details",
   ds_team:"The delegation",ds_team_n_1:"1 delegate",ds_team_n_n:"{n} delegates",ds_you:"you",ds_make_head:"Make head delegate",ds_unmake_head:"Remove the head delegate role",
   ds_team_hidden:"The delegation list will show here.",
@@ -4769,9 +4775,10 @@ function dsSpace(c,X){
 
   /* WhatsApp */
   const wa=cfUrl(L.whatsapp_url);
+  const canWa=bureau||(!X.demo&&isStaff());
+  const waForm=`<form class="ds-wa-set${wa?"":" big"}" onsubmit="dsWaSave(event,'${cid}')">${wa?"":`<p class="ds-wa-k">${agIco("wa",18)}${t("ds_wa_add_t")}</p>`}<label for="dswa-${cid}"${wa?' class="sr"':""}>${t("ds_wa_add")}</label><div><input id="dswa-${cid}" name="wa" type="text" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="${esc(L.whatsapp_url||"")}"><button class="btn sm${wa?"":" ds-wa-save"}" type="submit">${t("save")}</button></div></form>`;
   const waHTML=(X.ok.logi||X.demo)?`<section class="ds-card ds-wa"><h2 class="ds-h">${agIco("wa",20)}${t("ds_wa")}</h2><p class="ds-sub">${t("ds_wa_d")}</p>
-    ${wa?`<a class="btn ds-wa-btn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="dsWaOpen('${cid}','${sid(X.uid)}')">${agIco("wa",18)}${t("ds_wa_btn")}${agIco("ext",15)}</a>`:bureau?"":`<p class="ds-empty">${t("ds_wa_none")}</p>`}
-    ${bureau?`<form class="ds-wa-set" onsubmit="dsWaSave(event,'${cid}')"><label for="dswa-${cid}">${t(wa?"ds_wa_change":"ds_wa_add")}</label><div><input id="dswa-${cid}" name="wa" type="text" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="${esc(L.whatsapp_url||"")}"><button class="btn sm" type="submit">${t("save")}</button></div></form>`:""}</section>`:"";
+    ${wa?`<a class="btn ds-wa-btn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer" onclick="dsWaOpen('${cid}','${sid(X.uid)}')">${agIco("wa",18)}${t("ds_wa_btn")}${agIco("ext",15)}</a>`+(canWa?`<details class="ds-wa-ch"><summary>${t("ds_wa_change")}</summary>${waForm}</details>`:""):canWa?waForm:`<p class="ds-empty">${t("ds_wa_none")}</p>`}</section>`:"";
 
   /* Voyage (les infos d'avant) */
   const txt=v=>v?`<p>${esc(T(v))}</p>`:`<p class="tbd">${t("cf_tbd")}</p>`;
