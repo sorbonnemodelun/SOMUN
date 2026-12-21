@@ -1201,6 +1201,23 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-acts{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .cf-sel{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:var(--or);color:var(--marine);font-weight:700;font-size:12.5px}
 
+/* ===== Espace des sélectionné·e·s (visites, cafés débats) ===== */
+.ev3 .es{margin:18px 0 26px}
+.es-rdv-grid{display:grid;gap:12px;margin-top:14px}
+@media(min-width:560px){.es-rdv-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.es-big{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:18px;background:#F5F5FB;min-width:0}
+.es-big small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.es-big b{font:800 22px/1.2 var(--f-titre);color:var(--marine);letter-spacing:-.015em;overflow-wrap:anywhere}
+.es-big:first-child b{font-size:30px}
+.es-big span{font-size:13.5px;color:var(--mute)}
+.es-big .tbd{font:600 15px/1.3 var(--f-texte);color:var(--mute);font-style:italic}
+.es-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.es-notes{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--gold-tint,#FFF7D6);border:1px solid #F1DE8A}
+.es-notes h3{margin:0;display:flex;align-items:center;gap:7px;font:700 14.5px/1.2 var(--f-texte);color:#6B5300}
+.es-notes p{margin:6px 0 0;font-size:14.5px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.es-kit-ed{margin-left:auto;color:#fff;border-color:rgba(255,255,255,.35)}
+.es-ring-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);color:var(--or)}
+@media(max-width:520px){.es .ds-steps{grid-template-columns:1fr}.es .ds-steps label{font-size:14px}}
 /* ===== Espace délégation ===== */
 .ds{display:flex;flex-direction:column;gap:14px;min-width:0}
 .ds>*{min-width:0}
@@ -2885,7 +2902,7 @@ function aboutBlock(){
    ${s.length?`<div class="social">${s.join("")}</div>`:""}</section>`;
 }
 /* ===== NOUVELLE MISE EN PAGE : ACCUEIL, AGENDA, FICHE, INSCRIPTIONS ===== */
-const AG_TYPES={"Training":["#00008E","#ECECF9"],"Conférence":["#E07A1F","#FCEBDD"],"Voyage":["#6F7BF7","#EEF0FF"],"Visite":["#0B7A6C","#E3F4F1"],"Soirée":["#C12A3A","#FBE8EA"]};
+const AG_TYPES={"Training":["#00008E","#ECECF9"],"Conférence":["#E07A1F","#FCEBDD"],"Voyage":["#6F7BF7","#EEF0FF"],"Visite":["#0B7A6C","#E3F4F1"],"Café débat":["#8A4B14","#F7ECE1"],"Soirée":["#C12A3A","#FBE8EA"]};
 const AG_ORDER=Object.keys(AG_TYPES);
 const agTC=k=>{const c=AG_TYPES[k]||["#9095B8","#F2F3FA"];return `--tc:${c[0]};--tb:${c[1]}`};
 const agTypeName=k=>k?(I18N[lang][k]||k):t("ag_other");
@@ -3435,7 +3452,8 @@ function vEvent(){
     return `<a class="ev3-tile" ${agGo(x)} style="${agTC(x.type)}"><span class="ag-when"><small>${esc(p.wd)}</small><span class="ag-day${p.rng?" rng":""}">${esc(p.day)}</span><small>${esc(p.mon)}</small></span><span class="ev3-tt"><span class="ag-chip">${esc(agTypeName(x.type))}</span><b>${esc(T(x.title))}</b><span>${esc(s2==="confirmed"?t("ag_confirmed"):s2==="pending"?t("pending"):x.conference_id?t("ag_on_sel"):l>0?agCap(tn("ag_free",l)):t("full"))}</span></span></a>`;
   }).join("")}</div></section>`:"";
 
-  return `<div class="v3 v3-page ev3">${back}${head}${staff}
+  return `<div class="v3 v3-page ev3">${back}${ES_DEMO&&ES_TYPES.includes(e.type)?esDemoBar():""}${head}${staff}
+   ${esSpace(e)}
    <div class="ev3-cols">${mainInner?`<div class="ev3-main">${mainInner}</div>`:""}${panel}</div>
    ${(isStaff()||canEditSG)&&!e.conference_id?registrantsBlock(e):""}
    ${moreHTML}
@@ -4415,7 +4433,7 @@ function dsBadge(){
 
 
 /* Temps restant avant le départ (8 h, heure locale, le premier jour) */
-function dsLeft(day){const ms=Math.max(0,new Date(day+"T08:00:00")-Date.now()),m=Math.floor(ms/6e4);return {d:Math.floor(m/1440),h:Math.floor(m%1440/60),m:m%60}}
+function dsLeft(day){const ms=Math.max(0,new Date(/T/.test(day)?day:day+"T08:00:00")-Date.now()),m=Math.floor(ms/6e4);return {d:Math.floor(m/1440),h:Math.floor(m%1440/60),m:m%60}}
 function dsTick(){document.querySelectorAll(".ds-live[data-ds-at]").forEach(el=>{const v=dsLeft(el.dataset.dsAt);
   el.querySelectorAll("b[data-u]").forEach(b=>{const k=b.dataset.u,x=k==="d"?String(v.d):String(v[k]).padStart(2,"0");if(b.textContent!==x){b.textContent=x;b.classList.remove("tick");void b.offsetWidth;b.classList.add("tick")}})})}
 setInterval(dsTick,15000);
@@ -4786,6 +4804,176 @@ async function dsHead(cid,uid,btn){
     await cfLoad();render(true);toast(t("t_ok"));
   });
 }
+
+/* ===== Espace des sélectionné·e·s : visites d'ambassade et cafés débats =====
+   Visible sur la page de l'activité pour les inscrit·e·s confirmé·e·s, le Bureau et les respos du pôle Relations externes.
+   Données : table event_selected_info + fonction somun_event_participants (event-selected.sql).
+   Aperçu sans données réelles : ajouter ?apercu=visite à l'adresse (rien n'est enregistré). */
+const ES_TYPES=["Visite","Café débat"];
+const esCanEdit=()=>isStaff()||isRELead();
+const ES_DEMO=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="visite"}catch(e){return false}})();
+let ES={info:{},parts:{},ok:true,busy:{},role:"participant",seenAnim:{}};
+const esDefaults=type=>type==="Café débat"?[t("es_d_notes"),t("es_d_args"),t("es_d_card")]:[t("es_d_id"),t("es_d_suit"),t("es_d_conf"),t("es_d_early")];
+const esItems=(e,I)=>I&&Array.isArray(I.essentials)?I.essentials.filter(x=>String(x||"").trim()):esDefaults(e.type);
+const esEditor=()=>ES_DEMO?ES.role==="bureau":esCanEdit();
+async function esLoad(eid,force){
+  const k=String(eid);
+  if(ES_DEMO){if(!(k in ES.info))esDemo(k);return}
+  if(!sb||!S.user||ES.busy[k]||(!force&&k in ES.info))return;
+  ES.busy[k]=1;
+  const [i,p]=await Promise.all([
+    sb.from("event_selected_info").select("*").eq("event_id",eid).maybeSingle(),
+    sb.rpc("somun_event_participants",{eid})
+  ]);
+  ES.busy[k]=0;
+  ES.ok=!(i.error&&/event_selected_info|does not exist|schema cache/i.test(i.error.message||""));
+  ES.info[k]=i.error?null:(i.data||null);
+  ES.parts[k]=p.error?null:(p.data||[]);
+  render(true);
+}
+/* Check-list « à prendre » : cochée sur l'appareil seulement */
+const esPrepKey=eid=>`${eid}:${S.user?S.user.id:"demo"}`;
+const esPrepGet=eid=>(ls.get("somun_es_prep",{})[esPrepKey(eid)])||{};
+function esPrepSet(eid,i,v){const all=ls.get("somun_es_prep",{}),k=esPrepKey(eid);all[k]=Object.assign({},all[k]||{},{[i]:Boolean(v)});ls.set("somun_es_prep",all);render(true)}
+
+function esSpace(e){
+  if(!ES_TYPES.includes(e.type))return "";
+  const k=String(e.id),ed=esEditor(),st=ES_DEMO&&!ed?"confirmed":D.myRegs[e.id];
+  if(st!=="confirmed"&&!ed)return "";
+  if(!(k in ES.info))esLoad(e.id);
+  if(!ES.ok&&!ES_DEMO)return ed?`<div class="cf-warn">${t("es_sql")}</div>`:"";
+  const I=ES.info[k]||{},parts=ES.parts[k],id=idArg(e.id),img=safeUrl(e.image_url);
+  const day=agOk(e)?isoDay(e.date):"",h=hhmm(I.meeting_time)||hhmm(e.heure),place=I.meeting_place||"";
+  const anim=!ES.seenAnim[k];if(anim)setTimeout(()=>{ES.seenAnim[k]=1},1200);
+  /* Compte à rebours jusqu'au rendez-vous */
+  let cd="";
+  if(day){const n=Math.round((dd(day)-dd(todayStr()))/864e5),at=day+"T"+(h||"08:00")+":00";
+    if(n>0){const v=dsLeft(at);cd=`<div class="ds-live" data-ds-at="${esc(at)}" role="timer"><span class="ds-live-l">${t("es_cd")}</span><div class="ds-live-n">${[["d",v.d,"ds_cd_d"],["h",v.h,"ds_cd_h"],["m",v.m,"ds_cd_m"]].map(([u,x,l])=>`<div><b data-u="${u}">${u==="d"?x:String(x).padStart(2,"0")}</b><small>${t(l)}</small></div>`).join("")}</div></div>`}
+    else if(n===0)cd=`<span class="ds-cd now"><b>${t("ds_today")}</b></span>`}
+  const others=Array.isArray(parts)?parts.filter(p=>!S.user||p.user_id!==S.user.id||ed):[];
+  const chips=[h?`<span class="ds-chip-head">${agIco("clock",14,2)}${esc(t("es_rdv_at",{h:h.replace(":","h")}))}</span>`:"",
+    Array.isArray(parts)&&parts.length?`<span class="ds-chip">${agIco("users",14,2)}${esc(tn("es_n",parts.length))}</span>`:""].join("");
+  /* À prendre */
+  const items=esItems(e,I),saved=esPrepGet(k),done=items.filter((_,i)=>saved[i]).length,all=items.length&&done===items.length,R=22,C=2*Math.PI*R,pct=items.length?Math.round(done/items.length*100):0;
+  const prep=items.length||ed?`<div class="ds-prep${all&&!ed?" all":""}" id="es-kit-${sid(k)}"><div class="ds-prep-h">
+    ${ed?`<span class="es-ring-ic" aria-hidden="true">${agIco("list",22,2)}</span>`:`<span class="ds-ring" role="img" aria-label="${esc(t("ds_prep_n",{a:done,b:items.length}))}"><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="${R}" class="bg"/><circle cx="26" cy="26" r="${R}" class="fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pct/100)).toFixed(1)}"/></svg><b>${pct}%</b></span>`}
+    <span class="ds-prep-t"><b>${all&&!ed?t("es_kit_ok"):t("es_kit")}</b><small>${ed?t("es_kit_ed"):esc(t("ds_prep_n",{a:done,b:items.length}))+" · "+t("es_kit_hint")}</small></span>
+    ${ed?`<button class="btn ghost-dark sm es-kit-ed" onclick="esEdit(${id},'kit')">${agIco("edit",15)}${t("es_kit_change")}</button>`:""}</div>
+   <ul class="ds-steps">${items.map((x,i)=>ed?`<li><label class="auto"><span class="ds-box" aria-hidden="true"></span>${esc(T(x))}</label></li>`:`<li><label class="${saved[i]?"on":""}"><input type="checkbox" ${saved[i]?"checked":""} onchange="esPrepSet('${sid(k)}',${i},this.checked)"><span class="ds-box" aria-hidden="true">${agIco("check",13,3)}</span>${esc(T(x))}</label></li>`).join("")}</ul></div>`:"";
+  /* Rendez-vous */
+  const map=place?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`:"";
+  const rdv=`<section class="ds-card es-rdv" id="es-rdv-${sid(k)}"><h2 class="ds-h">${agIco("pin",20)}${t("es_rdv")}${ed?`<button class="btn ghost xs ds-h-act" onclick="esEdit(${id})">${t("es_edit")}</button>`:""}</h2>
+    <div class="es-rdv-grid"><div class="es-big"><small>${t("es_rdv_when")}</small><b>${h?esc(h.replace(":","h")):`<span class="tbd">${t("cf_tbd")}</span>`}</b>${day?`<span>${esc(agCap(long(day)))}</span>`:""}</div>
+     <div class="es-big"><small>${t("es_rdv_where")}</small><b>${place?esc(T(place)):`<span class="tbd">${t("cf_tbd")}</span>`}</b>${e.lieu&&e.lieu!==place?`<span>${esc(t("es_ev_at",{l:T(e.lieu)}))}</span>`:""}</div></div>
+    <div class="es-acts">${map?`<a class="btn sm" href="${esc(map)}" target="_blank" rel="noopener noreferrer">${agIco("pin",15)}${t("es_route")}${agIco("ext",14)}</a>`:""}<button class="btn ghost sm" onclick="agIcs(${id})">${agIco("calplus",15)}${t("ag_ics")}</button></div>
+    ${I.notes?`<div class="es-notes"><h3>${agIco("bell",16)}${t("es_notes")}</h3><p>${esc(T(I.notes))}</p></div>`:""}</section>`;
+  /* WhatsApp */
+  const wa=cfUrl(I.whatsapp_url);
+  const waForm=`<form class="ds-wa-set${wa?"":" big"}" onsubmit="esWaSave(event,${id})">${wa?"":`<p class="ds-wa-k">${agIco("wa",18)}${t("ds_wa_add_t")}</p>`}<label for="eswa-${sid(k)}"${wa?' class="sr"':""}>${t("ds_wa_add")}</label><div><input id="eswa-${sid(k)}" name="wa" type="text" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="${esc(I.whatsapp_url||"")}"><button class="btn sm${wa?"":" ds-wa-save"}" type="submit">${t("save")}</button></div></form>`;
+  const waHTML=`<section class="ds-card ds-wa" id="es-wa-${sid(k)}"><h2 class="ds-h">${agIco("wa",20)}${t("ds_wa")}</h2><p class="ds-sub">${t("es_wa_d")}</p>
+    ${wa?`<a class="btn ds-wa-btn" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">${agIco("wa",18)}${t("ds_wa_btn")}${agIco("ext",15)}</a>`+(ed?`<details class="ds-wa-ch"><summary>${t("ds_wa_change")}</summary>${waForm}</details>`:""):ed?waForm:`<p class="ds-empty">${t("ds_wa_none")}</p>`}</section>`;
+  /* Participant·e·s */
+  const ppl=Array.isArray(parts)?[...parts].sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr")):null;
+  const team=`<section class="ds-card ds-team" id="es-team-${sid(k)}"><h2 class="ds-h">${agIco("users",20)}${t(ed?"es_team_all":"es_team")}${ppl&&ppl.length?`<span class="ds-count">${esc(tn("es_n",ppl.length))}</span>`:""}</h2>
+    ${ppl===null?`<p class="ds-empty">${t(k in ES.info?"ds_team_hidden":"loading")}</p>`:ppl.length?`<ul class="ds-people">${ppl.map(m=>`<li><span class="ds-av" aria-hidden="true">${esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}${S.user&&m.user_id===S.user.id||(ES_DEMO&&m.user_id==="u-me")?` <small>(${t("ds_you")})</small>`:""}</b></span></li>`).join("")}</ul>`:`<p class="ds-empty">${t("es_team_none")}</p>`}</section>`;
+  const nav=[[`es-rdv-${sid(k)}`,"pin","es_rdv"],[`es-kit-${sid(k)}`,"list","es_kit"],[`es-wa-${sid(k)}`,"wa","ds_wa"],[`es-team-${sid(k)}`,"users","es_nav_team"]];
+  return `<article class="ds es${anim?" ds-anim":""}" aria-labelledby="esh-${sid(k)}">
+   <div class="cf-me ds-hero${img?" has-ph":""}">
+    ${img?`<img class="ds-hero-ph" src="${esc(img)}" alt="" decoding="async" onerror="this.parentNode.classList.remove('has-ph');this.remove()">`:""}
+    <div class="ds-hero-in">
+     <div class="ds-hero-main"><div class="ds-hero-id">
+      <p class="cf-me-k">${ed?agIco("users",16,2.2)+t("es_k_staff"):agIco("check",16,2.6)+t(e.type==="Café débat"?"es_k_cafe":"es_k_visit")}</p>
+      <h2 class="cf-me-h" id="esh-${sid(k)}">${esc(T(e.title))}</h2>
+      <p class="cf-me-when">${day?`<span>${agIco("calplus",16)}${esc(agCap(long(day)))}</span>`:""}${place||e.lieu?`<span>${agIco("pin",16)}${esc(T(place||e.lieu))}</span>`:""}</p>
+      ${chips?`<div class="ds-chips">${chips}</div>`:""}
+     </div>${cd}</div>
+     ${prep}
+     <nav class="ds-jump" aria-label="${esc(T(e.title))}">${nav.map(([nid,i,l])=>`<a href="#${nid}" onclick="event.preventDefault();dsJump('${nid}')">${agIco(i,16)}${t(l)}</a>`).join("")}
+      ${ed?`<button class="ds-close" onclick="esEdit(${id})">${agIco("edit",16)}${t("es_edit_all")}</button>`:""}</nav>
+    </div>
+   </div>
+   <div class="ds-grid"><div class="ds-col">${rdv}</div><div class="ds-col">${waHTML}${team}</div></div>
+  </article>`;
+}
+/* Modifier : Bureau et respos Relations externes */
+function esEdit(eid,focus){
+  if(!esEditor())return;
+  const e=D.events.find(x=>String(x.id)===String(eid));if(!e)return;
+  const I=ES.info[String(e.id)]||{},v=x=>esc(x!=null?String(x):"");
+  openSheet(`<h3>${esc(t("es_edit_t",{e:T(e.title)}))}</h3><p class="cf-sheet-note">${t("es_edit_note")}</p>
+   <form onsubmit="esSave(event,${idArg(e.id)})">
+    <div class="row2"><div><label>${t("es_f_time")}</label><input name="meeting_time" type="time" value="${v(hhmm(I.meeting_time))}"></div>
+     <div><label>${t("es_f_place")}</label><input name="meeting_place" maxlength="300" placeholder="${esc(t("es_f_place_ph"))}" value="${v(I.meeting_place)}"></div></div>
+    <label>${t("ds_f_wa")}</label><input name="whatsapp_url" type="text" inputmode="url" placeholder="https://chat.whatsapp.com/…" value="${v(I.whatsapp_url)}">
+    <label for="es-kit-f">${t("es_f_kit")}</label><textarea id="es-kit-f" name="essentials" rows="5" maxlength="2000">${esc(esItems(e,I).join("\n"))}</textarea>
+    <p class="cf-sheet-note" style="margin-top:6px">${t("es_f_kit_h")} <button type="button" class="btn ghost xs" onclick="document.getElementById('es-kit-f').value=esDefaults(${JSON.stringify(e.type).replace(/"/g,"&quot;")}).join('\\n')">${t("es_f_kit_reset")}</button></p>
+    <label>${t("es_f_notes")}</label><textarea name="notes" rows="3" maxlength="2000" placeholder="${esc(t("es_f_notes_ph"))}">${v(I.notes)}</textarea>
+    <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
+   </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("cancel")}</button>`);
+  if(focus==="kit")setTimeout(()=>{const x=document.getElementById("es-kit-f");if(x)x.focus()},250);
+}
+async function esPut(eid,patch,btn){
+  const k=String(eid);
+  if(ES_DEMO){ES.info[k]=Object.assign({},ES.info[k]||{},patch);closeSheet();toast(t("t_ok"));return render(true)}
+  await withBusy(btn,async()=>{
+    const {error}=await sb.from("event_selected_info").upsert(Object.assign({event_id:eid,updated_at:new Date().toISOString()},patch),{onConflict:"event_id"});
+    if(error)return toast(errMsg(error));
+    closeSheet();await esLoad(eid,true);toast(t("t_ok"));
+  });
+}
+function esSave(ev,eid){
+  ev.preventDefault();
+  const f=new FormData(ev.target),g=x=>String(f.get(x)||"").trim();
+  const raw=g("whatsapp_url"),wa=raw?cfLink(raw):null;
+  if(raw&&!wa)return toast(t("cf_e_url"));
+  const kit=g("essentials").split(/\n+/).map(x=>x.replace(/^[-•*]\s*/,"").trim()).filter(Boolean).slice(0,20);
+  esPut(eid,{meeting_time:g("meeting_time")||null,meeting_place:g("meeting_place")||null,whatsapp_url:wa,essentials:kit,notes:g("notes")||null},ev.target.querySelector("button[type=submit]"));
+}
+function esWaSave(ev,eid){
+  ev.preventDefault();
+  const raw=String(new FormData(ev.target).get("wa")||"").trim(),u=raw?cfLink(raw):null;
+  if(raw&&!u)return toast(t("cf_e_url"));
+  esPut(eid,{whatsapp_url:u},ev.target.querySelector("button"));
+}
+/* Aperçu avec données fictives */
+function esDemo(k){
+  ES.info[k]={meeting_time:"13:45",meeting_place:"Devant l'entrée, 37 quai d'Orsay, Paris 7e",whatsapp_url:"",essentials:null,
+    notes:"Contrôle de sécurité à l'entrée : la pièce d'identité est obligatoire, sans elle l'accès sera refusé. Pas de grand sac."};
+  ES.parts[k]=[{user_id:"u-me",name:"Lina Haddad"},{user_id:"u2",name:"Camille Martin"},{user_id:"u3",name:"Hugo Bernard"},{user_id:"u4",name:"Inès Moreau"},{user_id:"u5",name:"Théo Laurent"},{user_id:"u6",name:"Sarah Benali"}];
+}
+function esDemoRole(r){ES.role=r;render(true)}
+function esDemoBar(){
+  const b=(r,l)=>`<button type="button" class="${ES.role===r?"on":""}" aria-pressed="${ES.role===r?"true":"false"}" onclick="esDemoRole('${r}')">${t(l)}</button>`;
+  return `<div class="ds-demo"><p>${agIco("image",16)}${t("ds_demo")}</p><div class="ds-demo-sw" role="group" aria-label="${esc(t("ds_demo_as"))}"><span>${t("ds_demo_as")}</span>${b("participant","es_demo_p")}${b("bureau","es_demo_b")}</div></div>`;
+}
+Object.assign(I18N.fr,{"Café débat":"Café débat",
+  es_k_visit:"Tu es sélectionné·e pour la visite",es_k_cafe:"Tu es sélectionné·e pour le café débat",es_k_staff:"Espace des participant·e·s · vue Bureau et Relations externes",
+  es_cd:"Rendez-vous dans",es_rdv_at:"RDV à {h}",es_n_n:"{n} participant·e·s",es_n_1:"1 participant·e",
+  es_kit:"À prendre",es_kit_ok:"Tu as tout !",es_kit_hint:"coche au fur et à mesure",es_kit_ed:"Ce que les participant·e·s doivent apporter. Chacun·e le coche sur son téléphone.",es_kit_change:"Modifier la liste",
+  es_d_id:"Carte d'identité ou passeport (contrôle à l'entrée)",es_d_suit:"Tenue formelle : costume ou tailleur",es_d_conf:"Ta confirmation d'inscription",es_d_early:"Arriver 15 minutes en avance",
+  es_d_notes:"De quoi prendre des notes",es_d_args:"Deux ou trois arguments sur le thème",es_d_card:"Ta carte étudiante",
+  es_rdv:"Rendez-vous",es_rdv_when:"Heure du RDV",es_rdv_where:"Lieu du RDV",es_ev_at:"Activité : {l}",es_route:"Itinéraire",es_notes:"Infos pratiques",
+  es_edit:"Modifier",es_edit_all:"Modifier les infos",es_wa_d:"Le groupe des participant·e·s pour s'organiser le jour J.",
+  es_team:"Les participant·e·s",es_team_all:"Participant·e·s confirmé·e·s",es_team_none:"Personne n'est encore confirmé·e.",es_nav_team:"Participant·e·s",
+  es_edit_t:"Infos des participant·e·s : {e}",es_edit_note:"Visible seulement par les inscrit·e·s confirmé·e·s, le Bureau et les respos Relations externes.",
+  es_f_time:"Heure du RDV",es_f_place:"Lieu du RDV",es_f_place_ph:"Ex. devant l'entrée, 37 quai d'Orsay",es_f_kit:"À prendre (une chose par ligne)",
+  es_f_kit_h:"Adapte la liste au lieu.",es_f_kit_reset:"Remettre la liste conseillée",es_f_notes:"Infos pratiques",es_f_notes_ph:"Ex. contrôle de sécurité, pas de grand sac, photos interdites…",
+  es_demo_p:"Participant·e",es_demo_b:"Bureau / Relations externes",
+  es_sql:"L'espace des participant·e·s (visites d'ambassade et cafés débats) n'est pas encore activé : un membre du Bureau doit lancer event-selected.sql dans Supabase (SQL Editor, New query, Run)."});
+Object.assign(I18N.en,{"Café débat":"Debate café",
+  es_k_visit:"You're selected for the visit",es_k_cafe:"You're selected for the debate café",es_k_staff:"Participants' area · Board and External relations view",
+  es_cd:"Meeting in",es_rdv_at:"Meet at {h}",es_n_n:"{n} participants",es_n_1:"1 participant",
+  es_kit:"What to bring",es_kit_ok:"You're all set!",es_kit_hint:"tick as you go",es_kit_ed:"What participants must bring. Everyone ticks it on their own phone.",es_kit_change:"Edit the list",
+  es_d_id:"ID card or passport (checked at the entrance)",es_d_suit:"Formal outfit: suit",es_d_conf:"Your registration confirmation",es_d_early:"Arrive 15 minutes early",
+  es_d_notes:"Something to take notes",es_d_args:"Two or three arguments on the topic",es_d_card:"Your student card",
+  es_rdv:"Meeting point",es_rdv_when:"Meeting time",es_rdv_where:"Meeting place",es_ev_at:"Activity: {l}",es_route:"Directions",es_notes:"Practical info",
+  es_edit:"Edit",es_edit_all:"Edit the info",es_wa_d:"The participants' group to get organised on the day.",
+  es_team:"Participants",es_team_all:"Confirmed participants",es_team_none:"Nobody is confirmed yet.",es_nav_team:"Participants",
+  es_edit_t:"Participants' info: {e}",es_edit_note:"Only visible to confirmed participants, the Board and External relations leads.",
+  es_f_time:"Meeting time",es_f_place:"Meeting place",es_f_place_ph:"E.g. at the entrance, 37 quai d'Orsay",es_f_kit:"What to bring (one item per line)",
+  es_f_kit_h:"Adapt the list to the venue.",es_f_kit_reset:"Use the suggested list",es_f_notes:"Practical info",es_f_notes_ph:"E.g. security check, no large bags, no photos…",
+  es_demo_p:"Participant",es_demo_b:"Board / External relations",
+  es_sql:"The participants' area (embassy visits and debate cafés) isn't enabled yet: a Board member must run event-selected.sql in Supabase (SQL Editor, New query, Run)."});
 
 /* --- Aperçu avec données fictives (?apercu=delegation) --- */
 function dsDemoInit(){
@@ -6184,7 +6372,7 @@ function adminContent(){
    <div class="card"><h3>${t("add_ev")}</h3><form onsubmit="addEvent(event)">
     <label>${t("f_title")}</label><input name="title" required maxlength="120">
     <div class="row2">
-     <div><label>${t("f_type")}</label><select name="type">${["Training","Conférence","Voyage","Visite","Soirée"].map(x=>`<option value="${x}">${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
+     <div><label>${t("f_type")}</label><select name="type">${["Training","Conférence","Voyage","Visite","Café débat","Soirée"].map(x=>`<option value="${x}">${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
      <div><label>${t("f_place")}</label><input name="lieu" required maxlength="120"></div>
     </div>
     <div class="row2">
@@ -6434,7 +6622,7 @@ function openNewEvent(){
   openSheet(`<h3>${t("add_ev")}</h3><form onsubmit="createEventModal(event)">
     <label>${t("f_title")}</label><input name="title" required maxlength="120">
     <div class="row2">
-     <div><label>${t("f_type")}</label><select name="type">${["Training","Conférence","Voyage","Visite","Soirée"].map(x=>`<option value="${x}">${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
+     <div><label>${t("f_type")}</label><select name="type">${["Training","Conférence","Voyage","Visite","Café débat","Soirée"].map(x=>`<option value="${x}">${esc(I18N[lang][x]||x)}</option>`).join("")}</select></div>
      <div><label>${t("f_place")}</label><input name="lieu" required maxlength="120"></div>
     </div>
     <div class="row2">
@@ -6467,7 +6655,7 @@ function editEvent(id){
   const e=D.events.find(x=>String(x.id)===String(id));if(!e)return;
   if(!isStaff())return toast(t("admin_only"));
   if(e.conference_id){if(typeof cfFind==="function"&&cfFind(e.conference_id))return cfEdit(e.conference_id);toast(t("cf_ev_managed"));go("conferences");return}
-  const types=["Training","Conférence","Voyage","Visite","Soirée"];if(e.type&&!types.includes(e.type))types.push(e.type);
+  const types=["Training","Conférence","Voyage","Visite","Café débat","Soirée"];if(e.type&&!types.includes(e.type))types.push(e.type);
   openSheet(`<h3>${t("edit_ev")}</h3><form onsubmit="saveEvent(event,${idArg(e.id)})">
     <label>${t("f_title")}</label><input name="title" required maxlength="120" value="${esc(e.title)}">
     <div class="row2">
