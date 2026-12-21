@@ -1826,7 +1826,6 @@ h2.adh2-c{margin-top:14px}
 .nav-menu .nm-ico{width:22px;text-align:center}
 #auth{display:inline-flex;align-items:center;gap:8px}
 .nav-join{white-space:nowrap}
-@media(max-width:480px){.nav-join .nj-p{display:none}}
 @media(max-width:380px){#hdr .right,#auth{gap:6px}#hdr .right .btn.sm{padding-left:11px;padding-right:11px}#hdr .brand img,#hdr #logo img{max-height:40px}}
 /* Accueil : compte à rebours */
 .bn-next-chips{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -2655,7 +2654,7 @@ function render(keep,instantThumb){
   const inMore=!main.some(m=>m[0]===tcur);
   tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
-  const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}<span class="nj-p"> · ${esc(String(adhPrice()))} €</span></button>`;
+  const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}</button>`;
   $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
@@ -3174,8 +3173,8 @@ function vAccueil(){
   </div>`;
   const cta=S.user
     ?`<button class="btn" onclick="go('activites')">${t("ag_see")}</button><button class="btn ghost" onclick="goMyRegs()">${t("my_regs")}</button>`
-    :`<button class="btn gold" onclick="go('adherer')">${esc(t("adh_cta",{p:adhPrice()}))}</button><button class="btn ghost" onclick="go('activites')">${t("ag_see")}</button>`;
-  const hint=S.user?"":`<p class="h2-hint">${esc(t("adh_hint",{b:adhPriceB(),d:adhUntil()}))}</p>`;
+    :`<button class="btn gold" onclick="go('adherer')">${esc(t("join"))}</button><button class="btn ghost" onclick="go('activites')">${t("ag_see")}</button>`;
+  const hint=S.user?"":`<p class="h2-hint">${esc(t("adh_hint",{p:adhPrice(),b:adhPriceB(),d:adhUntil()}))}</p>`;
   const V=HOME_VARIANT;
   const inHero=V==="a"?strip:V==="c"?next:"";
   const below=V==="b"?`<div class="h2-under">${next}</div>`:"";
@@ -7245,7 +7244,7 @@ function vLocked(){
     <div class="lock-ico" aria-hidden="true">${TABICON.learn}</div>
     <h1>${t("lock_t")}</h1>
     <p class="mute">${t("lock_s")}</p>
-    <div class="lock-act"><button class="btn gold" onclick="go('adherer')">${t("join")} · ${esc(String(adhPrice()))} €</button>${S.user?"":`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div>
+    <div class="lock-act"><button class="btn gold" onclick="go('adherer')">${t("join")}</button>${S.user?"":`<button class="btn ghost" onclick="go('login')">${t("login")}</button>`}</div>
   </div></div>`;
 }
 /* Agenda | Conférences : deux onglets en haut de l'Agenda pour les non-adhérents */
@@ -7270,7 +7269,7 @@ Object.assign(I18N.fr,{
   adh_mail:"Compte créé ! Clique sur le lien reçu par e-mail : tu reviendras ici pour régler ta cotisation.",
   adh_ready:"Ton compte est prêt",adh_last:"Dernière étape : règle ta cotisation sur HelloAsso.",
   adh_paid_t:"Ton adhésion est validée",adh_see_cf:"Voir les conférences",
-  adh_cta:"Adhérer · {p} €",adh_hint:"{b} € pour les boursiers · valable jusqu'au {d}",
+  adh_cta:"Adhérer · {p} €",adh_hint:"{p} € · {b} € pour les boursiers · valable jusqu'au {d}",
   adh_lead:"Représente un pays dans des conférences à {v}, et apprends à négocier et à prendre la parole chaque semaine.",
   adh_or:"ou",adh_step:"Étape {n} sur 3",adh_pay:"Payer sur HelloAsso"
 });
@@ -7291,7 +7290,7 @@ Object.assign(I18N.en,{
   adh_mail:"Account created! Click the link we emailed you: you'll come back here to pay your membership.",
   adh_ready:"Your account is ready",adh_last:"Last step: pay your membership on HelloAsso.",
   adh_paid_t:"Your membership is confirmed",adh_see_cf:"See the conferences",
-  adh_cta:"Join · €{p}",adh_hint:"€{b} with a scholarship · valid until {d}",
+  adh_cta:"Join · €{p}",adh_hint:"€{p} · €{b} with a scholarship · valid until {d}",
   adh_lead:"Represent a country at conferences in {v}, and learn to negotiate and speak in public every week.",
   adh_or:"or",adh_step:"Step {n} of 3",adh_pay:"Pay on HelloAsso"
 });
