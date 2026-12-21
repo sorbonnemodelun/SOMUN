@@ -1244,6 +1244,29 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-ph-b.rm{right:5px}
 .cf-ph-none{grid-column:1/-1;margin:0;padding:14px;border-radius:12px;border:1.5px dashed var(--line);color:var(--mute);font-size:13.5px;text-align:center}
 .up-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.crop-ov{position:fixed;inset:0;z-index:600;background:rgba(2,2,40,.55);display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.crop-modal{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(2,2,89,.3)}
+.crop-modal h3{margin:0 0 4px}
+.crop-help{margin:0 0 12px;font-size:14px}
+.crop-main{position:relative;width:100%;aspect-ratio:var(--ar);max-height:52dvh;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--soft);cursor:grab;touch-action:none;user-select:none}
+.crop-main.round{width:min(260px,100%);border-radius:50%}
+.crop-main.drag{cursor:grabbing}
+.crop-main img,.crop-mini img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.crop-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.3% - .5px),rgba(255,255,255,.55) 33.3%,transparent calc(33.3% + .5px),transparent calc(66.6% - .5px),rgba(255,255,255,.55) 66.6%,transparent calc(66.6% + .5px)),linear-gradient(0deg,transparent calc(33.3% - .5px),rgba(255,255,255,.55) 33.3%,transparent calc(33.3% + .5px),transparent calc(66.6% - .5px),rgba(255,255,255,.55) 66.6%,transparent calc(66.6% + .5px));opacity:0;transition:opacity .2s}
+.crop-main:hover .crop-grid,.crop-main.drag .crop-grid{opacity:1}
+.crop-zoom{display:flex;align-items:center;gap:12px;margin:14px 0 6px;font-weight:600;font-size:14px;color:var(--marine)}
+.crop-zoom input{flex:1;accent-color:var(--marine)}
+.crop-views{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 4px}
+.crop-views figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.crop-mini{height:72px;aspect-ratio:var(--ar);border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.crop-mini.round{border-radius:50%;border:2px solid var(--or)}
+.crop-views figcaption{font-size:12px;color:var(--mute)}
+.crop-act{display:flex;gap:8px;align-items:center;margin-top:14px}
+.up-crop[hidden]{display:none!important}
+.zf{overflow:hidden;position:relative;padding:0}
+span.zf{display:block}
+.zf>.zf-img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;margin:0;box-shadow:none}
+
 .up-msg{font-size:13px;line-height:1.4;color:var(--mute)}
 .up-msg:empty{display:none}
 .up-msg.ok{color:#17663c}
@@ -2279,8 +2302,15 @@ function normalizeUrl(raw,platform){
   }
   return safeUrl(s);
 }
+/* Cadrage enregistré dans l'adresse de la photo : « photo.jpg#pos=50,30,1.4 » (x %, y %, zoom). Le navigateur ignore la partie après #. */
+const POS_RE=/#pos=(\d{1,3}(?:\.\d)?),(\d{1,3}(?:\.\d)?)(?:,(\d(?:\.\d{1,2})?))?$/;
+const upBase=u=>String(u||"").split("#")[0];
+const posOf=u=>{const m=String(u||"").match(POS_RE);if(!m)return null;const c=(v,a,b)=>Math.min(b,Math.max(a,Number(v)));return {x:c(m[1],0,100),y:c(m[2],0,100),z:m[3]?c(m[3],1,3):1}};
+const withPos=(u,p)=>{const b=upBase(u);if(!b||!p)return b;const r=v=>Math.round(v*10)/10;return (p.x===50&&p.y===50&&p.z<=1)?b:`${b}#pos=${r(p.x)},${r(p.y)}${p.z>1?","+(Math.round(p.z*100)/100):""}`};
 const safeAsset=u=>{
-  const s=String(u||"").trim();if(!s)return null;
+  const raw=String(u||"").trim();if(!raw)return null;
+  const hm=raw.match(POS_RE),s=hm?raw.slice(0,hm.index):raw;
+  if(hm){const b=safeAsset(s);return b&&!b.startsWith("data:")?b+hm[0]:b}
   if(/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s))return s;
   if(/^[\w.-]+\.(jpg|jpeg|png|webp|gif)$/i.test(s))return s;
   return safeUrl(s);
@@ -3583,7 +3613,7 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Mettre la photo {i} en couverture",cf_ph_remove_n:"Retirer la photo {i}",cf_ph_open:"Agrandir la photo {i} sur {n}",cf_ph_max:"{n} photos au maximum par conférence.",
   cf_ph_done_1:"Photo ajoutée : n'oublie pas d'enregistrer.",cf_ph_done_n:"{n} photos ajoutées : n'oublie pas d'enregistrer.",
   cf_e_photos_col:"Conférence enregistrée, mais sans les photos : lance la dernière version de conferences.sql dans Supabase pour les activer.",
-  up_btn:"Choisir une photo",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
+  up_btn:"Choisir une photo",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
   up_wait:"Attends la fin de l'envoi des photos.",up_e_type:"Format non pris en charge : choisis une photo JPEG, PNG, WebP ou GIF.",
   up_e_big:"Photo trop lourde, même réduite (5 Mo au maximum).",up_e_bucket:"Le stockage des photos n'est pas encore activé : lance conferences.sql dans Supabase.",
   up_e_rights:"Seuls les membres du Bureau peuvent envoyer des photos.",
@@ -3629,7 +3659,7 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Make photo {i} the cover",cf_ph_remove_n:"Remove photo {i}",cf_ph_open:"Enlarge photo {i} of {n}",cf_ph_max:"{n} photos at most per conference.",
   cf_ph_done_1:"Photo added: remember to save.",cf_ph_done_n:"{n} photos added: remember to save.",
   cf_e_photos_col:"Conference saved, but without the photos: run the latest conferences.sql in Supabase to enable them.",
-  up_btn:"Choose a photo",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
+  up_btn:"Choose a photo",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
   up_wait:"Wait until the photos have finished uploading.",up_e_type:"Unsupported format: choose a JPEG, PNG, WebP or GIF photo.",
   up_e_big:"Photo too large, even after resizing (5 MB at most).",up_e_bucket:"Photo storage isn't set up yet: run conferences.sql in Supabase.",
   up_e_rights:"Only Board members can upload photos.",
@@ -3712,7 +3742,7 @@ function upEnhance(root){
     inp.dataset.up="1";
     const own=inp.id!=="bioPhotoInput"; /* la fiche bio a déjà son propre aperçu */
     const row=document.createElement("div");row.className="up-row";
-    row.innerHTML=`${own?`<span class="up-prev" hidden><img alt=""></span>`:""}<button type="button" class="btn ghost sm up-btn">${agIco("image",16)}${t("up_btn")}</button>${scope?`<button type="button" class="btn ghost sm up-clear">${t("up_clear")}</button>`:""}<span class="up-msg" role="status" aria-live="polite"></span><input type="file" accept="${UP_TYPES.join(",")}" hidden>`;
+    row.innerHTML=`${own?`<span class="up-prev" hidden><img alt=""></span>`:""}<button type="button" class="btn ghost sm up-btn">${agIco("image",16)}${t("up_btn")}</button>${CROP_VIEWS[inp.name]?`<button type="button" class="btn ghost sm up-crop" hidden>${CROP_ICO}${t("crop_btn")}</button>`:""}${scope?`<button type="button" class="btn ghost sm up-clear">${t("up_clear")}</button>`:""}<span class="up-msg" role="status" aria-live="polite"></span><input type="file" accept="${UP_TYPES.join(",")}" hidden>`;
     inp.insertAdjacentElement("afterend",row);
     const btn=row.querySelector(".up-btn"),file=row.querySelector("input[type=file]"),msg=row.querySelector(".up-msg"),prev=row.querySelector(".up-prev");
     if(prev){
@@ -3721,6 +3751,12 @@ function upEnhance(root){
       inp.addEventListener("input",show);show();
     }
     btn.onclick=()=>file.click();
+    const crop=row.querySelector(".up-crop");
+    if(crop){
+      const sync=()=>{const v=safeAsset(inp.value||inp.dataset.cropSrc);crop.hidden=!v||v.startsWith("data:")};
+      inp.addEventListener("input",sync);sync();
+      crop.onclick=()=>cropOpen(inp);
+    }
     const clr=row.querySelector(".up-clear");
     if(clr){
       const sync=()=>{clr.hidden=!String(inp.value||"").trim()};
@@ -3740,6 +3776,108 @@ function upEnhance(root){
     };
   });
 }
+
+/* ===== Cadrage des photos (Bureau) =====
+   Le cadrage choisi est gardé dans l'adresse de la photo (#pos=x,y,zoom) : aucune colonne à ajouter dans la base.
+   Chaque image du site dont l'adresse porte un cadrage est ajustée à l'affichage (point visible + zoom). */
+const CROP_ICO=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>`;
+/* Formats dans lesquels chaque photo apparaît sur le site : [libellé, largeur/hauteur, rond ?] */
+const CROP_VIEWS={
+  image_url:[["crop_v_card",4,false],["crop_v_page",2,false]],
+  photo_url:[["crop_v_round",1,true],["crop_v_bio",.85,false]],
+  bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]]
+};
+function posApply(img){
+  if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
+  const src=img.getAttribute("src")||"",p=posOf(src);
+  const w=img.parentElement&&img.parentElement.classList.contains("zf")?img.parentElement:null;
+  if(!p){if(img.dataset.pos){img.style.objectPosition="";img.style.transform="";img.style.transformOrigin="";delete img.dataset.pos}return}
+  const key=`${p.x},${p.y},${p.z}`;if(img.dataset.pos===key)return;
+  img.dataset.pos=key;
+  const op=`${p.x}% ${p.y}%`;
+  img.style.objectPosition=op;
+  if(p.z>1){
+    if(!w){
+      /* Le zoom se fait dans un cadre qui reprend la forme de l'image (bordure, arrondi, taille) */
+      const box=document.createElement("span");
+      box.className=("zf "+img.className).trim();
+      if(!img.className.trim())box.style.cssText="width:100%;height:100%";
+      img.insertAdjacentElement("beforebegin",box);box.appendChild(img);
+      img.dataset.cls=img.className;img.className="zf-img";
+    }
+    img.style.transform=`scale(${p.z})`;img.style.transformOrigin=op;
+  }else{
+    img.style.transform="";img.style.transformOrigin="";
+    if(w){img.className=img.dataset.cls||"";w.replaceWith(img)}
+  }
+}
+function posScan(root){(root&&root.querySelectorAll?root.querySelectorAll('img[src*="#pos="],img[data-pos]'):[]).forEach(posApply)}
+(function(){
+  const run=()=>{
+    posScan(document.body);
+    new MutationObserver(ms=>{for(const m of ms){
+      if(m.type==="attributes"){posApply(m.target);continue}
+      m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.tagName==="IMG")posApply(n);else posScan(n)});
+    }}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  };
+  if(document.body)run();else document.addEventListener("DOMContentLoaded",run);
+})();
+
+let CROP=null;
+function cropOpen(inp){
+  /* Champ vide : on cadre la photo affichée par défaut (photo prévue du membre) */
+  const src=safeAsset(inp.value||inp.dataset.cropSrc);if(!src)return;
+  const views=CROP_VIEWS[inp.name]||[["crop_v_card",1.6,false]];
+  const p=posOf(src)||{x:50,y:50,z:1},base=upBase(src);
+  const ov=document.createElement("div");ov.className="crop-ov";
+  ov.innerHTML=`<div class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-t">
+    <h3 id="crop-t">${t("crop_t")}</h3>
+    <p class="mute crop-help">${t("crop_help")}</p>
+    <div class="crop-main${views[0][2]?" round":""}" style="--ar:${views[0][0]==="crop_v_card"?2.4:views[0][1]}"><img alt="" draggable="false" src="${esc(base)}"><span class="crop-grid" aria-hidden="true"></span></div>
+    <div class="crop-zoom"><span>${t("crop_zoom")}</span><input type="range" min="1" max="3" step="0.01" value="${p.z}" aria-label="${t("crop_zoom")}"></div>
+    <div class="crop-views">${views.map(v=>`<figure><div class="crop-mini${v[2]?" round":""}" style="--ar:${v[1]}"><img alt="" src="${esc(base)}"></div><figcaption>${t(v[0])}</figcaption></figure>`).join("")}</div>
+    <div class="crop-act"><button type="button" class="btn ghost sm" data-a="reset">${t("crop_reset")}</button><span style="flex:1"></span><button type="button" class="btn ghost sm" data-a="cancel">${t("crop_cancel")}</button><button type="button" class="btn sm" data-a="ok">${t("crop_ok")}</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  CROP={inp,p:{...p},ov};
+  const main=ov.querySelector(".crop-main"),mi=main.querySelector("img"),zr=ov.querySelector("input[type=range]");
+  const imgs=[...ov.querySelectorAll(".crop-main img,.crop-mini img")];
+  const draw=()=>{const q=CROP.p,op=`${q.x}% ${q.y}%`;imgs.forEach(i=>{i.style.objectPosition=op;i.style.transformOrigin=op;i.style.transform=q.z>1?`scale(${q.z})`:""})};
+  draw();
+  /* Glisser : déplace le point visible, au doigt comme à la souris */
+  let drag=null;
+  main.addEventListener("pointerdown",e=>{e.preventDefault();main.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,p:{...CROP.p}};main.classList.add("drag")});
+  main.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const W=main.clientWidth,H=main.clientHeight,nw=mi.naturalWidth||W,nh=mi.naturalHeight||H;
+    const k=Math.max(W/nw,H/nh),rw=nw*k*CROP.p.z,rh=nh*k*CROP.p.z;
+    /* Le surplus d'image qu'on peut faire défiler, en pixels (au moins un peu pour que le zoom reste mobile) */
+    const ex=rw-W,ey=rh-H,c=v=>Math.min(100,Math.max(0,v));
+    /* Sans surplus dans un sens, rien à déplacer dans ce sens */
+    if(ex>2)CROP.p.x=c(drag.p.x-(e.clientX-drag.x)/ex*100);
+    if(ey>2)CROP.p.y=c(drag.p.y-(e.clientY-drag.y)/ey*100);
+    draw();
+  });
+  const end=()=>{drag=null;main.classList.remove("drag")};
+  main.addEventListener("pointerup",end);main.addEventListener("pointercancel",end);
+  main.addEventListener("wheel",e=>{e.preventDefault();CROP.p.z=Math.min(3,Math.max(1,CROP.p.z-e.deltaY*.002));zr.value=CROP.p.z;draw()},{passive:false});
+  zr.addEventListener("input",()=>{CROP.p.z=Number(zr.value);draw()});
+  ov.addEventListener("click",e=>{
+    const a=e.target.closest("[data-a]");
+    if(e.target===ov||(a&&a.dataset.a==="cancel"))return cropClose();
+    if(!a)return;
+    if(a.dataset.a==="reset"){CROP.p={x:50,y:50,z:1};zr.value=1;draw();return}
+    if(a.dataset.a==="ok"){
+      const i=CROP.inp;i.value=withPos(i.value||i.dataset.cropSrc,CROP.p);i.dispatchEvent(new Event("input",{bubbles:true}));
+      const msg=i.parentElement&&i.parentElement.querySelector(".up-msg")||(i.nextElementSibling&&i.nextElementSibling.querySelector(".up-msg"));
+      if(msg){msg.className="up-msg ok";msg.textContent=t("crop_saved")}
+      cropClose();
+    }
+  });
+  ov.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();cropClose()}});
+  ov.querySelector("[data-a=ok]").focus();
+}
+function cropClose(){if(CROP&&CROP.ov)CROP.ov.remove();CROP=null}
 
 let CF={ready:false,busy:false,missing:false,uid:null,list:[],deleg:[],logi:[]};
 const cfUid=()=>S.user?S.user.id:null;
@@ -4271,7 +4409,7 @@ async function saveLead(ev,id){
     if(res.error){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(sigErr(res.error)||errMsg(res.error))}
     if(!res.data||!res.data.length){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(t("admin_only"))} /* rien enregistré : on garde les anciennes photos */
     const old=id!=null?D.leads.find(x=>String(x.id)===String(id)):null;
-    if(old)upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&u!==row.photo_url&&u!==row.bio_photo_url),"respos/");
+    if(old)upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&upBase(u)!==upBase(row.photo_url)&&upBase(u)!==upBase(row.bio_photo_url)),"respos/");
     if(old&&sig.changed&&old.signature_url&&old.signature_url!==sig.url)upRemove([old.signature_url],"signatures/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
@@ -4440,7 +4578,7 @@ function boardMemberPhoto(m){
   const custom=safeAsset(m.photo_url||m.avatar_url||m.image_url);
   if(custom){
     const preset=BOARD_PHOTOS[key];
-    if(key==="come"&&(!preset||custom!==preset))return preset||"photo_come_bureau.jpeg";
+    if(key==="come"&&(!preset||upBase(custom)!==preset))return preset||"photo_come_bureau.jpeg";
     return custom;
   }
   return BOARD_PHOTOS[key]||null;
@@ -4547,9 +4685,10 @@ async function sigCommit(form){
 const sigErr=e=>/signature_url/i.test(String((e&&e.message)||""))?t("sig_sql"):null;
 function handleImgError(img){
   const src=img.getAttribute("src")||"";
-  if(!img.dataset.fb1&&src.toLowerCase().endsWith(".jpeg")){
+  const sb0=upBase(src),hash=src.slice(sb0.length);
+  if(!img.dataset.fb1&&sb0.toLowerCase().endsWith(".jpeg")){
     img.dataset.fb1="1";
-    img.src=src.slice(0,-5)+".jpg";
+    img.src=sb0.slice(0,-5)+".jpg"+hash;
     return;
   }
   if(!img.dataset.fb2&&img.dataset.fallback==="1"){
@@ -4565,7 +4704,7 @@ function handleImgError(img){
 function avatarMarkup(src,init,cls,extraCls=""){
   const safe=safeAsset(src);
   const fullCls=extraCls?`${cls} ${extraCls}`:cls;
-  const hasJpegFallback=safe&&safe.toLowerCase().endsWith(".jpeg")?"1":"0";
+  const hasJpegFallback=safe&&upBase(safe).toLowerCase().endsWith(".jpeg")?"1":"0";
   return safe
     ?`<img class="${esc(fullCls)}" src="${esc(safe)}" alt="${esc(init)}" data-init="${esc(init)}" data-fallback="${hasJpegFallback}" loading="lazy" onerror="handleImgError(this)">`
     :`<div class="${esc(fullCls)}">${esc(init)}</div>`;
@@ -5566,8 +5705,8 @@ function editBoard(id){
       <div><label>${t("f_role_fr")}</label><input name="role_fr" required maxlength="100" value="${esc(m.role_fr||"")}"></div>
       <div><label>${t("f_role_en")}</label><input name="role_en" maxlength="100" value="${esc(m.role_en||"")}"></div>
     </div>
-    <label>${t("f_photo_url")}</label><input name="photo_url" placeholder="photo_bureau_clara.jpeg ou https://…" value="${esc(m.photo_url||"")}">
-    <label>${t("f_bio_photo_url")}</label><input name="bio_photo_url" placeholder="photo_bio_come.jpeg ou https://…" value="${esc(m.bio_photo_url||"")}">
+    <label>${t("f_photo_url")}</label><input name="photo_url" placeholder="photo_bureau_clara.jpeg ou https://…" value="${esc(m.photo_url||"")}" data-crop-src="${esc(m.id!=null&&typeof boardMemberPhoto==="function"?boardMemberPhoto(m)||"":"")}">
+    <label>${t("f_bio_photo_url")}</label><input name="bio_photo_url" placeholder="photo_bio_come.jpeg ou https://…" value="${esc(m.bio_photo_url||"")}" data-crop-src="${esc(m.id!=null&&typeof boardBioPhoto==="function"?boardBioPhoto(m)||"":"")}">
     <div class="row2">
       <div><label>${t("f_insta")}</label><input name="instagram_url" type="text" placeholder="instagram.com/… ou https://…" value="${esc(m.instagram_url||m.insta_url||"")}"></div>
       <div><label>${t("f_linkedin")}</label><input name="linkedin_url" type="text" placeholder="linkedin.com/in/… ou https://…" value="${esc(m.linkedin_url||"")}"></div>
@@ -5769,7 +5908,7 @@ async function saveEvent(ev,id){
     const {data,error}=await sb.from("events").update(row).eq("id",id).select("id");
     if(error)return toast(errMsg(error));
     if(!data||!data.length)return toast(t("admin_only"));
-    if(old&&old.image_url&&old.image_url!==row.image_url)upRemove([old.image_url],"evenements/");
+    if(old&&old.image_url&&upBase(old.image_url)!==upBase(row.image_url))upRemove([old.image_url],"evenements/");
     closeSheet();await loadPublic();render(true);toast(t("t_ok"));
   });
 }
