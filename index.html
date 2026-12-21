@@ -68,6 +68,11 @@ header.scrolled .brand img,header.scrolled .mark{transform:scale(.88)}
 .lang{border:1.5px solid rgba(226,228,242,.95);background:rgba(255,255,255,.82);color:var(--bleu);border-radius:99px;padding:6px 13px;min-height:36px;font-weight:700;font-size:12px;cursor:pointer;letter-spacing:.6px;transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
 .lang:hover{border-color:var(--bleu);background:rgba(236,236,249,.92)}
 .lang:active{transform:scale(.96)}
+.avatar>img,.avatar>.zf,.acc-av>img,.acc-av>.zf{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.avatar.has-img{padding:0;overflow:hidden}
+.acc-head{display:flex;align-items:center;gap:16px}
+.acc-av{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--bleu),var(--marine));color:#fff;display:grid;place-items:center;font-family:var(--f-titre);font-weight:800;font-size:30px;border:3px solid var(--or);box-shadow:0 6px 16px rgba(2,2,89,.16)}
+.acc-av-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--bleu),var(--marine));color:#fff;display:grid;place-items:center;font-weight:700;border:2px solid var(--or);cursor:pointer;font-family:var(--f-titre);font-size:16px;padding-top:2px;box-shadow:0 3px 10px rgba(0,0,142,.18);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
 .avatar:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 6px 16px rgba(0,0,142,.26)}
 
@@ -2945,7 +2950,7 @@ function render(keep,instantThumb){
   tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
   const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}<span class="nj-p"> · ${esc(String(adhPrice()))} €</span></button>`;
-  $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${esc(initial).toUpperCase()}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
+  $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
@@ -3873,7 +3878,7 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Mettre la photo {i} en couverture",cf_ph_remove_n:"Retirer la photo {i}",cf_ph_open:"Agrandir la photo {i} sur {n}",cf_ph_max:"{n} photos au maximum par conférence.",
   cf_ph_done_1:"Photo ajoutée : n'oublie pas d'enregistrer.",cf_ph_done_n:"{n} photos ajoutées : n'oublie pas d'enregistrer.",
   cf_e_photos_col:"Conférence enregistrée, mais sans les photos : lance la dernière version de conferences.sql dans Supabase pour les activer.",
-  up_btn:"Choisir une photo",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
+  up_btn:"Choisir une photo",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
   up_wait:"Attends la fin de l'envoi des photos.",up_e_type:"Format non pris en charge : choisis une photo JPEG, PNG, WebP ou GIF.",
   up_e_big:"Photo trop lourde, même réduite (5 Mo au maximum).",up_e_bucket:"Le stockage des photos n'est pas encore activé : lance conferences.sql dans Supabase.",
   up_e_rights:"Seuls les membres du Bureau peuvent envoyer des photos.",
@@ -3919,7 +3924,7 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_ph_n:"Photo {i}",cf_ph_make_cover_n:"Make photo {i} the cover",cf_ph_remove_n:"Remove photo {i}",cf_ph_open:"Enlarge photo {i} of {n}",cf_ph_max:"{n} photos at most per conference.",
   cf_ph_done_1:"Photo added: remember to save.",cf_ph_done_n:"{n} photos added: remember to save.",
   cf_e_photos_col:"Conference saved, but without the photos: run the latest conferences.sql in Supabase to enable them.",
-  up_btn:"Choose a photo",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
+  up_btn:"Choose a photo",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
   up_wait:"Wait until the photos have finished uploading.",up_e_type:"Unsupported format: choose a JPEG, PNG, WebP or GIF photo.",
   up_e_big:"Photo too large, even after resizing (5 MB at most).",up_e_bucket:"Photo storage isn't set up yet: run conferences.sql in Supabase.",
   up_e_rights:"Only Board members can upload photos.",
@@ -4045,7 +4050,8 @@ const CROP_ICO=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 const CROP_VIEWS={
   image_url:[["crop_v_card",4,false],["crop_v_page",2,false]],
   photo_url:[["crop_v_round",1,true],["crop_v_bio",.85,false]],
-  bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]]
+  bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]],
+  avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]]
 };
 function posApply(img){
   if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
@@ -4138,6 +4144,29 @@ function cropOpen(inp){
   ov.querySelector("[data-a=ok]").focus();
 }
 function cropClose(){if(CROP&&CROP.ov)CROP.ov.remove();CROP=null}
+
+/* ===== Photo de profil (icône du compte) =====
+   Rangée dans somun-photos/avatars/<id du membre>/, adresse gardée dans profiles.avatar_url (cadrage compris). */
+function myAvatarInner(initial){
+  const u=S.profile&&safeAsset(S.profile.avatar_url);
+  return u?`<img src="${esc(u)}" alt="" onerror="this.replaceWith(document.createTextNode(${esc(JSON.stringify(String(initial||"?").toUpperCase()))}));">`:esc(String(initial||"?")).toUpperCase();
+}
+function avatarPick(){const f=$("#accAvatarFile");if(f)f.click()}
+async function avatarSave(url){
+  const old=S.profile&&S.profile.avatar_url;
+  const {error}=await sb.from("profiles").update({avatar_url:url}).eq("id",S.user.id);
+  if(error){toast(String(error.message||"").includes("avatar_url")?t("av_e_setup"):errMsg(error));return false}
+  if(old&&upBase(old)!==upBase(url))upRemove([old],"avatars/");
+  S.profile.avatar_url=url;render(true);toast(t(url?"av_saved":"av_removed"));return true;
+}
+async function avatarUpload(file){
+  const f=file.files&&file.files[0];file.value="";if(!f)return;
+  toast(t("up_sending"));
+  try{const url=await upImage(f,`avatars/${S.user.id}`,512);await avatarSave(url)}
+  catch(e){toast(String((e&&e.message)||"").toLowerCase().includes("row-level")?t("av_e_setup"):upErr(e))}
+}
+/* Cadrage validé sur la page Compte : on l'enregistre tout de suite */
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="accAvatar")avatarSave(e.target.value||null)});
 
 let CF={ready:false,busy:false,missing:false,uid:null,list:[],deleg:[],logi:[]};
 const cfUid=()=>S.user?S.user.id:null;
@@ -6782,8 +6811,11 @@ function vAccount(){
   const staff=isStaff();
   return `<h1>${t("account")}</h1>
   <div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+    <div class="acc-head"><span class="acc-av">${myAvatarInner(((p.prenom||S.user.email||"?")[0]||"?"))}</span>
     <div><h3 style="margin:0">${esc(protectProperNames(p.prenom||""))} ${esc(protectProperNames(p.nom||""))}</h3>
-    <div class="mute">${esc(S.user.email)}</div></div>
+    <div class="mute">${esc(S.user.email)}</div>
+    <div class="acc-av-act"><input type="hidden" name="avatar_url" id="accAvatar" value="${esc(p.avatar_url||"")}"><button type="button" class="btn ghost sm" onclick="avatarPick()">${agIco("image",16)}${t(p.avatar_url?"av_change":"av_add")}</button>${p.avatar_url?`<button type="button" class="btn ghost sm" onclick="cropOpen($('#accAvatar'))">${CROP_ICO}${t("crop_btn")}</button><button type="button" class="btn ghost sm" onclick="avatarSave(null)">${t("av_remove")}</button>`:""}<input type="file" id="accAvatarFile" accept="${UP_TYPES.join(",")}" hidden onchange="avatarUpload(this)"></div>
+    </div></div>
     <div>${hasPaid()?`<span class="tag free">${t("ha_verified")}</span>`:`<span class="tag gray">${t("ha_unverified")}</span>`}</div>
    </div>
    <p style="margin:12px 0 0"><b>${t("acc_role")} :</b> ${staff?t("role_bureau"):t("role_member")}<br><b>${t("pole_l")} :</b> ${esc(poles)}${p.paid_until?"<br><b>"+t("season")+" :</b> "+t("paid_until",{d:long(p.paid_until)}):""}</p>
