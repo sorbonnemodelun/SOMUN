@@ -4017,7 +4017,7 @@ function upEnhance(root){
     const btn=row.querySelector(".up-btn"),file=row.querySelector("input[type=file]"),msg=row.querySelector(".up-msg"),prev=row.querySelector(".up-prev");
     if(prev){
       const pi=prev.querySelector("img");pi.onerror=()=>{prev.hidden=true};
-      const show=()=>{const s=safeAsset(inp.value);prev.hidden=!s;if(s&&pi.getAttribute("src")!==s)pi.src=s};
+      const show=()=>{const s=safeAsset(inp.value||inp.dataset.cropSrc);prev.hidden=!s;if(s&&pi.getAttribute("src")!==s)pi.src=s};
       inp.addEventListener("input",show);show();
     }
     btn.onclick=()=>file.click();
@@ -5607,7 +5607,7 @@ function openBoardBio(id){
   const socialBlock=links.length
     ?`<div class="bio-socials"><span class="bio-socials-lbl">${t("follow")}</span><div class="bio-socials-links">${links.join("")}</div></div>`
     :"";
-  const isCome=key==="come";
+  const isCome=key==="come"&&!posOf(bUrl);
   const focusCls=isCome?"focus-come":"";
   const wrapExtraCls=isCome?"focus-come-wrap":"";
   const fadeExtraCls=isCome?"focus-come-fade":"";
@@ -5623,8 +5623,8 @@ function openBoardBio(id){
       <div class="bio-text">${esc(bioText)}${sigShow(m)}</div>
       <div class="bio-footer">
         <div class="bio-actions">
-          ${isStaff()?`<button class="btn sm staff-only" onclick="editBoardBio(${idArg(m.id)})">✏️ ${t("edit_bio_photo")}</button>`:""}
-          <button class="btn ghost sm" onclick="closeSheet()">${t("cancel")}</button>
+          ${isStaff()?`<button class="btn sm" onclick="editBoard(${idArg(m.id)})">${t("edit")}</button>`:""}
+          <button class="btn ghost sm" onclick="closeSheet()">${t("cf_close")}</button>
         </div>
         ${socialBlock}
       </div>
@@ -6576,8 +6576,10 @@ function editBoard(id){
       <div><label>${t("f_linkedin")}</label><input name="linkedin_url" type="text" placeholder="linkedin.com/in/… ou https://…" value="${esc(m.linkedin_url||"")}"></div>
     </div>
     <label>${t("f_bio")}</label><textarea name="bio" rows="5" maxlength="2000">${esc(m.bio||"")}</textarea>
+    ${isNew?"":sigField(m)}
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
-  </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("cancel")}</button>`);
+  </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="${isNew?"closeSheet()":`openBoardBio(${idArg(m.id)})`}">${isNew?t("cancel"):t("back")}</button>`);
+  if(!isNew)sigInit($("#sheet"));
 }
 async function saveBoard(ev,id){
   ev.preventDefault();
@@ -6600,13 +6602,21 @@ async function saveBoard(ev,id){
       instagram_url:ig,
       linkedin_url:li
     };
+    const old=id!=null?D.board.find(x=>String(x.id)===String(id))||{}:{};
+    let sig;
+    try{sig=await sigCommit(ev.target)}catch(e){return toast(upErr(e))}
+    if(sig.changed)row.signature_url=sig.url;
     let res=id==null?await sb.from("board_members").insert(row):await sb.from("board_members").update(row).eq("id",id);
-    if(res.error&&/column/i.test(res.error.message||"")){
+    if(res.error&&/column/i.test(res.error.message||"")&&!/signature/i.test(res.error.message||"")){
       const baseRow={name:row.name,role_fr:row.role_fr,role_en:row.role_en,bio:row.bio};
       res=id==null?await sb.from("board_members").insert(baseRow):await sb.from("board_members").update(baseRow).eq("id",id);
     }
-    if(res.error)return toast(errMsg(res.error));
-    closeSheet();await loadPublic();render(true);toast(t("t_ok"));
+    if(res.error){if(sig.fresh)upRemove([sig.url],"signatures/");return toast(sigErr(res.error)||errMsg(res.error))}
+    if(sig.changed&&old.signature_url&&old.signature_url!==sig.url)upRemove([old.signature_url],"signatures/");
+    /* Anciennes photos envoyées depuis le site, remplacées (les photos du dépôt GitHub ne sont jamais touchées) */
+    upRemove([old.photo_url,old.bio_photo_url].filter(u=>u&&upBase(u)!==upBase(row.photo_url)&&upBase(u)!==upBase(row.bio_photo_url)),"bureau/");
+    await loadPublic();render(true);toast(t("t_ok"));
+    if(id!=null)openBoardBio(id);else closeSheet();
   });
 }
 function editPole(id){
