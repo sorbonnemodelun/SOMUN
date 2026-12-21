@@ -2591,7 +2591,7 @@ function render(keep,instantThumb){
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
   const staff=isStaff(),cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
-  const nav=[["accueil","home"],["activites","activities"],["conferences","cf_nav"],["ressources","resources"],["jeu","game"],...(hasPaid()?[]:[["adherer","join"]]),["pole","poles"],["bureau","bureau"],["partenaires","partners"],["histoire","hist_nav"]];
+  const nav=[["accueil","home"],...(hasPaid()?[]:[["adherer","join"]]),["activites","activities"],["conferences","cf_nav"],["ressources","resources"],["jeu","game"],["pole","poles"],["bureau","bureau"],["partenaires","partners"],["histoire","hist_nav"]];
   if(staff)nav.push(["admin","admin"]);
   tabsBuild("dnav",nav.map(([k,l])=>[k,t(l)]),cur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
   const main=[["accueil","home","home"],["activites","cal","activities"],hasPaid()?["conferences","globe","cf_nav"]:["adherer","ticket","join"],["pole","users","poles"]];
