@@ -3634,22 +3634,24 @@ function joinHTML(){
   </div></section>`;
 }
 
-/* --- Intro à l'arrivée sur le site (visiteurs et non-adhérents, une fois par visite) --- */
-let INTRO_SEEN=false;try{INTRO_SEEN=sessionStorage.getItem("somun_intro")==="1"}catch(e){}
+/* --- Intro à chaque arrivée sur le site par l'accueil (chargement, retour arrière, connexion) ; pas en naviguant dans le site --- */
+let INTRO_SEEN=false;try{sessionStorage.removeItem("somun_intro")}catch(e){}
 const INTRO_MS=5000;
 /* Après une connexion depuis l'onglet Connexion : l'intro se rejoue sur l'accueil, une fois le statut d'adhérent connu */
 let INTRO_LOGIN=false;
 /* L'intro s'ouvre dès la connexion ; le bouton Adhérer n'est ajouté qu'une fois le statut connu, et seulement pour un non-adhérent */
 function introAfterLogin(){if(!INTRO_LOGIN)return;INTRO_LOGIN=false;
-  const ov=$("#intro");if(!ov||ov.classList.contains("out")||isAdhNow()||hasPaid())return;
+  const ov=$("#intro");if(ov&&route!=="accueil")return introClose();if(!ov||ov.classList.contains("out")||isAdhNow()||hasPaid())return;
   const acts=ov.querySelector(".intro-acts");if(!acts||acts.querySelector(".intro-join"))return;
   const d=acts.querySelector("button");if(d){d.classList.remove("gold");d.classList.add("ghost-dark")}
   acts.insertAdjacentHTML("afterbegin",`<button class="btn gold intro-join" onclick="introClose('adherer')">${t("intro_join")}</button>`)}
 function introMaybe(){
-  if(INTRO_SEEN||route!=="accueil"||D.loading||$("#intro"))return;
-  const member=INTRO_LOGIN||isAdhNow()||hasPaid();
+  if(INTRO_SEEN||route!=="accueil"||$("#intro"))return;
   if(/[?&]intro=0/.test(location.search))return;
-  INTRO_SEEN=true;try{sessionStorage.setItem("somun_intro","1")}catch(e){}
+  /* Pendant le chargement, le statut n'est pas encore connu : « Adhérer » sera ajouté ensuite si besoin */
+  if(D.loading)INTRO_LOGIN=true;
+  const member=INTRO_LOGIN||isAdhNow()||hasPaid();
+  INTRO_SEEN=true;
   const ov=document.createElement("div");ov.id="intro";ov.className="intro";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","intro-h");
   ov.innerHTML=`<div class="intro-bg" style="background-image:url('${HOME_VIDEO.poster}')" aria-hidden="true"></div><div class="intro-shade" aria-hidden="true"></div>
    <div class="intro-in">
@@ -7915,8 +7917,10 @@ async function init(){
     if(location.hash.includes("type=signup")||location.hash.includes("type=email")){toast(t("t_mail_confirmed"));syncHash(true)}
     else if(!location.hash&&route!=="accueil")syncHash(true);
   }catch(e){console.error(e);D.err=t("err_load")}
-  D.loading=false;render();
+  D.loading=false;render();introAfterLogin();
 }
+/* Retour sur le site avec le bouton Précédent (page restaurée depuis le cache du navigateur) : l'intro se rejoue */
+window.addEventListener("pageshow",e=>{if(e.persisted&&route==="accueil"&&!$("#intro")){INTRO_SEEN=false;introMaybe()}});
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&configured&&Date.now()-lastSync>30000)refreshAll();
 });
