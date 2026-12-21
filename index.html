@@ -1375,6 +1375,7 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .ds-demo-sw button{min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid #D9B200;background:#fff;color:#5C4500;font:600 13px/1 var(--f-texte);cursor:pointer}
 .ds-demo-sw button.on{background:var(--marine);border-color:var(--marine);color:#fff}
 .cf-sheet-h{margin:22px 0 2px;font:800 17px/1.2 var(--f-titre);color:var(--marine)}
+.ds-open-btn{background:var(--marine);border-color:var(--marine)}
 .ds-dot{position:relative}
 .ds-dot::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px #fff}
 
@@ -4244,9 +4245,10 @@ function cfCard(c,compact){
   const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",dl?`<span>${esc(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))}</span>`:""].join("");
   const locked=!apply&&c.has_application&&!closed&&!cfSignupOk();
   const acts=compact?"":(ev?`<button class="btn gold" onclick="openEvent(${idArg(ev.id)})">${t("cf_open")}</button>`:"")+(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
-    (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
+    (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"")+
+    (isStaff()?`<button class="btn ds-open-btn" onclick="dsOpen(${id})">${agIco("users",16)}${t("ds_open")}</button>`:"");
   const n=CF.deleg.filter(d=>String(d.conference_id)===String(c.id)).length;
-  const staff=isStaff()?`<div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn gold xs" onclick="dsOpen(${id})">${t("ds_open")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div>`:"";
+  const staff=isStaff()?`<div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div>`:"";
   /* Couverture en grand, puis les autres photos en vignettes (les passées : vignettes seulement) */
   const cover=!compact&&ph.length?`<button type="button" class="cf-cover" onclick="cfLb(${id},0)" aria-label="${esc(t("cf_ph_open",{i:1,n:ph.length}))}"><img src="${esc(ph[0])}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.remove()"></button>`:"";
   const from=compact?0:1,rest=ph.slice(from),MAX=5,extra=rest.length-MAX;
