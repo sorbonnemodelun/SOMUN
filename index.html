@@ -7248,7 +7248,7 @@ async function importHelloAssoCSV(input){
     o["Référence commande"]=Number(String(o["Référence commande"]||"").replace(/\D/g,""))||null;return o}).filter(o=>o["Référence commande"]);
   const before=new Set(D.members.filter(m=>m.paid).map(m=>m.id));
   for(let k=0;k<recs.length;k+=200){
-    const {error}=await sb.from("helloasso_paid_emails").upsert(recs.slice(k,k+200),{onConflict:"Référence commande",ignoreDuplicates:true});
+    const {error}=await sb.from("helloasso_paid_emails").upsert(recs.slice(k,k+200),{onConflict:"\"Référence commande\"",ignoreDuplicates:true});
     if(error)return toast(errMsg(error));
   }
   await loadAdmin();render(true);

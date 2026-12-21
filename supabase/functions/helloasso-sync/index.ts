@@ -50,7 +50,6 @@ Deno.serve(async (req) => {
   const { data: last } = await db.from("site_settings").select("value").eq("key", "helloasso_last_sync").maybeSingle();
   const lastMs = last?.value ? Date.parse(last.value) : 0;
   if (lastMs && Date.now() - lastMs < MIN_INTERVAL_MS) return json({ skipped: true, last: last!.value });
-  await db.from("site_settings").upsert({ key: "helloasso_last_sync", value: new Date().toISOString() }, { onConflict: "key" });
 
   // 1. Jeton OAuth2
   const tok = await fetch(`${API}/oauth2/token`, {
@@ -64,17 +63,20 @@ Deno.serve(async (req) => {
   // 2. Adhésions de la saison (tous formulaires d'adhésion de l'asso)
   const rows: Record<string, unknown>[] = [];
   const seen = new Set<string>();
+  let token: string | null = null, pages = 0;
   for (let page = 1; page <= 50; page++) {
     const q = new URLSearchParams({
       from: seasonStart(), pageSize: "100", pageIndex: String(page), withDetails: "true",
       tierTypes: "Membership", itemStates: "Processed",
     });
+    if (token) { q.delete("pageIndex"); q.set("continuationToken", token); }
     const r = await fetch(`${API}/v5/organizations/${ORG}/items?${q}`, {
       headers: { Authorization: `Bearer ${access_token}`, Accept: "application/json" },
     });
     if (!r.ok) return json({ error: "Lecture HelloAsso impossible", status: r.status, page }, 502);
     const body = await r.json();
     const items: any[] = body?.data || [];
+    const before = seen.size;
     for (const it of items) {
       const ref = it?.order?.id;
       if (!ref || seen.has(String(ref))) continue; // une ligne par commande, comme l'export CSV
@@ -98,18 +100,21 @@ Deno.serve(async (req) => {
         "Date de naissance": cf(/naissance/i),
       });
     }
-    const tp = body?.pagination?.totalPages;
-    if (!items.length || (tp && page >= tp)) break;
+    pages = page;
+    // On continue tant que la page est pleine (totalPages n'est pas fiable)
+    if (items.length < 100 || seen.size === before) break;
+    token = body?.pagination?.continuationToken || null;
   }
 
   // 3. Ajout des nouvelles commandes (les déjà présentes sont ignorées)
   let added = 0;
   for (let i = 0; i < rows.length; i += 200) {
     const { data, error } = await db.from("helloasso_paid_emails")
-      .upsert(rows.slice(i, i + 200), { onConflict: "Référence commande", ignoreDuplicates: true })
-      .select("Référence commande");
+      .upsert(rows.slice(i, i + 200), { onConflict: '"Référence commande"', ignoreDuplicates: true })
+      .select("id");
     if (error) return json({ error: error.message }, 500);
     added += data?.length || 0;
   }
-  return json({ read: rows.length, added });
+  await db.from("site_settings").upsert({ key: "helloasso_last_sync", value: new Date().toISOString() }, { onConflict: "key" });
+  return json({ read: rows.length, pages, added });
 });
