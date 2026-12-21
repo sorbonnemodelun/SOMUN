@@ -1259,6 +1259,14 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .es-ctry input{flex:1;min-width:0}
 #es-ctry-fl .es-flag{width:32px;height:24px}
 .es-sg .ev3-doc{margin-top:14px}
+.es-add{margin-top:12px}
+.ea-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:min(52vh,460px);overflow:auto}
+.ea-list li{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #EEEEF5}
+.ea-list .ds-pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.ea-list .ds-pn small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-in{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#1E8A52}
+.ea-none{justify-content:center;color:var(--mute);font-style:italic;border:0!important}
+#ea-q{width:100%}
 .es-kit-ed{margin-left:auto;color:#fff;border-color:rgba(255,255,255,.35)}
 .es-ring-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);color:var(--or)}
 @media(max-width:520px){.es .ds-steps{grid-template-columns:1fr}.es .ds-steps label{font-size:14px}}
@@ -4936,6 +4944,7 @@ function esSpace(e){
   /* Participant·e·s */
   const ppl=Array.isArray(parts)?[...parts].sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr")):null;
   const team=`<section class="ds-card ds-team" id="es-team-${sid(k)}"><h2 class="ds-h">${agIco("users",20)}${t(ed?"es_team_all":"es_team")}${ppl&&ppl.length?`<span class="ds-count">${esc(tn("es_n",ppl.length))}</span>`:""}</h2>
+    ${canAddPart(e)?`<button class="btn sm es-add" onclick="evAddOpen(${id})">${agIco("users",15)}+ ${t("ea_btn")}</button>`:""}
     ${ppl===null?`<p class="ds-empty">${t(k in ES.info?"ds_team_hidden":"loading")}</p>`:ppl.length?`<ul class="ds-people">${ppl.map(m=>{const tr=e.type==="Training",ch=m.assign_role==="chair",asg=tr&&(ch||m.assign_country);
       return `<li${ch?' class="head"':""}><span class="ds-av" aria-hidden="true">${asg&&!ch&&/^[A-Z]{2}$/.test(m.assign_country||"")?unFlag(m.assign_country,"es-av-flag"):esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}${S.user&&m.user_id===S.user.id||(ES_DEMO&&m.user_id==="u-me")?` <small>(${t("ds_you")})</small>`:""}</b>${asg?`<small>${ch?"":esc(unName(m.assign_country))}${m.assign_committee?(ch?"":" · ")+esc(T(m.assign_committee)):""}</small>`:tr?`<small class="es-noasg">${t("es_noasg")}</small>`:""}</span>
       ${ch?`<span class="ds-tag">${agIco("star",13,2)}Chair</span>`:""}${tr&&ed?`<button class="btn ghost xs" onclick="esAssign(${id},'${sid(m.user_id)}')">${asg?t("es_asg_edit"):t("es_asg")}</button>`:""}</li>`}).join("")}</ul>`:`<p class="ds-empty">${t("es_team_none")}</p>`}</section>`;
@@ -5197,6 +5206,55 @@ Object.assign(I18N.en,{nf_t:"Notifications",nf_aria_n:"Notifications: {n} unread
   nf_new_event:"New event: {e}",nf_selected:"You're selected: {e}",nf_selected_s:"Open the event to see the meeting point and what to bring.",nf_conf_s:"Your delegation area is open.",
   nf_assign:"Your assignment for {e}",nf_head:"You're head delegate: {e}",nf_msg:"New message from {n}",nf_msg_head:"Question from {n}",nf_ann:"Announcement: {e}",
   nf_sql:"Automatic notifications aren't enabled yet: a Board member must run notifications.sql in Supabase."});
+
+/* Bureau (et respos Training pour un training) : ajouter un membre à un événement sans qu'il se soit inscrit.
+   La personne est inscrite et confirmée directement (fonction somun_add_participant, add-participants.sql). */
+const canAddPart=e=>Boolean(e)&&!e.conference_id&&(ES_DEMO?ES.role==="bureau":isStaff()||(e.type==="Training"&&isTrainingLead()));
+const EVADD_DEMO=[["u-me","Lina","Haddad"],["u2","Camille","Martin"],["u7","Nora","Petit"],["u8","Yanis","Cherif"],["u9","Emma","Rousseau"],["u10","Adam","Lefèvre"]];
+const evAddMembers=()=>ES_DEMO?EVADD_DEMO.map(([id,prenom,nom])=>({id,prenom,nom,email:""})):(D.members||[]);
+const evNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function evAddTaken(eid){
+  const k=String(eid),m={};
+  if(regList.event===k)(regList.rows||[]).forEach(r=>m[r.user_id]=r.status);
+  (ES.parts[k]||[]).forEach(p=>m[p.user_id]="confirmed");
+  return m;
+}
+async function evAddOpen(eid){
+  const e=D.events.find(x=>String(x.id)===String(eid));if(!canAddPart(e))return;
+  if(!ES_DEMO&&!(D.members||[]).length)await loadAdmin();
+  openSheet(`<h3>${esc(t("ea_t",{e:T(e.title)}))}</h3><p class="cf-sheet-note">${t("ea_note")}</p>
+   <input id="ea-q" type="search" autocomplete="off" placeholder="${esc(t("ea_ph"))}" oninput="evAddList('${sid(eid)}')" aria-label="${esc(t("ea_ph"))}">
+   <ul class="ea-list" id="ea-list"></ul>
+   <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeSheet()">${t("cf_close")}</button>`);
+  evAddList(eid);setTimeout(()=>{const q=document.getElementById("ea-q");if(q)q.focus()},250);
+}
+function evAddList(eid){
+  const box=document.getElementById("ea-list");if(!box)return;
+  const q=evNorm((document.getElementById("ea-q")||{}).value),tk=evAddTaken(eid);
+  const list=evAddMembers().filter(m=>!q||evNorm(`${m.prenom} ${m.nom} ${m.email}`).includes(q))
+    .sort((a,b)=>(tk[a.id]?1:0)-(tk[b.id]?1:0)||`${a.prenom} ${a.nom}`.localeCompare(`${b.prenom} ${b.nom}`,"fr")).slice(0,60);
+  box.innerHTML=list.length?list.map(m=>{const nm=`${m.prenom||""} ${m.nom||""}`.trim()||m.email||"?",st=tk[m.id];
+    return `<li><span class="ds-av" aria-hidden="true">${esc(dsInit(nm))}</span><span class="ds-pn"><b>${esc(nm)}</b>${m.email?`<small>${esc(m.email)}</small>`:""}</span>
+      ${st==="confirmed"?`<span class="ea-in">${agIco("check",14,2.6)}${t("ea_in")}</span>`:`<button class="btn sm" onclick="evAdd('${sid(eid)}','${sid(m.id)}',this)">${st==="pending"?t("ea_confirm"):"+ "+t("ea_add")}</button>`}</li>`}).join("")
+    :`<li class="ea-none">${t("ea_none")}</li>`;
+}
+async function evAdd(eid,uid,btn){
+  const k=String(eid);
+  if(ES_DEMO){const m=EVADD_DEMO.find(x=>x[0]===uid);(ES.parts[k]=ES.parts[k]||[]).push({user_id:uid,name:`${m[1]} ${m[2]}`});evAddList(eid);toast(t("t_ok"));return render(true)}
+  const id=(D.events.find(x=>String(x.id)===k)||{}).id;
+  await withBusy(btn,async()=>{
+    const {error}=await sb.rpc("somun_add_participant",{eid:id,uid});
+    if(error)return toast(/somun_add_participant|function/i.test(error.message||"")?t("ea_sql"):errMsg(error));
+    await Promise.all([loadRegistrants(),typeof loadTaken==="function"?loadTaken():null,k in ES.info?esLoad(id,true):null]);
+    evAddList(eid);render(true);toast(t("t_ok"));
+  });
+}
+Object.assign(I18N.fr,{ea_btn:"Ajouter un membre",ea_t:"Ajouter des participant·e·s : {e}",ea_note:"La personne est inscrite et confirmée directement, même sans s'être inscrite. Elle reçoit une notification.",
+  ea_ph:"Chercher un membre (nom, prénom, e-mail)",ea_add:"Ajouter",ea_confirm:"Confirmer",ea_in:"Inscrit·e",ea_none:"Aucun membre ne correspond.",
+  ea_sql:"Ajout impossible : un membre du Bureau doit d'abord lancer add-participants.sql dans Supabase."});
+Object.assign(I18N.en,{ea_btn:"Add a member",ea_t:"Add participants: {e}",ea_note:"The person is registered and confirmed straight away, even without signing up. They get a notification.",
+  ea_ph:"Search a member (name, email)",ea_add:"Add",ea_confirm:"Confirm",ea_in:"Registered",ea_none:"No member matches.",
+  ea_sql:"Can't add: a Board member must first run add-participants.sql in Supabase."});
 
 /* --- Aperçu avec données fictives (?apercu=delegation) --- */
 function dsDemoInit(){
@@ -6012,7 +6070,7 @@ const stLabel=s=>s==="confirmed"?t("st_confirmed"):t("st_pending");
 function registrantsBlock(e){
   if(regList.event!==String(e.id))return `<h2>${t("registrants")}</h2>${loadingBox()}`;
   const rows=registrantRows();
-  return `<h2>${t("registrants")} (${rows.length}) ${rows.length?`<button onclick="exportCSV(${idArg(e.id)})">⬇ ${t("export_csv")}</button>`:""}</h2>
+  return `<h2>${t("registrants")} (${rows.length}) ${rows.length?`<button onclick="exportCSV(${idArg(e.id)})">⬇ ${t("export_csv")}</button>`:""}${canAddPart(e)?` <button class="btn sm" onclick="evAddOpen(${idArg(e.id)})">+ ${t("ea_btn")}</button>`:""}</h2>
   ${rows.length?`<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>${t("col_ln")}</th><th>${t("col_fn")}</th><th>${t("col_mail")}</th><th>${t("col_member")}</th><th>${t("col_status")}</th>${isStaff()?"<th></th>":""}</tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${esc(protectProperNames(r.nom))}</td><td>${esc(protectProperNames(r.prenom))}</td><td>${esc(r.email)}</td><td>${r.paid?t("yes"):t("no")}</td><td><span class="tag ${r.status==="confirmed"?"free":"paid"}">${stLabel(r.status)}</span></td>${isStaff()?`<td>${r.status==="pending"?`<button class="btn sm" onclick="confirmRegistration(${idArg(e.id)},'${sid(r.uid)}',this)">${t("validate")}</button>`:""}</td>`:""}</tr>`).join("")}
   </tbody></table></div>`:`<div class="card empty">${t("no_registrants")}</div>`}`;
