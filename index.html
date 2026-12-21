@@ -1202,18 +1202,43 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-mine{min-width:0}
 .ds+.ds{margin-top:26px}
 .ds-hero{position:relative;overflow:hidden}
-.ds-hero::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;background:var(--globe) center/contain no-repeat;opacity:.13;pointer-events:none}
-.ds-hero>*{position:relative;z-index:1}
-.ds-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ds-hero{isolation:isolate;padding:0!important;background:radial-gradient(120% 140% at 100% 0%,#1b1b8f 0%,var(--marine) 55%)}
+.ds-hero::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;background:var(--globe) center/contain no-repeat;opacity:.13;pointer-events:none;z-index:1}
+.ds-hero.has-ph::after{display:none}
+.ds-hero-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transform-origin:70% 40%;animation:dsKen 28s ease-in-out infinite alternate}
+.ds-hero.has-ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(2,2,89,.96) 0%,rgba(2,2,89,.8) 40%,rgba(2,2,89,.38) 100%),linear-gradient(0deg,rgba(2,2,89,.9) 0%,rgba(2,2,89,0) 45%)}
+@keyframes dsKen{from{transform:scale(1.04)}to{transform:scale(1.14) translate(-1.5%,1%)}}
+.ds-hero-in{position:relative;z-index:2;padding:26px 22px}
+@media(min-width:720px){.ds-hero-in{padding:34px 34px 30px}}
+.ds-hero-main{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 24px;flex-wrap:wrap}
+.ds-hero-id{min-width:0;flex:1 1 320px}
+.ds-live{flex:none;padding:12px 16px 12px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ds-live-l{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
+.ds-live-n{display:flex;gap:6px;margin-top:6px}
+.ds-live-n>div{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:8px 6px 6px;border-radius:14px;background:rgba(2,2,89,.45)}
+.ds-live-n b{font:800 30px/1 var(--f-titre);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ds-live-n b.tick{animation:dsTick .5s var(--fx)}
+.ds-live-n small{margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.7)}
+@keyframes dsTick{0%{transform:translateY(-35%);opacity:0}100%{transform:none;opacity:1}}
 .ds-cd{display:inline-flex;align-items:center;padding:6px 14px;border-radius:99px;background:var(--or);color:var(--marine);font:800 15px/1 var(--f-titre);letter-spacing:-.01em}
 .ds-cd.now{background:#2BB673;color:#fff}
 .ds-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .ds-chips .cf-assign{margin-top:0}
 .ds-chip,.ds-chip-head{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:13.5px}
 .ds-chip-head{background:var(--or);color:var(--marine)}
-.ds-prep{margin-top:20px;padding:16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.ds-prep-h{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
-.ds-prep-h span{color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.ds-prep{margin-top:20px;padding:16px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ds-prep-h{display:flex;align-items:center;gap:14px}
+.ds-ring{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center}
+.ds-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ds-ring circle{fill:none;stroke-width:5}
+.ds-ring .bg{stroke:rgba(255,255,255,.15)}
+.ds-ring .fg{stroke:var(--or);stroke-linecap:round;transition:stroke-dashoffset .8s var(--fx)}
+.ds-prep.all .ds-ring .fg{stroke:#2BB673}
+.ds-ring b{position:relative;font:800 13px/1 var(--f-titre);color:#fff}
+.ds-prep-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ds-prep-t b{font:800 18px/1.2 var(--f-titre);color:#fff}
+.ds-prep.all .ds-prep-t b{color:#7BE3AE}
+.ds-prep-t small{font-size:12.5px;color:rgba(255,255,255,.62)}
 .ds-bar{margin-top:10px;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .ds-bar i{display:block;height:100%;border-radius:inherit;background:var(--or);transition:width .5s var(--fx)}
 .ds-card .ds-bar{background:#ECECF5}.ds-card .ds-bar i{background:#2BB673}
@@ -1352,6 +1377,84 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .cf-sheet-h{margin:22px 0 2px;font:800 17px/1.2 var(--f-titre);color:var(--marine)}
 .ds-dot{position:relative}
 .ds-dot::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 2px #fff}
+
+.ds-prep-hint.dark{color:var(--mute);margin-top:12px}
+.ds-card{transition:transform .3s var(--fx),box-shadow .3s var(--fx)}
+@media(hover:hover){.ds-card:not(.ds-treso):hover{transform:translateY(-3px);box-shadow:0 18px 40px -26px rgba(2,2,89,.38)}}
+.ds-jump a,.ds-steps label,.ds-copy,.ds-star,.ds-sugg button,.ds-tog button{transition:transform .15s var(--fx),background .2s,border-color .2s,color .2s}
+.ds-jump a:active,.ds-steps label:active,.ds-copy:active,.ds-star:active,.ds-sugg button:active,.ds-tog button:active{transform:scale(.95)}
+.ds-anim .ds-hero{animation:dsUp .7s var(--fx) both}
+.ds-anim .ds-card{animation:dsUp .7s var(--fx) both;animation-delay:.12s}
+.ds-anim .ds-col+.ds-col .ds-card{animation-delay:.2s}
+.ds-anim .ds-col .ds-card+.ds-card{animation-delay:.28s}
+.ds-anim .ds-col .ds-card+.ds-card+.ds-card{animation-delay:.36s}
+.ds-anim>.ds-trip{animation-delay:.42s}
+.ds-anim .ds-hero-id>*,.ds-anim .ds-live,.ds-anim .ds-prep,.ds-anim .ds-jump{animation:dsUp .7s var(--fx) both}
+.ds-anim .ds-hero-id>:nth-child(2){animation-delay:.06s}.ds-anim .ds-hero-id>:nth-child(3){animation-delay:.12s}.ds-anim .ds-hero-id>:nth-child(4){animation-delay:.18s}
+.ds-anim .ds-live{animation-delay:.2s}.ds-anim .ds-prep{animation-delay:.26s}.ds-anim .ds-jump{animation-delay:.32s}
+@keyframes dsUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ds-paybar{margin-top:12px}
+.ds-paybar p{margin:6px 0 0;display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mute)}
+.ds-paybar b{color:var(--marine)}
+.ds-detail{margin-top:10px}
+.ds-detail summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--bleu);width:max-content}
+.ds-detail ul{list-style:none;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F5F5FB}
+.ds-detail li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px;color:var(--marine)}
+.ds-detail li.adj{color:#14794A}
+.ds-pill{flex:none;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:700;background:#FBE9EB;color:var(--rouge)}
+.st-pending .ds-pill{background:#FFF3CC;color:#7A5B00}.st-validated .ds-pill{background:#DFF5EA;color:#14794A}
+.ds-tr-badge{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#EEF0FF;color:var(--bleu);font:700 12px/1.2 var(--f-texte);letter-spacing:0}
+.ds-kpis{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ds-kpi{padding:12px;border-radius:16px;background:#F5F5FB;min-width:0}
+.ds-kpi small{display:block;font-size:12px;color:var(--mute)}
+.ds-kpi b{display:block;margin-top:4px;font:800 clamp(18px,4.4vw,24px)/1.1 var(--f-titre);color:var(--marine);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-kpi.ok{background:#E9F8F0}.ds-kpi.ok b{color:#14794A}
+.ds-kpi.due{background:#FDF0F1}.ds-kpi.due b{color:var(--rouge)}
+.ds-bar.big{height:10px;margin-top:12px}
+.ds-grid-ed{margin-top:16px;border:1px solid #E6E6F0;border-radius:18px;padding:0 14px}
+.ds-grid-ed summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;font-weight:700;color:var(--marine)}
+.ds-grid-ed summary::-webkit-details-marker{display:none}
+.ds-grid-ed summary span{display:inline-flex;align-items:center;gap:8px}
+.ds-grid-ed summary b{font:800 18px/1 var(--f-titre)}
+.ds-grid-ed[open]{padding-bottom:14px}
+.ds-grid-ed .ds-sub{margin-top:0}
+.ds-gl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ds-gl li{display:flex;align-items:center;gap:8px}
+.ds-gl li>input{flex:1;min-width:0;min-height:42px}
+.ds-eur{position:relative;flex:none;width:118px}
+.ds-eur input{width:100%;min-height:42px;padding-right:28px;text-align:right;font-variant-numeric:tabular-nums}
+.ds-eur i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);pointer-events:none}
+.ds-gl .ds-x{margin:0}
+.ds-sugg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.ds-sugg button{min-height:34px;padding:5px 12px;border-radius:99px;border:1px dashed #B9BCE0;background:#fff;color:var(--bleu);font:600 13px/1 var(--f-texte);cursor:pointer}
+.ds-sugg button:hover{border-style:solid;background:#F3F4FF}
+.ds-h3{margin:20px 0 0;font:800 16px/1.2 var(--f-titre);color:var(--marine)}
+.ds-h3::before{display:none}
+.ds-tl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+@media(min-width:900px){.ds-tl{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-treso .ds-grid-ed{max-width:640px}}
+.ds-tl>li{padding:12px;border-radius:18px;border:1px solid #E6E6F0;background:#fff;transition:background .4s,border-color .4s}
+.ds-tl>li.st-validated{border-color:#BFE8D3;background:#FAFEFC}
+.ds-tl>li.flash{animation:dsSaved 1.2s var(--fx)}
+@keyframes dsSaved{0%{box-shadow:0 0 0 0 rgba(43,182,115,0)}30%{box-shadow:0 0 0 4px rgba(43,182,115,.35)}100%{box-shadow:0 0 0 0 rgba(43,182,115,0)}}
+.ds-tl-top{display:flex;align-items:center;gap:10px}
+.ds-tl-top .ds-av{width:36px;height:36px;font-size:12.5px}
+.ds-tl-due b{font:800 20px/1 var(--f-titre);color:var(--marine);font-variant-numeric:tabular-nums}
+.ds-pill-sel{width:auto!important;min-height:34px!important;padding:4px 26px 4px 10px!important;font-size:12.5px!important;font-weight:700;border-radius:99px!important;flex:none}
+.st-due .ds-pill-sel{background-color:#FBE9EB;color:var(--rouge);border-color:#F2C4CA}
+.st-pending .ds-pill-sel{background-color:#FFF3CC;color:#7A5B00;border-color:#F1DE8A}
+.st-validated .ds-pill-sel{background-color:#DFF5EA;color:#14794A;border-color:#9ED9BC}
+.ds-tog{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ds-tog button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid #E0E0EC;background:#fff;color:var(--mute);font:600 13px/1 var(--f-texte);cursor:pointer;text-decoration:line-through;text-decoration-color:rgba(88,91,125,.5)}
+.ds-tog button small{font-weight:500;opacity:.8}
+.ds-tog button.on{background:#EEF0FF;border-color:#C9CDF5;color:var(--bleu);text-decoration:none}
+.ds-tl-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ds-tl-f label{display:flex;flex-direction:column;gap:3px;margin:0;width:110px}
+.ds-tl-f label.grow{flex:1 1 160px;width:auto}
+.ds-tl-f span{font-size:11.5px;color:var(--mute);font-weight:600}
+.ds-tl-f input{min-height:38px;padding:6px 10px;font-size:14px}
+@media(max-width:520px){.ds-tl-top{flex-wrap:wrap}.ds-tl-top .ds-pn{flex:1 1 40%}.ds-tl-f label{flex:1 1 40%;width:auto}.ds-live{width:100%}.ds-live-n>div{flex:1}}
+@media(max-width:520px){.ds-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ds-steps label{width:100%;min-height:44px;font-size:13px;line-height:1.2;padding:6px 10px 6px 6px}.ds-prep-t small{display:none}}
+@media(prefers-reduced-motion:reduce){.ds-anim *,.ds-anim,.ds-hero-ph,.ds-live-n b.tick,.ds-tl>li.flash{animation:none!important}.ds-card{transition:none}}
 .cf-staff{margin-top:16px;padding-top:14px;display:flex;flex-wrap:wrap;gap:6px}
 .cf-past{margin-top:22px}
 .cf-past .cf-list{margin:0 12px 4px}
@@ -4307,7 +4410,17 @@ Object.assign(I18N.fr,{
   ds_demo_t:"Aperçu : action non enregistrée.",ds_sql:"Les nouveautés de l'espace délégation (annonces, paiement, questions) attendent le fichier espace-delegation.sql dans Supabase.",
   ds_f_wa:"Lien du groupe WhatsApp",ds_f_pay_amount:"Montant par délégué·e (€)",ds_f_pay_deadline:"Date limite de paiement",ds_f_holder:"Titulaire du compte",
   ds_f_iban:"IBAN",ds_f_bic:"BIC",ds_f_pay_note:"Précisions sur le paiement (ce qui est compris, remboursement…)",ds_f_pay_h:"Paiement",
-  ds_e_iban:"IBAN invalide : vérifie les caractères.",ds_ago_now:"à l'instant",ds_amount_ph:"Montant (€)",ds_amount_lbl:"Montant dû par {n}"
+  ds_e_iban:"IBAN invalide : vérifie les caractères.",ds_ago_now:"à l'instant",ds_amount_ph:"Montant (€)",ds_amount_lbl:"Montant dû par {n}",
+  ds_cd_d:"jours",ds_cd_h:"heures",ds_cd_m:"min",ds_cd_lbl:"Avant le départ",ds_ready:"Prêt·e pour le départ !",
+  ds_tr:"Trésorerie",ds_tr_only:"Réservé aux trésoriers",ds_tr_expected:"Attendu",ds_tr_got:"Encaissé",ds_tr_left:"Reste à encaisser",
+  ds_tr_grid:"Grille tarifaire",ds_tr_grid_d:"Les postes de dépense de la conférence. Pour chaque délégué·e, décoche ce qui ne le concerne pas (par exemple le logement).",
+  ds_tr_item:"Poste",ds_tr_amount:"Montant",ds_tr_add:"Ajouter un poste",ds_tr_rm:"Retirer le poste {n}",ds_tr_save:"Enregistrer la grille",ds_tr_saved:"Grille enregistrée.",
+  ds_tr_total:"Total par délégué·e",ds_tr_sugg:"Suggestions",ds_tr_people:"Par délégué·e",ds_tr_adj:"Ajustement (€)",ds_tr_adj_note:"Motif de l'ajustement",
+  ds_tr_paid:"Reçu (€)",ds_tr_due:"Dû",ds_tr_rest:"reste {a}",ds_tr_ok_auto:"Le statut passe à « validé » quand le reçu atteint le montant dû.",
+  ds_tr_view:"Le suivi des paiements est géré par les trésoriers.",ds_tr_nogrid:"Ajoute au moins un poste pour calculer les montants.",
+  ds_tr_inc:"Compris : {n}",ds_tr_exc:"Non compris : {n}",ds_saved:"Enregistré",ds_demo_tr:"Trésorier·e",
+  ds_pay_detail:"Détail",ds_pay_adj:"Ajustement",ds_pay_got:"Déjà reçu",ds_pay_rest:"Reste à payer",
+  ds_s_reg:"Inscription à la conférence",ds_s_train:"Transport aller-retour",ds_s_hotel:"Logement",ds_s_food:"Repas",ds_s_social:"Soirée de gala"
 });
 Object.assign(I18N.en,{
   ds_nav_ann:"News",ds_nav_pay:"Payment",ds_nav_trip:"Travel",ds_nav_team:"Delegation",ds_nav_ask:"Questions",
@@ -4339,11 +4452,21 @@ Object.assign(I18N.en,{
   ds_demo_t:"Preview: action not saved.",ds_sql:"The new delegation area features (news, payment, questions) need espace-delegation.sql to be run in Supabase.",
   ds_f_wa:"WhatsApp group link",ds_f_pay_amount:"Amount per delegate (€)",ds_f_pay_deadline:"Payment deadline",ds_f_holder:"Account holder",
   ds_f_iban:"IBAN",ds_f_bic:"BIC",ds_f_pay_note:"Payment details (what's included, refunds…)",ds_f_pay_h:"Payment",
-  ds_e_iban:"Invalid IBAN: check the characters.",ds_ago_now:"just now",ds_amount_ph:"Amount (€)",ds_amount_lbl:"Amount owed by {n}"
+  ds_e_iban:"Invalid IBAN: check the characters.",ds_ago_now:"just now",ds_amount_ph:"Amount (€)",ds_amount_lbl:"Amount owed by {n}",
+  ds_cd_d:"days",ds_cd_h:"hours",ds_cd_m:"min",ds_cd_lbl:"Until departure",ds_ready:"Ready to go!",
+  ds_tr:"Treasury",ds_tr_only:"Treasurers only",ds_tr_expected:"Expected",ds_tr_got:"Received",ds_tr_left:"Still to collect",
+  ds_tr_grid:"Price list",ds_tr_grid_d:"The conference's cost items. For each delegate, untick what doesn't apply (accommodation, for example).",
+  ds_tr_item:"Item",ds_tr_amount:"Amount",ds_tr_add:"Add an item",ds_tr_rm:"Remove item {n}",ds_tr_save:"Save the price list",ds_tr_saved:"Price list saved.",
+  ds_tr_total:"Total per delegate",ds_tr_sugg:"Suggestions",ds_tr_people:"Per delegate",ds_tr_adj:"Adjustment (€)",ds_tr_adj_note:"Reason for the adjustment",
+  ds_tr_paid:"Received (€)",ds_tr_due:"Owed",ds_tr_rest:"{a} left",ds_tr_ok_auto:"The status switches to “confirmed” once the amount received covers what's owed.",
+  ds_tr_view:"Payment tracking is handled by the treasurers.",ds_tr_nogrid:"Add at least one item to work out the amounts.",
+  ds_tr_inc:"Included: {n}",ds_tr_exc:"Not included: {n}",ds_saved:"Saved",ds_demo_tr:"Treasurer",
+  ds_pay_detail:"Breakdown",ds_pay_adj:"Adjustment",ds_pay_got:"Already received",ds_pay_rest:"Left to pay",
+  ds_s_reg:"Conference registration",ds_s_train:"Return travel",ds_s_hotel:"Accommodation",ds_s_food:"Meals",ds_s_social:"Gala night"
 });
 
 /* État : annonces, messages et liste de la délégation (chargés avec les conférences) */
-let CFX={ann:[],msg:[],team:[],ok:{ann:false,msg:false,team:false,cols:false,logi:false},open:null,thread:{},seen:null};
+let CFX={seenAnim:{},grid:{},ann:[],msg:[],team:[],ok:{ann:false,msg:false,team:false,cols:false,logi:false},open:null,thread:{},seen:null};
 const DS_DEMO=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="delegation"}catch(e){return false}})();
 let DSD=null; /* données fictives de l'aperçu */
 
@@ -4391,6 +4514,12 @@ function dsBadge(){
   });
 }
 
+
+/* Temps restant avant le départ (8 h, heure locale, le premier jour) */
+function dsLeft(day){const ms=Math.max(0,new Date(day+"T08:00:00")-Date.now()),m=Math.floor(ms/6e4);return {d:Math.floor(m/1440),h:Math.floor(m%1440/60),m:m%60}}
+function dsTick(){document.querySelectorAll(".ds-live[data-ds-at]").forEach(el=>{const v=dsLeft(el.dataset.dsAt);
+  el.querySelectorAll("b[data-u]").forEach(b=>{const k=b.dataset.u,x=k==="d"?String(v.d):String(v[k]).padStart(2,"0");if(b.textContent!==x){b.textContent=x;b.classList.remove("tick");void b.offsetWidth;b.classList.add("tick")}})})}
+setInterval(dsTick,15000);
 const dsMoney=v=>{const n=Number(v);if(!isFinite(n)||v===null||v==="")return "";return n.toLocaleString(loc(),{style:"currency",currency:"EUR",maximumFractionDigits:n%1?2:0})};
 const dsIban=s=>String(s||"").replace(/\s+/g,"").toUpperCase().replace(/(.{4})/g,"$1 ").trim();
 const dsIbanOk=s=>{const x=String(s||"").replace(/\s+/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(x))return false;
@@ -4430,7 +4559,8 @@ function dsCtx(c,role){
   }
   /* Le Bureau voit aussi les paiements de chacun */
   const pays=isStaff()?CF.deleg.filter(d=>String(d.conference_id)===cid):[];
-  return {c,role:role||(me.is_head?"head":"delegate"),uid,me,L,team,pays,
+  const r=role||(me.is_head?"head":"delegate");
+  return {c,role:r,treso:r==="bureau"&&dsIsTreasurer(),uid,me,L,team,pays,
     ann:CFX.ann.filter(a=>String(a.conference_id)===cid),msgs:CFX.msg.filter(m=>String(m.conference_id)===cid),
     ok:CFX.ok,demo:false,seen:dsSeenAt(cid)};
 }
@@ -4438,10 +4568,13 @@ function dsCtx(c,role){
 function dsSpace(c,X){
   const cid=sid(c.id),p=cfParts(c),L=X.L||{},me=X.me||{},bureau=X.role==="bureau",head=X.role==="head",lead=bureau||head;
   const headM=X.team.find(m=>m.is_head);
-  /* Compte à rebours jusqu'au premier jour */
+  /* Compte à rebours en direct jusqu'au départ (8 h le premier jour) */
   const s=cfDay(c.start_date),e=cfDay(c.end_date)||s;let cd="";
   if(s){const n=Math.round((dd(s)-dd(todayStr()))/864e5);
-    cd=n>0?`<span class="ds-cd" title="${esc(t("ds_days_sr",{n}))}"><b>${esc(t("ds_days",{n}))}</b></span>`:(todayStr()<=e?`<span class="ds-cd now"><b>${esc(n===0?t("ds_today"):t("ds_now"))}</b></span>`:"")}
+    if(n>0){const v=dsLeft(s);cd=`<div class="ds-live" data-ds-at="${esc(s)}" role="timer" aria-label="${esc(t("ds_days_sr",{n}))}"><span class="ds-live-l">${t("ds_cd_lbl")}</span><div class="ds-live-n">${[["d",v.d,"ds_cd_d"],["h",v.h,"ds_cd_h"],["m",v.m,"ds_cd_m"]].map(([k,x,l])=>`<div><b data-u="${k}">${k==="d"?x:String(x).padStart(2,"0")}</b><small>${t(l)}</small></div>`).join("")}</div></div>`}
+    else if(todayStr()<=e)cd=`<span class="ds-cd now"><b>${esc(n===0?t("ds_today"):t("ds_now"))}</b></span>`}
+  const photo=cfPhotosOf(c)[0]||"";
+  const anim=!CFX.seenAnim[cid+X.role];if(anim)setTimeout(()=>{CFX.seenAnim[cid+X.role]=1},1200);
   const chips=[me.assignment&&!bureau?`<span class="cf-assign">${esc(T(me.assignment))}</span>`:"",
     head?`<span class="ds-chip-head">${agIco("star",14,2)}${t("ds_head_you")}</span>`:(!bureau&&headM?`<span class="ds-chip">${agIco("star",14,2)}${esc(t("ds_head_is",{n:headM.name}))}</span>`:"")].join("");
 
@@ -4490,19 +4623,25 @@ function dsSpace(c,X){
   const prep=bureau?"":dsPrep(X);
   const nav=[[`ds-ann-${cid}`,"bell","ds_nav_ann",annHTML],[`ds-pay-${cid}`,"euro","ds_nav_pay",pay],[`ds-trip-${cid}`,"right","ds_nav_trip",1],[`ds-ask-${cid}`,"chat","ds_nav_ask",askHTML],[`ds-team-${cid}`,"users","ds_nav_team",teamHTML]].filter(x=>x[3]);
   setTimeout(()=>{if(!bureau&&!X.demo)dsMarkSeen(c.id)},1500);
-  return `<article class="ds" aria-labelledby="dsh-${cid}">
-   <div class="cf-me ds-hero">
-    <div class="ds-hero-top"><p class="cf-me-k">${bureau?agIco("users",16,2.2)+t("ds_staff_k"):agIco("check",16,2.6)+t("cf_in")}</p>${cd}</div>
-    <h2 class="cf-me-h" id="dsh-${cid}">${esc(T(c.name))}</h2>
-    <p class="cf-me-when">${p?`<span>${agIco("calplus",16)}${esc(agCap(p.long))}</span>`:""}${c.city?`<span>${agIco("pin",16)}${esc(T(c.city))}</span>`:""}</p>
-    ${chips?`<div class="ds-chips">${chips}</div>`:""}
-    ${prep}
-    <nav class="ds-jump" aria-label="${esc(T(c.name))}">${nav.map(([id,i,l])=>`<a href="#${id}" onclick="event.preventDefault();dsJump('${id}')">${agIco(i,16)}${t(l)}${l==="ds_nav_ann"&&nNew?`<i class="ds-jdot" aria-hidden="true"></i>`:""}</a>`).join("")}
-     ${bureau&&!X.demo?`<button class="ds-close" onclick="dsOpen(null)">${agIco("x",16)}${t("ds_close")}</button>`:""}</nav>
+  return `<article class="ds${anim?" ds-anim":""}" aria-labelledby="dsh-${cid}">
+   <div class="cf-me ds-hero${photo?" has-ph":""}">
+    ${photo?`<img class="ds-hero-ph" src="${esc(photo)}" alt="" decoding="async" onerror="this.parentNode.classList.remove('has-ph');this.remove()">`:""}
+    <div class="ds-hero-in">
+     <div class="ds-hero-main"><div class="ds-hero-id">
+      <p class="cf-me-k">${bureau?agIco("users",16,2.2)+t(X.treso?"ds_tr":"ds_staff_k"):agIco("check",16,2.6)+t("cf_in")}</p>
+      <h2 class="cf-me-h" id="dsh-${cid}">${esc(T(c.name))}</h2>
+      <p class="cf-me-when">${p?`<span>${agIco("calplus",16)}${esc(agCap(p.long))}</span>`:""}${c.city?`<span>${agIco("pin",16)}${esc(T(c.city))}</span>`:""}</p>
+      ${chips?`<div class="ds-chips">${chips}</div>`:""}
+     </div>${cd}</div>
+     ${prep}
+     <nav class="ds-jump" aria-label="${esc(T(c.name))}">${nav.map(([id,i,l])=>`<a href="#${id}" onclick="event.preventDefault();dsJump('${id}')">${agIco(i,16)}${t(l)}${l==="ds_nav_ann"&&nNew?`<i class="ds-jdot" aria-hidden="true"></i>`:""}</a>`).join("")}
+      ${bureau&&!X.demo?`<button class="ds-close" onclick="dsOpen(null)">${agIco("x",16)}${t("ds_close")}</button>`:""}</nav>
+    </div>
    </div>
+   ${X.treso?pay:""}
    <div class="ds-grid">
     <div class="ds-col">${annHTML}${askHTML}</div>
-    <div class="ds-col">${pay}${waHTML}${teamHTML}</div>
+    <div class="ds-col">${X.treso?"":pay}${waHTML}${teamHTML}</div>
    </div>
    ${tripHTML}
   </article>`;
@@ -4518,41 +4657,140 @@ function dsPrep(X){
   if(cfUrl(L.mymun_url))steps.push(["reg",t("ds_st_reg"),Boolean(saved.reg),false]);
   if(cfUrl(L.handbook_url))steps.push(["hb",t("ds_st_hb"),Boolean(saved.hb),false]);
   steps.push(["pp",t("ds_st_pp"),Boolean(saved.pp),false]);
-  const done=steps.filter(s=>s[2]).length,pct=Math.round(done/steps.length*100);
-  return `<div class="ds-prep"><div class="ds-prep-h"><b>${t("ds_prep")}</b><span>${esc(t("ds_prep_n",{a:done,b:steps.length}))}</span></div>
-   <div class="ds-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}" aria-label="${esc(t("ds_prep"))}"><i style="width:${pct}%"></i></div>
-   <ul class="ds-steps">${steps.map(([k,l,on,auto])=>`<li><label class="${on?"on":""}${auto?" auto":""}"><input type="checkbox" ${on?"checked":""} ${auto?"disabled":""} onchange="dsPrepSet('${cid}','${sid(X.uid)}','${k}',this.checked)"><span class="ds-box" aria-hidden="true">${agIco("check",13,3)}</span>${esc(l)}</label></li>`).join("")}</ul>
-   <p class="ds-prep-hint">${t("ds_prep_hint")}</p></div>`;
+  const done=steps.filter(s=>s[2]).length,pct=Math.round(done/steps.length*100),all=done===steps.length;
+  const R=22,C=2*Math.PI*R;
+  return `<div class="ds-prep${all?" all":""}"><div class="ds-prep-h">
+    <span class="ds-ring" role="img" aria-label="${esc(t("ds_prep")+" : "+t("ds_prep_n",{a:done,b:steps.length}))}"><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="${R}" class="bg"/><circle cx="26" cy="26" r="${R}" class="fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pct/100)).toFixed(1)}"/></svg><b>${pct}%</b></span>
+    <span class="ds-prep-t"><b>${all?t("ds_ready"):t("ds_prep")}</b><small>${esc(t("ds_prep_n",{a:done,b:steps.length}))} · ${t("ds_prep_hint")}</small></span></div>
+   <ul class="ds-steps">${steps.map(([k,l,on,auto])=>`<li><label class="${on?"on":""}${auto?" auto":""}"><input type="checkbox" ${on?"checked":""} ${auto?"disabled":""} onchange="dsPrepSet('${cid}','${sid(X.uid)}','${k}',this.checked)"><span class="ds-box" aria-hidden="true">${agIco("check",13,3)}</span>${esc(l)}</label></li>`).join("")}</ul></div>`;
 }
+/* --- Argent : grille tarifaire de la conférence, montant de chacun, sommes reçues --- */
 const dsPayStatus=me=>{const s=String((me&&me.payment_status)||"due");return ["due","pending","validated"].includes(s)?s:"due"};
-const dsHasPay=X=>{const L=X.L||{};return Boolean(L.pay_amount!=null&&L.pay_amount!==""||L.pay_iban||(X.me&&X.me.amount_due!=null))};
+const dsItems=L=>(L&&Array.isArray(L.pay_items)?L.pay_items:[]).filter(i=>i&&i.k);
+const dsNum=v=>{const n=Number(v);return isFinite(n)?n:0};
+function dsDue(L,d){
+  d=d||{};const it=dsItems(L),skip=new Set(Array.isArray(d.pay_skip)?d.pay_skip:[]);
+  if(it.length)return Math.max(0,it.filter(i=>!skip.has(i.k)).reduce((a,i)=>a+dsNum(i.amount),0)+dsNum(d.pay_adjust));
+  if(d.amount_due!=null&&d.amount_due!=="")return dsNum(d.amount_due);
+  return L&&L.pay_amount!=null&&L.pay_amount!==""?Math.max(0,dsNum(L.pay_amount)+dsNum(d.pay_adjust)):null;
+}
+const dsPaid=d=>dsNum(d&&d.amount_paid);
+const dsHasPay=X=>{const L=X.L||{};return dsDue(L,X.me)!=null||Boolean(L.pay_iban)};
+const DS_ST={due:"ds_pay_due",pending:"ds_pay_pending",validated:"ds_pay_ok"};
+/* Trésoriers : membres du Bureau dont la fiche « Bureau » a un rôle de trésorier·e (lien par compte ou par nom).
+   S'il n'y a aucune fiche de trésorier, tout le Bureau a la main. */
+function dsIsTreasurer(){
+  if(!isStaff())return false;
+  const rows=(D.board||[]).filter(b=>/tr[ée]sori/i.test(String(b.role_fr||""))||/treasurer/i.test(String(b.role_en||"")));
+  if(!rows.length)return true;
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]+/g," ").trim();
+  const me=norm(`${(S.profile&&S.profile.prenom)||""} ${(S.profile&&S.profile.nom)||""}`);
+  return rows.some(b=>(b.user_id&&S.user&&b.user_id===S.user.id)||(me&&norm(b.name)===me));
+}
 function dsPayCard(X){
   if(!(X.ok.logi||X.demo))return "";
   const L=X.L||{},cid=sid(X.c.id),bureau=X.role==="bureau";
-  if(bureau)return dsPayTrack(X);
-  const st=dsPayStatus(X.me),amt=X.me.amount_due!=null?X.me.amount_due:L.pay_amount,dl=cfDay(L.pay_deadline);
+  if(bureau)return X.treso?dsTreso(X):dsPayTrack(X);
   if(!dsHasPay(X))return `<section class="ds-card ds-pay" id="ds-pay-${cid}"><h2 class="ds-h">${agIco("euro",20)}${t("ds_pay")}</h2><p class="ds-empty">${t("ds_pay_none")}</p></section>`;
+  const st=dsPayStatus(X.me),amt=dsDue(L,X.me),got=dsPaid(X.me),rest=Math.max(0,(amt||0)-got),dl=cfDay(L.pay_deadline);
   const me=X.demo?DSD.meName:((S.profile&&`${S.profile.prenom||""} ${S.profile.nom||""}`.trim())||"");
   const ref=`SOMUN ${String(X.c.name||"").replace(/\s+\d{4}$/,"").toUpperCase()} ${me.toUpperCase()}`.replace(/\s+/g," ").trim().slice(0,60);
   const row=(k,v,mono)=>v?`<div class="ds-rib-row"><dt>${t(k)}</dt><dd${mono?' class="mono"':""}>${esc(v)}</dd><button type="button" class="ds-copy" data-copy="${esc(mono?String(v).replace(/\s+/g,""):v)}" onclick="dsCopy(this)" aria-label="${esc(t("ds_copy")+" : "+t(k))}">${agIco("copy",15)}${t("ds_copy")}</button></div>`:"";
-  const lbl={due:"ds_pay_due",pending:"ds_pay_pending",validated:"ds_pay_ok"}[st];
+  const lbl=DS_ST[st],skip=new Set(Array.isArray(X.me.pay_skip)?X.me.pay_skip:[]),it=dsItems(L);
+  const lines=it.filter(i=>!skip.has(i.k)).map(i=>`<li><span>${esc(T(i.label))}</span><b>${esc(dsMoney(i.amount))}</b></li>`).join("")+
+    (dsNum(X.me.pay_adjust)?`<li class="adj"><span>${esc(X.me.pay_adjust_note?T(X.me.pay_adjust_note):t("ds_pay_adj"))}</span><b>${dsNum(X.me.pay_adjust)>0?"+":""}${esc(dsMoney(X.me.pay_adjust))}</b></li>`:"");
   return `<section class="ds-card ds-pay st-${st}" id="ds-pay-${cid}"><h2 class="ds-h">${agIco("euro",20)}${t("ds_pay")}<span class="ds-st">${st==="validated"?agIco("check",14,2.8):st==="pending"?agIco("hourglass",14,2.2):""}${t(lbl)}</span></h2>
    <div class="ds-amt"><span>${t("ds_pay_total")}</span><b>${esc(dsMoney(amt)||"—")}</b>${dl&&st!=="validated"?`<small>${esc(t("ds_pay_by",{d:agF(dl,{day:"numeric",month:"long"})}))}</small>`:""}</div>
+   ${got>0&&amt?`<div class="ds-paybar"><div class="ds-bar"><i style="width:${Math.min(100,Math.round(got/amt*100))}%"></i></div><p><span>${t("ds_pay_got")} <b>${esc(dsMoney(got))}</b></span>${rest>0?`<span>${t("ds_pay_rest")} <b>${esc(dsMoney(rest))}</b></span>`:""}</p></div>`:""}
+   ${lines?`<details class="ds-detail"><summary>${t("ds_pay_detail")}</summary><ul>${lines}</ul></details>`:""}
    <p class="ds-sub">${t(lbl+"_d")}</p>
    ${L.pay_note?`<p class="ds-note">${esc(T(L.pay_note))}</p>`:""}
    ${st!=="validated"&&(L.pay_iban||L.pay_holder)?`<details class="ds-rib"${st==="due"?" open":""}><summary>${t("ds_pay_rib")}</summary><dl>${row("ds_pay_holder",L.pay_holder)}${row("ds_pay_iban",dsIban(L.pay_iban),true)}${row("ds_pay_bic",L.pay_bic,true)}${row("ds_pay_ref",ref)}</dl></details>`:""}
    ${st==="due"?`<button class="btn gold ds-full" onclick="dsDeclare('${cid}',this)">${agIco("check",17,2.4)}${t("ds_pay_declare")}</button>`:""}
   </section>`;
 }
+/* Bureau hors trésorerie : lecture seule */
 function dsPayTrack(X){
   const L=X.L||{},cid=sid(X.c.id),rows=X.team.map(m=>({m,d:(X.pays.find(p=>p.user_id===m.user_id))||{}}));
   const ok=rows.filter(r=>dsPayStatus(r.d)==="validated").length;
-  const amt=d=>d.amount_due!=null?d.amount_due:L.pay_amount;
   return `<section class="ds-card ds-pay" id="ds-pay-${cid}"><h2 class="ds-h">${agIco("euro",20)}${t("ds_pay_track")}${rows.length?`<span class="ds-count">${esc(t("ds_pay_track_sum",{a:ok,b:rows.length}))}</span>`:""}</h2>
-   ${rows.length?`<div class="ds-bar" aria-hidden="true"><i style="width:${Math.round(ok/rows.length*100)}%"></i></div><ul class="ds-track">${rows.map(({m,d})=>{const st=dsPayStatus(d);return `<li class="st-${st}"><span class="ds-pn"><b>${esc(m.name)}</b><small>${esc(dsMoney(amt(d))||"—")}</small></span>
-     <select aria-label="${esc(t("ds_pay_set",{n:m.name}))}" onchange="dsPaySet('${cid}','${sid(m.user_id)}',this.value,this)"${X.ok.cols||X.demo?"":" disabled"}>${["due","pending","validated"].map(s=>`<option value="${s}"${s===st?" selected":""}>${t({due:"ds_pay_due",pending:"ds_pay_pending",validated:"ds_pay_ok"}[s])}</option>`).join("")}</select></li>`}).join("")}</ul>`:`<p class="ds-empty">${t("cf_deleg_none")}</p>`}
+   ${rows.length?`<div class="ds-bar" aria-hidden="true"><i style="width:${Math.round(ok/rows.length*100)}%"></i></div><ul class="ds-track">${rows.map(({m,d})=>{const st=dsPayStatus(d);return `<li class="st-${st}"><span class="ds-pn"><b>${esc(m.name)}</b><small>${esc(dsMoney(dsDue(L,d))||"—")}</small></span><span class="ds-pill">${t(DS_ST[st])}</span></li>`}).join("")}</ul>`:`<p class="ds-empty">${t("cf_deleg_none")}</p>`}
+   <p class="ds-prep-hint dark">${t("ds_tr_view")}</p>
+  </section>`;
+}
+/* Trésorerie : grille tarifaire, montant de chacun (postes à la carte, ajustement), sommes reçues */
+function dsTreso(X){
+  const L=X.L||{},cid=sid(X.c.id),grid=CFX.grid[cid]||(CFX.grid[cid]=dsItems(L).map(i=>Object.assign({},i)));
+  const rows=X.team.map(m=>({m,d:(X.pays.find(p=>p.user_id===m.user_id))||{user_id:m.user_id}}));
+  const exp=rows.reduce((a,r)=>a+(dsDue(L,r.d)||0),0),got=rows.reduce((a,r)=>a+dsPaid(r.d),0),left=Math.max(0,exp-got);
+  const gt=grid.reduce((a,i)=>a+dsNum(i.amount),0),it=dsItems(L),can=X.ok.cols||X.demo;
+  const sugg=["ds_s_reg","ds_s_train","ds_s_hotel","ds_s_food","ds_s_social"].filter(k=>!grid.some(i=>i.label===t(k)));
+  const kpi=(l,v,c)=>`<div class="ds-kpi ${c}"><small>${t(l)}</small><b>${esc(dsMoney(v))}</b></div>`;
+  return `<section class="ds-card ds-pay ds-treso" id="ds-pay-${cid}"><h2 class="ds-h">${agIco("euro",20)}${t("ds_tr")}<span class="ds-tr-badge">${agIco("lock",13,2.2)}${t("ds_tr_only")}</span></h2>
+   <div class="ds-kpis">${kpi("ds_tr_expected",exp,"")}${kpi("ds_tr_got",got,"ok")}${kpi("ds_tr_left",left,left>0?"due":"ok")}</div>
+   <div class="ds-bar big" aria-hidden="true"><i style="width:${exp?Math.min(100,Math.round(got/exp*100)):0}%"></i></div>
+   <details class="ds-grid-ed"${grid.length?"":" open"}><summary><span>${agIco("list",17)}${t("ds_tr_grid")}</span><b id="ds-gt-${cid}">${esc(dsMoney(gt))}</b></summary>
+    <p class="ds-sub">${t("ds_tr_grid_d")}</p>
+    <ul class="ds-gl">${grid.map((i,n)=>`<li><input aria-label="${esc(t("ds_tr_item"))}" value="${esc(i.label)}" maxlength="60" oninput="dsGridEdit('${cid}',${n},'label',this.value)"><span class="ds-eur"><input aria-label="${esc(t("ds_tr_amount")+" : "+i.label)}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(i.amount??""))}" oninput="dsGridEdit('${cid}',${n},'amount',this.value)"><i>€</i></span><button type="button" class="ds-x" onclick="dsGridRm('${cid}',${n})" aria-label="${esc(t("ds_tr_rm",{n:i.label}))}">${agIco("x",15)}</button></li>`).join("")}</ul>
+    <div class="ds-sugg">${sugg.map(k=>`<button type="button" onclick="dsGridAdd('${cid}','${esc(t(k))}')">+ ${t(k)}</button>`).join("")}<button type="button" onclick="dsGridAdd('${cid}','')">+ ${t("ds_tr_add")}</button></div>
+    <button class="btn sm ds-full" onclick="dsGridSave('${cid}',this)"${can?"":" disabled"}>${t("ds_tr_save")}</button>
+   </details>
+   <h3 class="ds-h3">${t("ds_tr_people")}</h3>
+   ${!it.length?`<p class="ds-empty">${t("ds_tr_nogrid")}</p>`:""}
+   ${rows.length?`<ul class="ds-tl">${rows.map(({m,d})=>{const st=dsPayStatus(d),due=dsDue(L,d)||0,pd=dsPaid(d),skip=new Set(Array.isArray(d.pay_skip)?d.pay_skip:[]),u=sid(m.user_id);
+     return `<li class="st-${st}${CFX.flash===m.user_id?" flash":""}"><div class="ds-tl-top"><span class="ds-av" aria-hidden="true">${esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}</b><small>${pd>0&&pd<due?esc(t("ds_tr_rest",{a:dsMoney(due-pd)})):esc(T(m.assignment||""))}</small></span>
+       <span class="ds-tl-due"><b>${esc(dsMoney(due))}</b></span>
+       <select class="ds-pill-sel" aria-label="${esc(t("ds_pay_set",{n:m.name}))}" onchange="dsDelPatch('${cid}','${u}',{payment_status:this.value})"${can?"":" disabled"}>${["due","pending","validated"].map(s=>`<option value="${s}"${s===st?" selected":""}>${t(DS_ST[s])}</option>`).join("")}</select></div>
+      ${it.length?`<div class="ds-tog" role="group" aria-label="${esc(m.name)}">${it.map(i=>{const on=!skip.has(i.k);return `<button type="button" class="${on?"on":""}" aria-pressed="${on}" onclick="dsSkip('${cid}','${u}','${sid(i.k)}')"${can?"":" disabled"}>${on?agIco("check",13,3):""}${esc(T(i.label))} <small>${esc(dsMoney(i.amount))}</small></button>`}).join("")}</div>`:""}
+      <div class="ds-tl-f"><label><span>${t("ds_tr_adj")}</span><input type="number" step="0.01" inputmode="decimal" value="${esc(d.pay_adjust!=null?String(d.pay_adjust):"")}" placeholder="0" onchange="dsDelPatch('${cid}','${u}',{pay_adjust:this.value===''?null:Number(this.value)})"${can?"":" disabled"}></label>
+       <label class="grow"><span>${t("ds_tr_adj_note")}</span><input maxlength="80" value="${esc(d.pay_adjust_note||"")}" onchange="dsDelPatch('${cid}','${u}',{pay_adjust_note:this.value.trim()||null})"${can?"":" disabled"}></label>
+       <label><span>${t("ds_tr_paid")}</span><input type="number" min="0" step="0.01" inputmode="decimal" value="${esc(d.amount_paid!=null?String(d.amount_paid):"")}" placeholder="0" onchange="dsDelPatch('${cid}','${u}',{amount_paid:this.value===''?null:Number(this.value)})"${can?"":" disabled"}></label></div>
+     </li>`}).join("")}</ul><p class="ds-prep-hint dark">${t("ds_tr_ok_auto")}</p>`:`<p class="ds-empty">${t("cf_deleg_none")}</p>`}
    ${!X.demo?`<button class="btn ghost sm" style="margin-top:12px" onclick="cfLogi('${cid}')">${t("ds_trip_edit")}</button>`:""}
   </section>`;
+}
+function dsGridEdit(cid,n,k,v){const g=CFX.grid[cid];if(!g||!g[n])return;g[n][k]=k==="amount"?(v===""?null:Number(v)):v;
+  const el=document.getElementById("ds-gt-"+cid);if(el)el.textContent=dsMoney(g.reduce((a,i)=>a+dsNum(i.amount),0))}
+function dsGridAdd(cid,label){const g=CFX.grid[cid]||(CFX.grid[cid]=[]);g.push({k:Math.random().toString(36).slice(2,8),label,amount:null});render(true);
+  setTimeout(()=>{const l=document.querySelectorAll(`#ds-pay-${cid} .ds-gl li`),last=l[l.length-1];if(last){const i=last.querySelector(label?'input[type=number]':'input');if(i)i.focus()}},60)}
+function dsGridRm(cid,n){const g=CFX.grid[cid];if(g){g.splice(n,1);render(true)}}
+async function dsGridSave(cid,btn){
+  const g=(CFX.grid[cid]||[]).map(i=>({k:sid(i.k),label:String(i.label||"").trim(),amount:dsNum(i.amount)})).filter(i=>i.label);
+  const total=g.reduce((a,i)=>a+i.amount,0);
+  if(dsIsDemo(cid)){DSD.L.pay_items=g;DSD.L.pay_amount=total;DSD.pays.forEach(d=>Object.assign(d,dsRecalc(DSD.L,d)));CFX.grid[cid]=g.map(i=>Object.assign({},i));toast(t("ds_tr_saved"));return render(true)}
+  await withBusy(btn,async()=>{
+    const {error}=await sb.from("conference_logistics").upsert({conference_id:cid,pay_items:g,pay_amount:total,updated_at:new Date().toISOString()},{onConflict:"conference_id"});
+    if(error)return toast(errMsg(error));
+    /* Recalcule le montant dû de chacun avec la nouvelle grille */
+    const L=Object.assign({},CF.logi.find(x=>String(x.conference_id)===cid)||{},{pay_items:g});
+    await Promise.all(CF.deleg.filter(d=>String(d.conference_id)===cid).map(d=>sb.from("conference_delegates").update(dsRecalc(L,d)).eq("conference_id",cid).eq("user_id",d.user_id)));
+    delete CFX.grid[cid];await cfLoad();render(true);toast(t("ds_tr_saved"));
+  });
+}
+/* Montant dû et statut après un changement de grille : un paiement validé redevient en attente s'il ne couvre plus le dû */
+function dsRecalc(L,d){const due=dsDue(L,d)||0,paid=dsPaid(d);let st=dsPayStatus(d);
+  if(due>0&&paid>=due)st="validated";else if(st==="validated"&&paid<due)st=paid>0?"pending":"due";
+  return {amount_due:due,payment_status:st}}
+function dsSkip(cid,uid,k){
+  const d=dsIsDemo(cid)?DSD.pays.find(p=>p.user_id===uid):CF.deleg.find(x=>String(x.conference_id)===cid&&x.user_id===uid);
+  const s=new Set(Array.isArray(d&&d.pay_skip)?d.pay_skip:[]);s.has(k)?s.delete(k):s.add(k);
+  dsDelPatch(cid,uid,{pay_skip:[...s]});
+}
+/* Enregistre un changement de paiement d'un·e délégué·e ; recalcule le dû et le statut */
+async function dsDelPatch(cid,uid,patch){
+  const demo=dsIsDemo(cid),L=demo?DSD.L:(CF.logi.find(x=>String(x.conference_id)===cid)||{});
+  const d=demo?DSD.pays.find(p=>p.user_id===uid):CF.deleg.find(x=>String(x.conference_id)===cid&&x.user_id===uid);if(!d)return;
+  const next=Object.assign({},d,patch),due=dsDue(L,next),paid=dsPaid(next);
+  if(!("payment_status" in patch)){
+    if(due>0&&paid>=due)next.payment_status="validated";
+    else if(dsPayStatus(d)==="validated"&&paid<due)next.payment_status=paid>0?"pending":"due";
+  }
+  const row=Object.assign({},patch,{amount_due:due,payment_status:next.payment_status||"due"});
+  CFX.flash=uid;setTimeout(()=>{if(CFX.flash===uid)CFX.flash=null},1200);
+  if(demo){Object.assign(d,row);return render(true)}
+  const {error}=await sb.from("conference_delegates").update(row).eq("conference_id",cid).eq("user_id",uid);
+  if(error){toast(errMsg(error));return render(true)}
+  Object.assign(d,row);render(true);
 }
 function dsBubbles(X,list){
   if(!list.length)return `<p class="ds-empty">${t("ds_ask_none")}</p>`;
@@ -4625,14 +4863,6 @@ async function dsDeclare(cid,btn){
     await cfLoad();render(true);toast(t("ds_pay_declared"));
   });
 }
-async function dsPaySet(cid,uid,st,sel){
-  if(dsIsDemo(cid)){const d=DSD.pays.find(p=>p.user_id===uid);if(d)d.payment_status=st;if(uid===DSD.me.user_id)DSD.me.payment_status=st;return render(true)}
-  await withBusy(sel,async()=>{
-    const {error}=await sb.from("conference_delegates").update({payment_status:st}).eq("conference_id",cid).eq("user_id",uid);
-    if(error){toast(errMsg(error));return render(true)}
-    await cfLoad();render(true);toast(t("t_ok"));
-  });
-}
 async function dsHead(cid,uid,btn){
   if(dsIsDemo(cid)){const was=DSD.team.find(m=>m.user_id===uid).is_head;DSD.team.forEach(m=>m.is_head=false);DSD.team.find(m=>m.user_id===uid).is_head=!was;return render(true)}
   const was=Boolean((CF.deleg.find(d=>String(d.conference_id)===String(cid)&&d.user_id===uid)||{}).is_head);
@@ -4648,45 +4878,44 @@ async function dsHead(cid,uid,btn){
 /* --- Aperçu avec données fictives (?apercu=delegation) --- */
 function dsDemoInit(){
   if(DSD)return DSD;
-  const base=CF.list.find(c=>!cfPast(c)&&cfDay(c.start_date))||null;
+  const base=CF.list.find(c=>!cfPast(c)&&cfDay(c.start_date)&&cfPhotosOf(c).length)||CF.list.find(c=>!cfPast(c)&&cfDay(c.start_date))||null;
   const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return agIso(d)};
   const ago=h=>new Date(Date.now()-h*3600e3).toISOString();
   const c=Object.assign({city:"Genève"},base||{},{id:"demo-ds",name:base?base.name:"GIMUN 2027",start_date:base?base.start_date:iso(48),end_date:base?base.end_date:iso(51)});
-  const me={user_id:"u-lina",assignment:"UNHRC, Brésil",payment_status:"due"};
+  const me={user_id:"u-lina",assignment:"UNHRC, Brésil",payment_status:"due",amount_paid:null,pay_skip:[]};
   const team=[{user_id:"u-lina",name:"Lina Haddad",assignment:"UNHRC, Brésil",is_head:false},{user_id:"u-camille",name:"Camille Martin",assignment:"Conseil de sécurité, France",is_head:true},
     {user_id:"u-hugo",name:"Hugo Bernard",assignment:"ECOSOC, Japon",is_head:false},{user_id:"u-ines",name:"Inès Moreau",assignment:"UNESCO, Maroc",is_head:false},{user_id:"u-theo",name:"Théo Laurent",assignment:"OMS, Canada",is_head:false}];
+  const items=[{k:"insc",label:t("ds_s_reg"),amount:60},{k:"train",label:t("ds_s_train"),amount:55},{k:"hotel",label:"Logement (3 nuits)",amount:45}];
   DSD={c,role:"delegate",uid:"u-lina",meName:"Lina Haddad",me,team,
-    pays:[Object.assign({},me),{user_id:"u-camille",payment_status:"validated"},{user_id:"u-hugo",payment_status:"pending"},{user_id:"u-ines",payment_status:"validated"},{user_id:"u-theo",payment_status:"due",amount_due:120}],
+    pays:[me,{user_id:"u-camille",payment_status:"validated",amount_paid:160,pay_skip:[]},{user_id:"u-hugo",payment_status:"pending",amount_paid:null,pay_skip:[],pay_adjust:-20,pay_adjust_note:"Aide du fonds social"},
+      {user_id:"u-ines",payment_status:"pending",amount_paid:80,pay_skip:[]},{user_id:"u-theo",payment_status:"due",amount_paid:null,pay_skip:["hotel"],pay_adjust_note:"Logé chez un ami"}],
     L:{departure:"Jeudi, 7 h 40, gare de Lyon (TGV Lyria 9763). Rendez-vous à 7 h 10 devant le panneau des départs.",return_trip:"Dimanche, 18 h 15 depuis Genève-Cornavin, arrivée à Paris vers 21 h 30.",
       hotel:"Auberge de jeunesse de Genève, rue Rothschild 30. Chambres de 4, draps fournis.",hotel_url:"https://www.youthhostel.ch/fr/hostels/geneve/",mymun_url:"https://mymun.com/",handbook_url:"https://drive.google.com/",
       notes:"Tenue western business pendant les sessions. Pense à ta carte d'identité et à un adaptateur suisse.",whatsapp_url:"https://chat.whatsapp.com/exemple",
-      pay_amount:150,pay_deadline:iso(12),pay_holder:"Sorbonne Model United Nations",pay_iban:"FR76 0000 0000 0000 0000 0000 000",pay_bic:"XXXXFRPPXXX",
-      pay_note:"Comprend les frais d'inscription, le train aller-retour et 3 nuits. RIB d'exemple : la trésorerie mettra le vrai."},
+      pay_items:items,pay_amount:160,pay_deadline:iso(12),pay_holder:"Sorbonne Model United Nations",pay_iban:"FR76 0000 0000 0000 0000 0000 000",pay_bic:"XXXXFRPPXXX",
+      pay_note:"RIB d'exemple : la trésorerie mettra le vrai."},
     ann:[{id:"a1",conference_id:"demo-ds",author_id:"u-camille",author_name:"Camille Martin",author_role:"head",pinned:true,created_at:ago(30),body:"Les position papers sont à rendre au plus tard 10 jours avant la conférence. Envoyez-les-moi d'abord pour une relecture !"},
       {id:"a2",conference_id:"demo-ds",author_id:"u-bureau",author_name:"Côme",author_role:"bureau",pinned:false,created_at:ago(3),body:"Les billets de train sont réservés ✅ Vous recevrez vos e-billets par mail cette semaine."},
       {id:"a3",conference_id:"demo-ds",author_id:"u-bureau",author_name:"Clara",author_role:"bureau",pinned:false,created_at:ago(80),body:"Bienvenue dans la délégation ! Rejoignez le groupe WhatsApp et faites le virement avant la date limite."}],
     msgs:[{id:"m1",conference_id:"demo-ds",delegate_id:"u-lina",author_id:"u-lina",author_name:"Lina Haddad",author_role:"delegate",created_at:ago(26),body:"Bonjour ! Est-ce que les repas du midi sont compris pendant la conférence ?"},
       {id:"m2",conference_id:"demo-ds",delegate_id:"u-lina",author_id:"u-camille",author_name:"Camille Martin",author_role:"head",created_at:ago(24),body:"Oui, les déjeuners sont servis sur place. Prévois juste les dîners (on ira souvent ensemble)."},
       {id:"m3",conference_id:"demo-ds",delegate_id:"u-hugo",author_id:"u-hugo",author_name:"Hugo Bernard",author_role:"delegate",created_at:ago(2),body:"J'ai fait mon virement hier soir, vous pouvez me confirmer la réception ?"},
-      {id:"m4",conference_id:"demo-ds",delegate_id:"u-theo",author_id:"u-theo",author_name:"Théo Laurent",author_role:"delegate",created_at:ago(50),body:"Je peux payer en deux fois ?"},
-      {id:"m5",conference_id:"demo-ds",delegate_id:"u-theo",author_id:"u-bureau",author_name:"Côme",author_role:"bureau",created_at:ago(48),body:"Oui bien sûr : 60 € maintenant et 60 € avant la date limite. J'ai mis ton montant à jour."}]};
+      {id:"m4",conference_id:"demo-ds",delegate_id:"u-theo",author_id:"u-theo",author_name:"Théo Laurent",author_role:"delegate",created_at:ago(50),body:"Je dors chez un ami à Genève, je peux ne pas payer le logement ?"},
+      {id:"m5",conference_id:"demo-ds",delegate_id:"u-theo",author_id:"u-bureau",author_name:"Côme",author_role:"bureau",created_at:ago(48),body:"Oui bien sûr, je l'ai retiré de ton montant : tu as 115 € à régler."}]};
   return DSD;
 }
 function dsDemoCtx(){
-  const d=dsDemoInit(),r=d.role,uid=r==="bureau"?"u-bureau":r==="head"?"u-camille":"u-lina";
-  const me=r==="bureau"?{}:r==="head"?Object.assign({},d.pays.find(p=>p.user_id==="u-camille"),{assignment:"Conseil de sécurité, France",is_head:true}):d.me;
-  if(r==="head")d.team.forEach(m=>m.is_head=m.user_id==="u-camille"||m.is_head);
-  d.uid=uid;d.meName=r==="bureau"?"Côme":r==="head"?"Camille Martin":"Lina Haddad";
-  /* Le statut de Lina suit le tableau de suivi */
-  const lp=d.pays.find(p=>p.user_id==="u-lina");if(lp)lp.payment_status=d.me.payment_status;
-  return {c:d.c,role:r,uid,me,L:d.L,team:d.team,pays:d.pays,ann:d.ann,msgs:d.msgs,ok:{ann:true,msg:true,team:true,cols:true,logi:true},demo:true,
+  const d=dsDemoInit(),r=d.role,staff=r==="bureau"||r==="treasurer",uid=staff?"u-bureau":r==="head"?"u-camille":"u-lina";
+  const me=staff?{}:r==="head"?Object.assign(d.pays.find(p=>p.user_id==="u-camille"),{assignment:"Conseil de sécurité, France",is_head:true}):d.me;
+  d.uid=uid;d.meName=staff?"Côme":r==="head"?"Camille Martin":"Lina Haddad";
+  return {c:d.c,role:staff?"bureau":r,treso:r==="treasurer",uid,me,L:d.L,team:d.team,pays:d.pays,ann:d.ann,msgs:d.msgs,ok:{ann:true,msg:true,team:true,cols:true,logi:true},demo:true,
     seen:new Date(Date.now()-12*3600e3).toISOString()};
 }
-function dsDemoRole(r){dsDemoInit().role=r;CFX.thread={};render(true)}
+function dsDemoRole(r){dsDemoInit().role=r;CFX.thread={};CFX.grid={};render(true)}
 function dsDemoHTML(){
   const d=dsDemoInit();
   const b=(r,l)=>`<button type="button" class="${d.role===r?"on":""}" aria-pressed="${d.role===r?"true":"false"}" onclick="dsDemoRole('${r}')">${t(l)}</button>`;
-  return `<div class="ds-demo"><p>${agIco("image",16)}${t("ds_demo")}</p><div class="ds-demo-sw" role="group" aria-label="${esc(t("ds_demo_as"))}"><span>${t("ds_demo_as")}</span>${b("delegate","ds_demo_d")}${b("head","ds_demo_h")}${b("bureau","ds_demo_b")}</div></div>${dsSpace(d.c,dsDemoCtx())}`;
+  return `<div class="ds-demo"><p>${agIco("image",16)}${t("ds_demo")}</p><div class="ds-demo-sw" role="group" aria-label="${esc(t("ds_demo_as"))}"><span>${t("ds_demo_as")}</span>${b("delegate","ds_demo_d")}${b("head","ds_demo_h")}${b("treasurer","ds_demo_tr")}${b("bureau","ds_demo_b")}</div></div>${dsSpace(d.c,dsDemoCtx())}`;
 }
 /* =====================================================================
    RESPOS DE PÔLES (sous la présentation du Bureau) ET ONGLET HÉRITAGE

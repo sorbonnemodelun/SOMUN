@@ -8,12 +8,16 @@
 --   - Délégué·e : lit les annonces de sa conférence, voit son propre paiement, écrit dans son propre fil.
 -- =====================================================================
 
--- 1. Délégués : rôle de head delegate et suivi du paiement
+-- 1. Délégués : rôle de head delegate et suivi du paiement (montant propre à chacun, reçu, statut)
 alter table public.conference_delegates
   add column if not exists is_head boolean not null default false,
   add column if not exists amount_due numeric(8,2),                -- vide = montant de la conférence
   add column if not exists payment_status text not null default 'due',
-  add column if not exists payment_declared_at timestamptz;
+  add column if not exists payment_declared_at timestamptz,
+  add column if not exists pay_skip jsonb not null default '[]'::jsonb,   -- postes de la grille non compris (ex. logement)
+  add column if not exists pay_adjust numeric(8,2),                       -- ajustement (+/-) : bourse, réduction, supplément
+  add column if not exists pay_adjust_note text,
+  add column if not exists amount_paid numeric(8,2);                      -- somme déjà reçue par la trésorerie
 do $$ begin
   alter table public.conference_delegates
     add constraint conference_delegates_payment_status_chk check (payment_status in ('due','pending','validated'));
@@ -23,6 +27,7 @@ exception when duplicate_object then null; end $$;
 alter table public.conference_logistics
   add column if not exists whatsapp_url text,
   add column if not exists pay_amount numeric(8,2),
+  add column if not exists pay_items jsonb not null default '[]'::jsonb,  -- grille tarifaire : [{k, label, amount}]
   add column if not exists pay_deadline date,
   add column if not exists pay_holder text,
   add column if not exists pay_iban text,
