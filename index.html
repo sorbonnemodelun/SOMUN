@@ -1514,7 +1514,9 @@ h2.adh2-c{margin-top:14px}
 .nav-menu .nm-ico{width:22px;text-align:center}
 #auth{display:inline-flex;align-items:center;gap:8px}
 .nav-join{white-space:nowrap}
-@media(max-width:899px){.nav-join{display:none}}
+@media(max-width:480px){.nav-join .nj-p{display:none}}
+@media(max-width:380px){#hdr .right,#auth{gap:6px}#hdr .right .btn.sm{padding-left:11px;padding-right:11px}#hdr .brand img,#hdr #logo img{max-height:40px}}
+.more-list button.more-join{background:var(--or);border-color:var(--or);color:var(--marine);font-weight:700}
 @media (prefers-reduced-motion:reduce){.nav-menu{transition:none}}
 </style>
 </head>
@@ -2614,7 +2616,7 @@ function render(keep,instantThumb){
   const inMore=!main.some(m=>m[0]===tcur);
   tabsBuild("tabbar",main.map(([k,i,l,c])=>[k,t(l),TABICON[i],c]).concat([["more",t("more"),TABICON.menu,"openMore()"]]),inMore?"more":tcur,{pill:"tab-pill",label:"Menu"});
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
-  const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))} · ${esc(String(adhPrice()))} €</button>`;
+  const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}<span class="nj-p"> · ${esc(String(adhPrice()))} €</span></button>`;
   $("#auth").innerHTML=joinBtn+(S.user?`<button class="avatar" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${esc(initial).toUpperCase()}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
@@ -2732,7 +2734,7 @@ function openMore(){
   const items=NAV_GROUPS.grp_asso.items.map(([k,i,l])=>[k,i,t(l)]);
   if(!hasPaid())items.unshift(["adherer","🎟️",t("join")]);
   if(isStaff())items.push(["admin","⚙️",t("admin")]);
-  openSheet(`<h3>${t("more")}</h3><div class="more-list">${items.map(([k,i,l])=>`<button onclick="go('${k}')">${i}  ${esc(l)}</button>`).join("")}${appInstalled()?"":`<button onclick="showInstall()">📲  ${esc(t("app_install"))}</button>`}</div>`);
+  openSheet(`<h3>${t("more")}</h3><div class="more-list">${items.map(([k,i,l])=>`<button${k==="adherer"?' class="more-join"':""} onclick="go('${k}')">${i}  ${esc(l)}</button>`).join("")}${appInstalled()?"":`<button onclick="showInstall()">📲  ${esc(t("app_install"))}</button>`}</div>`);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheetbg").classList.contains("open"))closeSheet()});
 
