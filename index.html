@@ -2642,7 +2642,7 @@ function render(keep,instantThumb){
 /* Vidéo d'accueil : vue aérienne du Panthéon (extrait 10 s – 56 s, en boucle, sans son).
    Fichiers à côté de index.html : accueil-pantheon.mp4 (ordinateur), accueil-pantheon-mobile.mp4 (téléphone), accueil-pantheon.jpg (image d'attente).
    Pas de vidéo si l'appareil demande moins d'animations ou d'économiser les données : l'image fixe s'affiche à la place. */
-const HOME_VIDEO={hd:"accueil-pantheon.mp4?v=2",sd:"accueil-pantheon-mobile.mp4?v=2",poster:"accueil-pantheon.jpg?v=2"};
+const HOME_VIDEO={hd:"accueil-pantheon.mp4?v=2",sd:"accueil-pantheon-mobile.mp4?v=3",poster:"accueil-pantheon.jpg?v=2"};
 function homeVideoOk(){
   try{
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
