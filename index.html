@@ -2024,7 +2024,7 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .jn-acts .btn{padding:15px 30px;font-size:16px}
 .home2:has(.jn){padding-bottom:0}
 /* Sections : elles montent en douceur à l'arrivée, puis se retirent comme la vidéo (pâlissent, montent, voile pierre depuis le bas) */
-.fx-t{opacity:calc(var(--sin,1)*(1 - var(--sout,0)*.9));transform:translate3d(0,calc((1 - var(--sin,1))*80px - var(--sout,0)*40px),0) scale(calc(.97 + var(--sin,1)*.03));will-change:transform,opacity}
+.fx-t{opacity:calc((.35 + var(--sin,1)*.65)*(1 - var(--sout,0)*.9));transform:translate3d(0,calc((1 - var(--sin,1))*80px - var(--sout,0)*40px),0) scale(calc(.97 + var(--sin,1)*.03));will-change:transform,opacity}
 .mp-sec::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,#F4EFE6 0%,#F4EFE6 calc(var(--sout,0)*13%),rgba(244,239,230,.85) calc(var(--sout,0)*43%),rgba(244,239,230,0) calc(var(--sout,0)*95%))}
 .mp-box{filter:blur(calc(var(--sout,0)*8px))}
 @media(prefers-reduced-motion:reduce){.fx-t{opacity:1;transform:none}.mp-sec::after{display:none}.mp-box{filter:none}}
@@ -2066,6 +2066,34 @@ body.on-home main:has(.jn){padding-bottom:0}
 .mp-tag{background:rgba(2,2,89,.07);color:var(--marine)}
 .mp-tools{color:#6B6E90}
 @media(prefers-reduced-motion:reduce){.pil::after{display:none}}
+/* Transitions douces partout */
+html{overflow-x:clip}
+@keyframes vtOutL{to{opacity:0;transform:translate3d(-26px,0,0)}}
+@keyframes vtOutR{to{opacity:0;transform:translate3d(26px,0,0)}}
+@keyframes vtInFromR{from{opacity:0;transform:translate3d(26px,0,0)}}
+@keyframes vtInFromL{from{opacity:0;transform:translate3d(-26px,0,0)}}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+header{view-transition-name:hdr}.tabbar{view-transition-name:tabbar}
+::view-transition-old(hdr),::view-transition-old(tabbar){display:none}
+::view-transition-new(hdr),::view-transition-new(tabbar){animation:none}
+::view-transition-group(root){animation-duration:.45s}
+html[data-vt=right]::view-transition-old(root){animation:vtOutL .32s cubic-bezier(.4,0,.2,1) both}
+html[data-vt=right]::view-transition-new(root){animation:vtInFromR .45s cubic-bezier(.22,.8,.24,1) both}
+html[data-vt=left]::view-transition-old(root){animation:vtOutR .32s cubic-bezier(.4,0,.2,1) both}
+html[data-vt=left]::view-transition-new(root){animation:vtInFromL .45s cubic-bezier(.22,.8,.24,1) both}
+html[data-vt=fade]::view-transition-old(root){animation:vtFadeOut .3s ease both}
+html[data-vt=fade]::view-transition-new(root){animation:vtFadeIn .4s ease both}
+body{transition:background-color .45s ease}
+.view img.img-wait{opacity:0}
+.view img.img-in{animation:imgIn .5s ease both}
+@keyframes imgIn{from{opacity:0}}
+.intro.now{transition:none}
+.intro-acts.wait{animation:none;opacity:0}
+.intro-acts.ready{animation:introIn .6s var(--fx) forwards}
+.intro-acts{min-height:54px;align-content:flex-start}
+@media(max-width:560px){.intro-acts{min-height:120px;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.view img.img-wait{opacity:1}.view img.img-in{animation:none}}
 /* Intro */
 body.intro-open{overflow:hidden}
 .intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;color:#fff;background:var(--marine);opacity:0;transition:opacity .5s var(--fx),transform .75s cubic-bezier(.7,0,.25,1)}
@@ -2591,7 +2619,7 @@ function authErr(e){
   console.error(e);
   return isStaff()&&e&&e.message?e.message:t("e_generic");
 }
-function toggleLang(){lang=lang==="fr"?"en":"fr";ls.set("somun_lang",lang);render(false,true)}
+function toggleLang(){lang=lang==="fr"?"en":"fr";ls.set("somun_lang",lang);vtRun("fade",()=>render(true,true))}
 const eventUrl=e=>helloassoReady&&e&&e.helloasso_slug?`https://www.helloasso.com/associations/${encodeURIComponent(HELLOASSO_ORG)}/evenements/${encodeURIComponent(e.helloasso_slug)}`:null;
 const membershipUrl=()=>helloassoReady?`https://www.helloasso.com/associations/${encodeURIComponent(HELLOASSO_ORG)}/adhesions/${encodeURIComponent(HELLOASSO_MEMBERSHIP_SLUG)}`:null;
 const poleName=p=>lang==="fr"?T(p.name_fr):(p.name_en?T(p.name_en):T(p.name_fr));
@@ -2768,12 +2796,22 @@ function readHash(){
   navDir=newRank<oldRank?"left":"right";
   return true;
 }
+/* Changement de page : le navigateur fige une image de l'ancienne page et la fond dans la nouvelle (View Transitions).
+   Rien ne saute, ne clignote ni ne défile sous les yeux. Sans cette fonction (anciens navigateurs), l'ancien glissé reste. */
+let VT_RUN=false;
+const vtOk=()=>Boolean(document.startViewTransition)&&!reduceMotionGlobe()&&!$("#intro")&&!INTRO_LOGIN&&!document.hidden;
+function vtRun(kind,fn){
+  if(!vtOk()){fn();return}
+  const de=document.documentElement;de.dataset.vt=kind;VT_RUN=true;
+  let tr;try{tr=document.startViewTransition(()=>{try{fn()}finally{VT_RUN=false}})}catch(e){VT_RUN=false;delete de.dataset.vt;fn();return}
+  tr.finished.catch(()=>{}).finally(()=>{if(!VT_RUN)delete de.dataset.vt});
+}
 function go(r,replace){
   const oldRank=rankOf(route);
   const newRank=rankOf(r);
   navDir=newRank<oldRank?"left":"right";
   closeSheet();navMenuClose();route=r;if(r!=="pole")poleSel=null;if(r!=="event")evSel=null;
-  syncHash(replace);render();
+  syncHash(replace);vtRun(navDir,()=>render());
   if(r==="pole"&&poleSel)loadTasks().then(()=>render(true));
   if(r==="event")loadRegistrants();
 }
@@ -2916,7 +2954,7 @@ function render(keep,instantThumb){
   const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}</button>`;
   $("#auth").innerHTML=joinBtn+(S.user||NF_DEMO?nfBell():"")+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
   const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
-  const animCls=keep?"":(navDir==="left"?"anim-left":"anim-right");
+  const animCls=keep||VT_RUN?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
   let ghost=null;
   const prev=appEl.firstElementChild;
@@ -2944,7 +2982,8 @@ function render(keep,instantThumb){
   vidRestore(appEl,parked);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
-  if(!keep)window.scrollTo(0,0);
+  if(!keep)window.scrollTo({top:0,left:0,behavior:"instant"});
+  imgFadeIn(appEl);
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
   if(typeof homeAfter==="function")homeAfter();
@@ -2972,6 +3011,15 @@ function homeVideoHtml(){
   const small=window.matchMedia&&matchMedia("(max-width: 760px)").matches;
   const play=homeVideoOk();
   return `<div class="vid-wrap" aria-hidden="true" style="background-image:url('${HOME_VIDEO.poster}')">${play?`<video class="vid-bg" src="${small?HOME_VIDEO.sd:HOME_VIDEO.hd}" poster="${HOME_VIDEO.poster}" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>`:""}</div><div class="vid-shade"></div>`;
+}
+/* Photos : celles qui ne sont pas encore chargées apparaissent en fondu au lieu de surgir d'un coup */
+function imgFadeIn(root){
+  root.querySelectorAll(":scope>.view:not(.view-ghost) img").forEach(im=>{
+    if(im.complete||im.classList.contains("img-wait"))return;
+    im.classList.add("img-wait");
+    const done=()=>{im.classList.remove("img-wait");im.classList.add("img-in");setTimeout(()=>im.classList.remove("img-in"),700)};
+    im.addEventListener("load",done,{once:true});im.addEventListener("error",done,{once:true});
+  });
 }
 /* La vidéo continue sans repartir de zéro quand la page se redessine : on remet la même balise <video> en place */
 function vidPark(root){return [...root.querySelectorAll(":scope>.view:not(.view-ghost) video.vid-bg")]}
@@ -3639,35 +3687,39 @@ function joinHTML(){
 
 /* --- Intro à chaque arrivée sur le site par l'accueil (chargement, retour arrière, connexion) ; pas en naviguant dans le site --- */
 let INTRO_SEEN=false;try{sessionStorage.removeItem("somun_intro")}catch(e){}
-const INTRO_MS=5000;
+const INTRO_MS=3000;
 /* Après une connexion depuis l'onglet Connexion : l'intro se rejoue sur l'accueil, une fois le statut d'adhérent connu */
 let INTRO_LOGIN=false;
 /* L'intro s'ouvre dès la connexion ; le bouton Adhérer n'est ajouté qu'une fois le statut connu, et seulement pour un non-adhérent */
+const introActsHTML=member=>`${member?"":`<button class="btn gold intro-join" onclick="introClose('adherer')">${t("intro_join")}</button>`}<button class="btn ${member?"gold":"ghost-dark"}" onclick="introClose()">${t("intro_disc")}</button>`;
+/* Les boutons n'apparaissent (en fondu) qu'une fois le statut connu : rien ne saute ni ne change sous les yeux */
 function introAfterLogin(){if(!INTRO_LOGIN)return;INTRO_LOGIN=false;
-  const ov=$("#intro");if(ov&&route!=="accueil")return introClose();if(!ov||ov.classList.contains("out")||isAdhNow()||hasPaid())return;
-  const acts=ov.querySelector(".intro-acts");if(!acts||acts.querySelector(".intro-join"))return;
-  const d=acts.querySelector("button");if(d){d.classList.remove("gold");d.classList.add("ghost-dark")}
-  acts.insertAdjacentHTML("afterbegin",`<button class="btn gold intro-join" onclick="introClose('adherer')">${t("intro_join")}</button>`)}
-function introMaybe(){
-  if(INTRO_SEEN||route!=="accueil"||$("#intro"))return;
+  const ov=$("#intro");if(!ov||ov.classList.contains("out"))return;
+  if(route!=="accueil"&&route!=="login")return introClose();
+  const acts=ov.querySelector(".intro-acts");if(!acts||!acts.classList.contains("wait"))return;
+  acts.innerHTML=introActsHTML(isAdhNow()||hasPaid());acts.classList.remove("wait");acts.classList.add("ready");
+  const b=acts.querySelector(".btn");if(b)try{b.focus({preventScroll:true})}catch(e){}}
+function introMaybe(force){
+  if(INTRO_SEEN||(route!=="accueil"&&!force)||$("#intro"))return;
   if(/[?&]intro=0/.test(location.search))return;
   /* Pendant le chargement, le statut n'est pas encore connu : « Adhérer » sera ajouté ensuite si besoin */
   if(D.loading)INTRO_LOGIN=true;
-  const member=INTRO_LOGIN||isAdhNow()||hasPaid();
+  const pending=INTRO_LOGIN,member=isAdhNow()||hasPaid();
+  /* À l'ouverture du site, la page est déjà masquée en bleu nuit : l'intro s'affiche d'emblée, sans fondu ni voile clair */
+  const pre=document.documentElement.classList.contains("intro-pre");
   INTRO_SEEN=true;
-  document.documentElement.classList.add("intro-pre");
-  const ov=document.createElement("div");ov.id="intro";ov.className="intro";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","intro-h");
+  const ov=document.createElement("div");ov.id="intro";ov.className=pre?"intro on now":"intro";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","intro-h");
   ov.innerHTML=`<div class="intro-bg" style="background-image:url('${HOME_VIDEO.poster}')" aria-hidden="true"></div><div class="intro-shade" aria-hidden="true"></div>
    <div class="intro-in">
     <div class="intro-logo">${logoImg()}<svg class="intro-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="47"/><circle class="fl" cx="50" cy="50" r="47" pathLength="100"/></svg></div>
     <h2 class="sr" id="intro-h">Sorbonne Model United Nations</h2>
-    <div class="intro-acts">${member?"":`<button class="btn gold intro-join" onclick="introClose('adherer')">${t("intro_join")}</button>`}<button class="btn ${member?"gold":"ghost-dark"}" onclick="introClose()">${t("intro_disc")}</button></div>
+    <div class="intro-acts${pending?" wait":""}">${pending?"":introActsHTML(member)}</div>
    </div>`;
   document.body.appendChild(ov);document.body.classList.add("intro-open");
-  requestAnimationFrame(()=>ov.classList.add("on"));
+  requestAnimationFrame(()=>{ov.classList.add("on");requestAnimationFrame(()=>ov.classList.remove("now"))});
   /* La page reste masquée derrière tant que l'intro n'est pas entièrement affichée */
   setTimeout(()=>document.documentElement.classList.remove("intro-pre"),900);
-  const b=ov.querySelector(".intro-acts .btn");setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},400);
+  const b=ov.querySelector(".intro-acts .btn");if(b)setTimeout(()=>{try{b.focus({preventScroll:true})}catch(e){}},400);
   /* Compte à rebours visible : l'anneau doré se remplit autour du logo, puis la page s'ouvre toute seule */
   const ring=ov.querySelector(".intro-ring .fl");let left=INTRO_MS,last=0,held=false,raf=0;
   const tick=now=>{if(!last)last=now;if(!held)left-=now-last;last=now;
@@ -7720,8 +7772,11 @@ async function submitAuth(ev){
       const {error}=await sb.auth.signInWithPassword({email,password});
       if(error)return toast(authErr(error));
     }
-    INTRO_LOGIN=true;INTRO_SEEN=false;setTimeout(()=>{INTRO_LOGIN=false},10000);
-    authInfo="";go(adhPeek()||"accueil",true);introMaybe();toast(t("t_welcome"));
+    INTRO_LOGIN=true;setTimeout(introAfterLogin,2500);setTimeout(()=>{INTRO_LOGIN=false},10000);
+    authInfo="";const dest=adhPeek()||"accueil";
+    /* L'intro se pose en fondu sur la page de connexion ; l'accueil se prépare dessous, une fois l'intro opaque */
+    if(dest==="accueil"&&!/[?&]intro=0/.test(location.search)){INTRO_SEEN=false;introMaybe(true);setTimeout(()=>{go("accueil",true);toast(t("t_welcome"))},600)}
+    else{go(dest,true);toast(t("t_welcome"))}
   });
 }
 const vReset=()=>`<h1>${t("reset_t")}</h1><div class="card" style="max-width:440px;margin:14px auto 0"><form onsubmit="savePwd(event)">
@@ -7900,7 +7955,7 @@ function vQuizEnd(){
 
 /* ===== DÉMARRAGE ===== */
 async function init(){
-  readHash();render();
+  readHash();render(true); /* premier affichage : sans glissé (le glissé débordait et faisait dézoomer la page sur mobile) */
   if(!configured){D.loading=false;render();return}
   D.quiz=ls.get("somun_qz",{});
   sb.auth.onAuthStateChange((ev,session)=>{
@@ -7923,7 +7978,7 @@ async function init(){
     if(location.hash.includes("type=signup")||location.hash.includes("type=email")){toast(t("t_mail_confirmed"));syncHash(true)}
     else if(!location.hash&&route!=="accueil")syncHash(true);
   }catch(e){console.error(e);D.err=t("err_load")}
-  D.loading=false;render();introAfterLogin();
+  D.loading=false;vtRun("fade",()=>render(true));introAfterLogin();
 }
 /* Retour sur le site avec le bouton Précédent (page restaurée depuis le cache du navigateur) : l'intro se rejoue */
 window.addEventListener("pageshow",e=>{if(e.persisted&&route==="accueil"&&!$("#intro")){INTRO_SEEN=false;introMaybe()}});
