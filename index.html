@@ -1215,6 +1215,21 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .es-notes{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--gold-tint,#FFF7D6);border:1px solid #F1DE8A}
 .es-notes h3{margin:0;display:flex;align-items:center;gap:7px;font:700 14.5px/1.2 var(--f-texte);color:#6B5300}
 .es-notes p{margin:6px 0 0;font-size:14.5px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.es-flag{width:20px;height:15px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.es-av-flag{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ds-av:has(.es-av-flag){padding:0;overflow:hidden;box-shadow:0 0 0 1px #E6E6F0}
+.es-role{gap:7px}
+.es-noasg{font-style:italic}
+.es-seg{display:flex;gap:8px;margin-bottom:4px}
+.es-seg label{flex:1;margin:0;cursor:pointer}
+.es-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.es-seg span{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;border:1.5px solid #D8D8E8;font-weight:600;color:var(--marine)}
+.es-seg input:checked+span{background:var(--marine);border-color:var(--marine);color:#fff}
+.es-seg input:focus-visible+span{outline:2px solid var(--bleu);outline-offset:2px}
+.es-ctry{display:flex;align-items:center;gap:10px}
+.es-ctry input{flex:1;min-width:0}
+#es-ctry-fl .es-flag{width:32px;height:24px}
+.es-sg .ev3-doc{margin-top:14px}
 .es-kit-ed{margin-left:auto;color:#fff;border-color:rgba(255,255,255,.35)}
 .es-ring-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);color:var(--or)}
 @media(max-width:520px){.es .ds-steps{grid-template-columns:1fr}.es .ds-steps label{font-size:14px}}
@@ -3380,6 +3395,7 @@ function agGoMonth(ym){agMonth=ym;agDay="";list()}
 function vEvent(){
   if(D.loading)return loadingBox();
   const back=`<a class="ev3-back" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left")}${t("activities")}</a>`;
+  if(ES_DEMO==="training")esDemoEvent();
   const e=D.events.find(x=>String(x.id)===String(evSel));
   if(!e){
     if(/^cf-/.test(String(evSel))&&(!CF.ready||CF.busy||CF.uid!==cfUid()))return loadingBox();
@@ -3452,7 +3468,7 @@ function vEvent(){
     return `<a class="ev3-tile" ${agGo(x)} style="${agTC(x.type)}"><span class="ag-when"><small>${esc(p.wd)}</small><span class="ag-day${p.rng?" rng":""}">${esc(p.day)}</span><small>${esc(p.mon)}</small></span><span class="ev3-tt"><span class="ag-chip">${esc(agTypeName(x.type))}</span><b>${esc(T(x.title))}</b><span>${esc(s2==="confirmed"?t("ag_confirmed"):s2==="pending"?t("pending"):x.conference_id?t("ag_on_sel"):l>0?agCap(tn("ag_free",l)):t("full"))}</span></span></a>`;
   }).join("")}</div></section>`:"";
 
-  return `<div class="v3 v3-page ev3">${back}${ES_DEMO&&ES_TYPES.includes(e.type)?esDemoBar():""}${head}${staff}
+  return `<div class="v3 v3-page ev3">${back}${ES_DEMO&&ES_TYPES.includes(e.type)?esDemoBar(e):""}${head}${staff}
    ${esSpace(e)}
    <div class="ev3-cols">${mainInner?`<div class="ev3-main">${mainInner}</div>`:""}${panel}</div>
    ${(isStaff()||canEditSG)&&!e.conference_id?registrantsBlock(e):""}
@@ -4809,13 +4825,26 @@ async function dsHead(cid,uid,btn){
    Visible sur la page de l'activité pour les inscrit·e·s confirmé·e·s, le Bureau et les respos du pôle Relations externes.
    Données : table event_selected_info + fonction somun_event_participants (event-selected.sql).
    Aperçu sans données réelles : ajouter ?apercu=visite à l'adresse (rien n'est enregistré). */
-const ES_TYPES=["Visite","Café débat"];
-const esCanEdit=()=>isStaff()||isRELead();
-const ES_DEMO=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="visite"}catch(e){return false}})();
+const ES_TYPES=["Visite","Café débat","Training"];
+/* Qui modifie : Bureau + respos Relations externes (visites, cafés) ou respos Training (trainings) */
+const esCanEdit=e=>e&&e.type==="Training"?isTrainingLead():isStaff()||isRELead();
+const ES_DEMO=(()=>{try{const v=new URLSearchParams(location.search).get("apercu");return ["visite","training"].includes(v)?v:""}catch(e){return ""}})();
+/* Pays membres de l'ONU (193, codes ISO) + observateurs ; noms traduits par le navigateur, drapeaux flag-icons */
+const UN_MEMBERS="AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ KP CD DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA KR MD RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TJ TH TL TG TO TT TN TR TM TV UG UA AE GB TZ US UY UZ VU VE VN YE ZM ZW".split(" ");
+const UN_OBS=["PS","VA"];
+/* Noms officiels à l'ONU quand ils diffèrent du nom courant (FR et EN) */
+const UN_OFF={fr:{AG:"Antigua-et-Barbuda",IQ:"Iraq",KG:"Kirghizistan",SV:"El Salvador",LR:"Libéria",NG:"Nigéria",BO:"Bolivie (État plurinational de)",BN:"Brunéi Darussalam",BY:"Bélarus",CD:"République démocratique du Congo",CG:"Congo",CV:"Cabo Verde",FM:"Micronésie (États fédérés de)",GB:"Royaume-Uni de Grande-Bretagne et d'Irlande du Nord",IR:"Iran (République islamique d')",KN:"Saint-Kitts-et-Nevis",KP:"République populaire démocratique de Corée",KR:"République de Corée",LA:"République démocratique populaire lao",MD:"République de Moldova",MM:"Myanmar",NL:"Pays-Bas (Royaume des)",PS:"État de Palestine",RU:"Fédération de Russie",SY:"République arabe syrienne",TL:"Timor-Leste",TR:"Türkiye",TZ:"République-Unie de Tanzanie",US:"États-Unis d'Amérique",VA:"Saint-Siège",VC:"Saint-Vincent-et-les Grenadines",VE:"Venezuela (République bolivarienne du)",VN:"Viet Nam",CZ:"Tchéquie",MK:"Macédoine du Nord",SZ:"Eswatini",ST:"Sao Tomé-et-Principe",CI:"Côte d'Ivoire"},
+  en:{AG:"Antigua and Barbuda",BA:"Bosnia and Herzegovina",BO:"Bolivia (Plurinational State of)",BN:"Brunei Darussalam",BS:"Bahamas",CD:"Democratic Republic of the Congo",CG:"Congo",CI:"Côte d'Ivoire",CV:"Cabo Verde",CZ:"Czechia",FM:"Micronesia (Federated States of)",GB:"United Kingdom of Great Britain and Northern Ireland",GM:"Gambia",IR:"Iran (Islamic Republic of)",KN:"Saint Kitts and Nevis",KP:"Democratic People's Republic of Korea",KR:"Republic of Korea",LA:"Lao People's Democratic Republic",LC:"Saint Lucia",MD:"Republic of Moldova",MK:"North Macedonia",MM:"Myanmar",NL:"Netherlands (Kingdom of the)",PS:"State of Palestine",RU:"Russian Federation",ST:"Sao Tome and Principe",SY:"Syrian Arab Republic",SZ:"Eswatini",TL:"Timor-Leste",TR:"Türkiye",TT:"Trinidad and Tobago",TZ:"United Republic of Tanzania",US:"United States of America",VA:"Holy See",VC:"Saint Vincent and the Grenadines",VE:"Venezuela (Bolivarian Republic of)",VN:"Viet Nam"}};
+let unDN=null;
+const unCommon=c=>{try{if(!unDN||unDN.l!==lang)unDN={l:lang,f:new Intl.DisplayNames([lang],{type:"region"})};return unDN.f.of(c)||c}catch(e){return c}};
+const unName=c=>{if(!/^[A-Z]{2}$/.test(String(c||"")))return String(c||"");return ((UN_OFF[lang]||UN_OFF.fr)[c])||unCommon(c)};
+const unFlag=(c,cls="es-flag")=>/^[A-Z]{2}$/.test(String(c||""))?`<img class="${cls}" src="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${String(c).toLowerCase()}.svg" alt="" width="24" height="18" loading="lazy" onerror="this.remove()">`:"";
+const unList=()=>[...UN_MEMBERS,...UN_OBS].map(c=>[c,unName(c)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
+const unCode=v=>{v=String(v||"").trim();if(!v)return "";const n=v.toLowerCase();const hit=unList().find(([c,nm])=>nm.toLowerCase()===n||unCommon(c).toLowerCase()===n||c.toLowerCase()===n);return hit?hit[0]:v};
 let ES={info:{},parts:{},ok:true,busy:{},role:"participant",seenAnim:{}};
-const esDefaults=type=>type==="Café débat"?[t("es_d_notes"),t("es_d_args"),t("es_d_card")]:[t("es_d_id"),t("es_d_suit"),t("es_d_conf"),t("es_d_early")];
+const esDefaults=type=>type==="Training"?[t("es_d_sg"),t("es_d_speech"),t("es_d_formal"),t("es_d_laptop")]:type==="Café débat"?[t("es_d_notes"),t("es_d_args"),t("es_d_card")]:[t("es_d_id"),t("es_d_suit"),t("es_d_conf"),t("es_d_early")];
 const esItems=(e,I)=>I&&Array.isArray(I.essentials)?I.essentials.filter(x=>String(x||"").trim()):esDefaults(e.type);
-const esEditor=()=>ES_DEMO?ES.role==="bureau":esCanEdit();
+const esEditor=e=>ES_DEMO?ES.role==="bureau":esCanEdit(e);
 async function esLoad(eid,force){
   const k=String(eid);
   if(ES_DEMO){if(!(k in ES.info))esDemo(k);return}
@@ -4838,7 +4867,7 @@ function esPrepSet(eid,i,v){const all=ls.get("somun_es_prep",{}),k=esPrepKey(eid
 
 function esSpace(e){
   if(!ES_TYPES.includes(e.type))return "";
-  const k=String(e.id),ed=esEditor(),st=ES_DEMO&&!ed?"confirmed":D.myRegs[e.id];
+  const k=String(e.id),ed=esEditor(e),st=ES_DEMO&&!ed?"confirmed":D.myRegs[e.id];
   if(st!=="confirmed"&&!ed)return "";
   if(!(k in ES.info))esLoad(e.id);
   if(!ES.ok&&!ES_DEMO)return ed?`<div class="cf-warn">${t("es_sql")}</div>`:"";
@@ -4851,7 +4880,9 @@ function esSpace(e){
     if(n>0){const v=dsLeft(at);cd=`<div class="ds-live" data-ds-at="${esc(at)}" role="timer"><span class="ds-live-l">${t("es_cd")}</span><div class="ds-live-n">${[["d",v.d,"ds_cd_d"],["h",v.h,"ds_cd_h"],["m",v.m,"ds_cd_m"]].map(([u,x,l])=>`<div><b data-u="${u}">${u==="d"?x:String(x).padStart(2,"0")}</b><small>${t(l)}</small></div>`).join("")}</div></div>`}
     else if(n===0)cd=`<span class="ds-cd now"><b>${t("ds_today")}</b></span>`}
   const others=Array.isArray(parts)?parts.filter(p=>!S.user||p.user_id!==S.user.id||ed):[];
-  const chips=[h?`<span class="ds-chip-head">${agIco("clock",14,2)}${esc(t("es_rdv_at",{h:h.replace(":","h")}))}</span>`:"",
+  const mine=Array.isArray(parts)&&S.user?parts.find(p=>p.user_id===S.user.id):(ES_DEMO&&!ed&&Array.isArray(parts)?parts.find(p=>p.user_id==="u-me"):null);
+  const roleChip=e.type==="Training"&&mine&&(mine.assign_role||mine.assign_country)?`<span class="ds-chip-head es-role">${mine.assign_role==="chair"?agIco("star",14,2)+esc(t("es_you_chair")):unFlag(mine.assign_country)+esc(t("es_you_del",{c:unName(mine.assign_country)}))}${mine.assign_committee?` · ${esc(T(mine.assign_committee))}`:""}</span>`:"";
+  const chips=[roleChip,h?`<span class="ds-chip-head">${agIco("clock",14,2)}${esc(t("es_rdv_at",{h:h.replace(":","h")}))}</span>`:"",
     Array.isArray(parts)&&parts.length?`<span class="ds-chip">${agIco("users",14,2)}${esc(tn("es_n",parts.length))}</span>`:""].join("");
   /* À prendre */
   const items=esItems(e,I),saved=esPrepGet(k),done=items.filter((_,i)=>saved[i]).length,all=items.length&&done===items.length,R=22,C=2*Math.PI*R,pct=items.length?Math.round(done/items.length*100):0;
@@ -4875,14 +4906,17 @@ function esSpace(e){
   /* Participant·e·s */
   const ppl=Array.isArray(parts)?[...parts].sort((a,b)=>String(a.name).localeCompare(String(b.name),"fr")):null;
   const team=`<section class="ds-card ds-team" id="es-team-${sid(k)}"><h2 class="ds-h">${agIco("users",20)}${t(ed?"es_team_all":"es_team")}${ppl&&ppl.length?`<span class="ds-count">${esc(tn("es_n",ppl.length))}</span>`:""}</h2>
-    ${ppl===null?`<p class="ds-empty">${t(k in ES.info?"ds_team_hidden":"loading")}</p>`:ppl.length?`<ul class="ds-people">${ppl.map(m=>`<li><span class="ds-av" aria-hidden="true">${esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}${S.user&&m.user_id===S.user.id||(ES_DEMO&&m.user_id==="u-me")?` <small>(${t("ds_you")})</small>`:""}</b></span></li>`).join("")}</ul>`:`<p class="ds-empty">${t("es_team_none")}</p>`}</section>`;
-  const nav=[[`es-rdv-${sid(k)}`,"pin","es_rdv"],[`es-kit-${sid(k)}`,"list","es_kit"],[`es-wa-${sid(k)}`,"wa","ds_wa"],[`es-team-${sid(k)}`,"users","es_nav_team"]];
-  return `<article class="ds es${anim?" ds-anim":""}" aria-labelledby="esh-${sid(k)}">
+    ${ppl===null?`<p class="ds-empty">${t(k in ES.info?"ds_team_hidden":"loading")}</p>`:ppl.length?`<ul class="ds-people">${ppl.map(m=>{const tr=e.type==="Training",ch=m.assign_role==="chair",asg=tr&&(ch||m.assign_country);
+      return `<li${ch?' class="head"':""}><span class="ds-av" aria-hidden="true">${asg&&!ch&&/^[A-Z]{2}$/.test(m.assign_country||"")?unFlag(m.assign_country,"es-av-flag"):esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}${S.user&&m.user_id===S.user.id||(ES_DEMO&&m.user_id==="u-me")?` <small>(${t("ds_you")})</small>`:""}</b>${asg?`<small>${ch?"":esc(unName(m.assign_country))}${m.assign_committee?(ch?"":" · ")+esc(T(m.assign_committee)):""}</small>`:tr?`<small class="es-noasg">${t("es_noasg")}</small>`:""}</span>
+      ${ch?`<span class="ds-tag">${agIco("star",13,2)}Chair</span>`:""}${tr&&ed?`<button class="btn ghost xs" onclick="esAssign(${id},'${sid(m.user_id)}')">${asg?t("es_asg_edit"):t("es_asg")}</button>`:""}</li>`}).join("")}</ul>`:`<p class="ds-empty">${t("es_team_none")}</p>`}</section>`;
+  const nav=[[`es-rdv-${sid(k)}`,"pin","es_rdv"],...(e.type==="Training"?[[`es-sg-${sid(k)}`,"doc","es_sg"]]:[]),[`es-kit-${sid(k)}`,"list","es_kit"],[`es-wa-${sid(k)}`,"wa","ds_wa"],[`es-team-${sid(k)}`,"users","es_nav_team"]];
+  const sqlTr=e.type==="Training"&&ed&&!ES_DEMO&&Array.isArray(parts)&&parts.length&&!("assign_role" in parts[0])?`<div class="cf-warn">${t("es_sql_tr")}</div>`:"";
+  return `${sqlTr}<article class="ds es${anim?" ds-anim":""}" aria-labelledby="esh-${sid(k)}">
    <div class="cf-me ds-hero${img?" has-ph":""}">
     ${img?`<img class="ds-hero-ph" src="${esc(img)}" alt="" decoding="async" onerror="this.parentNode.classList.remove('has-ph');this.remove()">`:""}
     <div class="ds-hero-in">
      <div class="ds-hero-main"><div class="ds-hero-id">
-      <p class="cf-me-k">${ed?agIco("users",16,2.2)+t("es_k_staff"):agIco("check",16,2.6)+t(e.type==="Café débat"?"es_k_cafe":"es_k_visit")}</p>
+      <p class="cf-me-k">${ed?agIco("users",16,2.2)+t(e.type==="Training"?"es_k_staff_tr":"es_k_staff"):agIco("check",16,2.6)+t(e.type==="Café débat"?"es_k_cafe":e.type==="Training"?"es_k_tr":"es_k_visit")}</p>
       <h2 class="cf-me-h" id="esh-${sid(k)}">${esc(T(e.title))}</h2>
       <p class="cf-me-when">${day?`<span>${agIco("calplus",16)}${esc(agCap(long(day)))}</span>`:""}${place||e.lieu?`<span>${agIco("pin",16)}${esc(T(place||e.lieu))}</span>`:""}</p>
       ${chips?`<div class="ds-chips">${chips}</div>`:""}
@@ -4892,12 +4926,12 @@ function esSpace(e){
       ${ed?`<button class="ds-close" onclick="esEdit(${id})">${agIco("edit",16)}${t("es_edit_all")}</button>`:""}</nav>
     </div>
    </div>
-   <div class="ds-grid"><div class="ds-col">${rdv}</div><div class="ds-col">${waHTML}${team}</div></div>
+   <div class="ds-grid"><div class="ds-col">${rdv}${e.type==="Training"?esSG(e,ed):""}</div><div class="ds-col">${waHTML}${team}</div></div>
   </article>`;
 }
 /* Modifier : Bureau et respos Relations externes */
 function esEdit(eid,focus){
-  if(!esEditor())return;
+  if(!esEditor(D.events.find(x=>String(x.id)===String(eid))))return;
   const e=D.events.find(x=>String(x.id)===String(eid));if(!e)return;
   const I=ES.info[String(e.id)]||{},v=x=>esc(x!=null?String(x):"");
   openSheet(`<h3>${esc(t("es_edit_t",{e:T(e.title)}))}</h3><p class="cf-sheet-note">${t("es_edit_note")}</p>
@@ -4935,17 +4969,79 @@ function esWaSave(ev,eid){
   if(raw&&!u)return toast(t("cf_e_url"));
   esPut(eid,{whatsapp_url:u},ev.target.querySelector("button"));
 }
+function esSG(e,ed){
+  const u=safeUrl(e.study_guide_url),k=sid(e.id),ti=esc(T(e.study_guide_title||t("sg_box")));
+  return `<section class="ds-card es-sg" id="es-sg-${k}"><h2 class="ds-h">${agIco("doc",20)}${t("es_sg")}${ed&&!ES_DEMO?`<button class="btn ghost xs ds-h-act" onclick="editStudyGuide(${idArg(e.id)})">${t(u?"es_edit":"es_sg_add")}</button>`:""}</h2>
+    ${u?`<a class="ev3-doc open" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="ev3-doc-ico">${agIco("doc",21)}</span><span class="ev3-doc-t"><b>${ti}</b><span>${t("ag_sg_go")}</span></span>${agIco("ext",17)}</a>`:`<p class="ds-empty">${t(ed?"es_sg_none_ed":"es_sg_none")}</p>`}</section>`;
+}
+/* Attribution chair / pays (respos Training et Bureau) */
+function esAssign(eid,uid){
+  const k=String(eid),m=(ES.parts[k]||[]).find(p=>p.user_id===uid);if(!m)return;
+  const cur=m.assign_country?(/^[A-Z]{2}$/.test(m.assign_country)?unName(m.assign_country):m.assign_country):"";
+  openSheet(`<h3>${esc(t("es_asg_t",{n:m.name}))}</h3>
+   <form onsubmit="esAssignSave(event,${idArg(eid)},'${sid(uid)}')">
+    <label>${t("es_f_role")}</label><div class="es-seg" role="radiogroup">
+     <label><input type="radio" name="role" value="delegate" ${m.assign_role!=="chair"?"checked":""} onchange="document.getElementById('es-ctry-w').hidden=false"><span>${t("es_r_del")}</span></label>
+     <label><input type="radio" name="role" value="chair" ${m.assign_role==="chair"?"checked":""} onchange="document.getElementById('es-ctry-w').hidden=true"><span>Chair</span></label></div>
+    <div id="es-ctry-w"${m.assign_role==="chair"?" hidden":""}><label for="es-ctry">${t("es_f_country")}</label>
+     <div class="es-ctry"><span id="es-ctry-fl">${unFlag(m.assign_country)}</span><input id="es-ctry" name="country" list="es-un" autocomplete="off" placeholder="${esc(t("es_f_country_ph"))}" value="${esc(cur)}" oninput="const c=unCode(this.value);document.getElementById('es-ctry-fl').innerHTML=unFlag(c)"></div>
+     <datalist id="es-un">${unList().map(([c,n])=>{const cm=unCommon(c);return `<option value="${esc(n)}"${cm!==n?` label="${esc(cm)}"`:""}>`}).join("")}</datalist>
+     <p class="cf-sheet-note" style="margin-top:6px">${t("es_f_country_h")}</p></div>
+    <label>${t("es_f_committee")}</label><input name="committee" maxlength="120" placeholder="${esc(t("es_f_committee_ph"))}" value="${esc(m.assign_committee||"")}">
+    <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
+    ${m.assign_role||m.assign_country?`<button class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="esAssignPut(${idArg(eid)},'${sid(uid)}',null,null,null,this)">${t("es_asg_clear")}</button>`:""}
+   </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("cancel")}</button>`);
+}
+function esAssignSave(ev,eid,uid){
+  ev.preventDefault();
+  const f=new FormData(ev.target),role=f.get("role")==="chair"?"chair":"delegate",ctry=role==="chair"?null:(unCode(f.get("country"))||null),com=String(f.get("committee")||"").trim()||null;
+  esAssignPut(eid,uid,role,ctry,com,ev.target.querySelector("button[type=submit]"));
+}
+async function esAssignPut(eid,uid,role,ctry,com,btn){
+  const k=String(eid);
+  if(ES_DEMO){const m=(ES.parts[k]||[]).find(p=>p.user_id===uid);Object.assign(m,{assign_role:role,assign_country:ctry,assign_committee:com});closeSheet();toast(t("t_ok"));return render(true)}
+  await withBusy(btn,async()=>{
+    const {error}=await sb.rpc("somun_set_assignment",{eid,uid,p_role:role,p_country:ctry,p_committee:com});
+    if(error)return toast(errMsg(error));
+    closeSheet();await esLoad(eid,true);toast(t("t_ok"));
+  });
+}
 /* Aperçu avec données fictives */
+function esDemoEvent(){
+  if(ES_DEMO!=="training"||D.loading||D.events.some(x=>x.id==="demo-tr"))return;
+  const d=new Date();d.setDate(d.getDate()+9);
+  const ph=(D.events.find(x=>x.image_url)||{}).image_url||null;
+  D.events.push({id:"demo-tr",type:"Training",title:"Training : Conseil de sécurité",date:agIso(d),heure:"18:30",lieu:"Sorbonne, amphi Richelieu",prix:0,places:30,description:null,image_url:ph,members_only:true,
+    study_guide_title:"Study guide : la situation au Sahel",study_guide_url:"https://drive.google.com/",form_url:null,helloasso_slug:null,conference_id:null});
+}
 function esDemo(k){
   ES.info[k]={meeting_time:"13:45",meeting_place:"Devant l'entrée, 37 quai d'Orsay, Paris 7e",whatsapp_url:"",essentials:null,
     notes:"Contrôle de sécurité à l'entrée : la pièce d'identité est obligatoire, sans elle l'accès sera refusé. Pas de grand sac."};
   ES.parts[k]=[{user_id:"u-me",name:"Lina Haddad"},{user_id:"u2",name:"Camille Martin"},{user_id:"u3",name:"Hugo Bernard"},{user_id:"u4",name:"Inès Moreau"},{user_id:"u5",name:"Théo Laurent"},{user_id:"u6",name:"Sarah Benali"}];
+  if(k==="demo-tr"){
+    Object.assign(ES.info[k],{meeting_time:"18:15",meeting_place:"Sorbonne, 17 rue de la Sorbonne (entrée principale)",notes:"On commence à 18h30 pile. Prévois ton discours d'ouverture (1 minute)."});
+    [["delegate","FR","Conseil de sécurité"],["chair",null,"Conseil de sécurité"],["delegate","US","Conseil de sécurité"],["delegate","CN","Conseil de sécurité"],["delegate","ML","Conseil de sécurité"],[null,null,null]].forEach(([r,c,m],i)=>Object.assign(ES.parts[k][i],{assign_role:r,assign_country:c,assign_committee:m}));
+  }
 }
 function esDemoRole(r){ES.role=r;render(true)}
-function esDemoBar(){
+function esDemoBar(e){
   const b=(r,l)=>`<button type="button" class="${ES.role===r?"on":""}" aria-pressed="${ES.role===r?"true":"false"}" onclick="esDemoRole('${r}')">${t(l)}</button>`;
-  return `<div class="ds-demo"><p>${agIco("image",16)}${t("ds_demo")}</p><div class="ds-demo-sw" role="group" aria-label="${esc(t("ds_demo_as"))}"><span>${t("ds_demo_as")}</span>${b("participant","es_demo_p")}${b("bureau","es_demo_b")}</div></div>`;
+  return `<div class="ds-demo"><p>${agIco("image",16)}${t("ds_demo")}</p><div class="ds-demo-sw" role="group" aria-label="${esc(t("ds_demo_as"))}"><span>${t("ds_demo_as")}</span>${b("participant","es_demo_p")}${b("bureau",e.type==="Training"?"es_demo_btr":"es_demo_b")}</div></div>`;
 }
+Object.assign(I18N.fr,{es_k_tr:"Tu es sélectionné·e pour le training",es_k_staff_tr:"Espace des participant·e·s · vue Bureau et respos Training",
+  es_d_sg:"Study guide lu",es_d_speech:"Ton discours d'ouverture (1 minute)",es_d_formal:"Tenue formelle",es_d_laptop:"Ordinateur ou de quoi écrire",
+  es_you_chair:"Tu es chair",es_you_del:"Tu représentes : {c}",es_noasg:"Pas encore attribué",es_asg:"Attribuer",es_asg_edit:"Changer",es_asg_clear:"Retirer l'attribution",
+  es_asg_t:"Attribution : {n}",es_f_role:"Rôle",es_r_del:"Délégué·e",es_f_country:"Pays",es_f_country_ph:"Commence à taper : France, Brésil…",es_f_country_h:"Les 193 pays de l'ONU, plus la Palestine et le Saint-Siège. Tu peux aussi écrire autre chose (ONG, presse…).",
+  es_f_committee:"Comité (facultatif)",es_f_committee_ph:"Ex. Conseil de sécurité",
+  es_sg:"Study guide",es_sg_add:"Ajouter",es_sg_none:"Le study guide arrive bientôt.",es_sg_none_ed:"Pas encore de study guide : ajoute le lien pour les participant·e·s.",
+  es_sql_tr:"Les attributions chair / pays ne sont pas encore activées : un membre du Bureau doit lancer training-assignments.sql dans Supabase."});
+Object.assign(I18N.en,{es_k_tr:"You're selected for the training",es_k_staff_tr:"Participants' area · Board and Training leads view",
+  es_d_sg:"Study guide read",es_d_speech:"Your opening speech (1 minute)",es_d_formal:"Formal outfit",es_d_laptop:"Laptop or something to write with",
+  es_you_chair:"You're chairing",es_you_del:"You represent: {c}",es_noasg:"Not assigned yet",es_asg:"Assign",es_asg_edit:"Change",es_asg_clear:"Remove assignment",
+  es_asg_t:"Assignment: {n}",es_f_role:"Role",es_r_del:"Delegate",es_f_country:"Country",es_f_country_ph:"Start typing: France, Brazil…",es_f_country_h:"The 193 UN members, plus Palestine and the Holy See. You can also type something else (NGO, press…).",
+  es_f_committee:"Committee (optional)",es_f_committee_ph:"E.g. Security Council",
+  es_sg:"Study guide",es_sg_add:"Add",es_sg_none:"The study guide is coming soon.",es_sg_none_ed:"No study guide yet: add the link for participants.",
+  es_sql_tr:"Chair / country assignments aren't enabled yet: a Board member must run training-assignments.sql in Supabase."});
 Object.assign(I18N.fr,{"Café débat":"Café débat",
   es_k_visit:"Tu es sélectionné·e pour la visite",es_k_cafe:"Tu es sélectionné·e pour le café débat",es_k_staff:"Espace des participant·e·s · vue Bureau et Relations externes",
   es_cd:"Rendez-vous dans",es_rdv_at:"RDV à {h}",es_n_n:"{n} participant·e·s",es_n_1:"1 participant·e",
@@ -4958,7 +5054,7 @@ Object.assign(I18N.fr,{"Café débat":"Café débat",
   es_edit_t:"Infos des participant·e·s : {e}",es_edit_note:"Visible seulement par les inscrit·e·s confirmé·e·s, le Bureau et les respos Relations externes.",
   es_f_time:"Heure du RDV",es_f_place:"Lieu du RDV",es_f_place_ph:"Ex. devant l'entrée, 37 quai d'Orsay",es_f_kit:"À prendre (une chose par ligne)",
   es_f_kit_h:"Adapte la liste au lieu.",es_f_kit_reset:"Remettre la liste conseillée",es_f_notes:"Infos pratiques",es_f_notes_ph:"Ex. contrôle de sécurité, pas de grand sac, photos interdites…",
-  es_demo_p:"Participant·e",es_demo_b:"Bureau / Relations externes",
+  es_demo_p:"Participant·e",es_demo_b:"Bureau / Relations externes",es_demo_btr:"Bureau / respo Training",
   es_sql:"L'espace des participant·e·s (visites d'ambassade et cafés débats) n'est pas encore activé : un membre du Bureau doit lancer event-selected.sql dans Supabase (SQL Editor, New query, Run)."});
 Object.assign(I18N.en,{"Café débat":"Debate café",
   es_k_visit:"You're selected for the visit",es_k_cafe:"You're selected for the debate café",es_k_staff:"Participants' area · Board and External relations view",
@@ -4972,7 +5068,7 @@ Object.assign(I18N.en,{"Café débat":"Debate café",
   es_edit_t:"Participants' info: {e}",es_edit_note:"Only visible to confirmed participants, the Board and External relations leads.",
   es_f_time:"Meeting time",es_f_place:"Meeting place",es_f_place_ph:"E.g. at the entrance, 37 quai d'Orsay",es_f_kit:"What to bring (one item per line)",
   es_f_kit_h:"Adapt the list to the venue.",es_f_kit_reset:"Use the suggested list",es_f_notes:"Practical info",es_f_notes_ph:"E.g. security check, no large bags, no photos…",
-  es_demo_p:"Participant",es_demo_b:"Board / External relations",
+  es_demo_p:"Participant",es_demo_b:"Board / External relations",es_demo_btr:"Board / Training lead",
   es_sql:"The participants' area (embassy visits and debate cafés) isn't enabled yet: a Board member must run event-selected.sql in Supabase (SQL Editor, New query, Run)."});
 
 /* --- Aperçu avec données fictives (?apercu=delegation) --- */
