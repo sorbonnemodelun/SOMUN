@@ -2222,6 +2222,13 @@ body.intro-open{overflow:hidden}
 /* Blocs bleu nuit : voile clair qui monte depuis le bas quand ils se retirent (comme l'accueil) */
 .px-why::after,.hx-hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(var(--sout,0)*13%),rgba(250,250,254,.85) calc(var(--sout,0)*43%),rgba(250,250,254,0) calc(var(--sout,0)*95%))}
 @media(prefers-reduced-motion:reduce){.px-why::after,.hx-hero::after{display:none}}
+/* Pas de ligne nette entre le fond clair et les blocs bleu nuit : les bords se fondent */
+.px-why,.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%)}
+.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
+.px-why-in{padding-top:clamp(110px,12vw,150px);padding-bottom:clamp(110px,12vw,150px)}
+.hi2>.jn .jn-in{padding-top:150px}
+.hi2 .hi-rail{transition:opacity .35s,transform .35s}.hi2 .hi-rail.gone{opacity:0;transform:translateY(-10px);pointer-events:none}
+.hi2:has(>.jn){padding-bottom:0}main:has(.hi2>.jn){padding-bottom:0}
 /* Héritage : appel final plein écran */
 .hi2 .jn,.px .jn{margin-top:clamp(56px,8vw,96px)}
 .hx-hero .px-h1{font-size:clamp(48px,8.5vw,112px)}
@@ -3850,7 +3857,9 @@ function fxScroll(){
       const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
       const t=inner?el.querySelector(inner):el;if(t&&!t.classList.contains("fx-t"))t.classList.add("fx-t");
       const r=el.getBoundingClientRect();
-      const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55))),eout=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9)));
+      const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55)));
+      /* Partenaires et Héritage : un bloc ne s'efface qu'une fois presque entièrement lu (son bas passe au-dessus du milieu de l'écran) */
+      const eout=route==="accueil"?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
       const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
       let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
       ci+=(ein-ci)*.07;co+=(eout-co)*.07;
@@ -8294,6 +8303,7 @@ function hiOnScroll(){
     if(!cur&&chs.length&&chs[0].getBoundingClientRect().top<vh)cur=chs[0];
     chs.forEach(li=>{li.classList.toggle("on",li===cur);li.classList.toggle("past",Boolean(cur)&&chs.indexOf(li)<chs.indexOf(cur))});
     const rail=page.querySelector(".hi-rail");
+    const jn=page.querySelector(":scope>.jn");if(rail&&jn)rail.classList.toggle("gone",jn.getBoundingClientRect().top<rail.getBoundingClientRect().bottom+60);
     if(rail){
       rail.querySelectorAll("a").forEach(a=>{const on=Boolean(cur)&&a.dataset.hi===cur.dataset.hi;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
       const a=rail.querySelector("a.on");
