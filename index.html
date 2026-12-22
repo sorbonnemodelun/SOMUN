@@ -2447,7 +2447,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  cancel_reg:"Annuler mon inscription",confirm_cancel:"Annuler ton inscription à cet événement ?",t_cancelled:"Inscription annulée",
  paid_cancel:"Pour annuler une inscription déjà payée, contacte le Bureau.",
  edit:"Modifier",edit_ev:"Modifier l'événement",edit_news:"Modifier l'actualité",f_time:"Heure",f_desc:"Description",f_img:"Image (adresse https, facultatif)",
- game:"Jeu",game_t:"Quiz des ROP",game_s:"100 questions sur les Rules of Procedure de SOMUN. Chaque question maîtrisée rapporte 10 points.",
+ game:"Jeux",game_t:"Quiz des ROP",game_s:"100 questions sur les Rules of Procedure de SOMUN. Chaque question maîtrisée rapporte 10 points.",
  qz_points:"points",qz_mastered:"maîtrisées",qz_accuracy:"de précision",qz_next_level:"Encore {n} pts pour devenir {l}",qz_max:"Niveau maximum atteint !",
  qz_guest:"Connecte-toi pour enregistrer ta progression et apparaître au classement.",
  qz_mix:"Mix express",qz_mix_d:"20 questions au hasard",qz_weak:"À revoir",qz_weak_d:"{n} pas encore maîtrisées",qz_all:"Défi complet",qz_all_d:"Les 100 questions",
@@ -2933,14 +2933,14 @@ async function refreshAll(){
 }
 
 /* ===== NAVIGATION & ANIMATION COULISSANTE BIDIRECTIONNELLE ===== */
-const ROUTES=["accueil","activites","ressources","jeu","quiz","diplomatie","adherer","pole","bureau","partenaires","admin","account","login","actus","reset","mentions"];
+const ROUTES=["accueil","activites","ressources","jeux","quiz","diplomatie","adherer","pole","bureau","partenaires","admin","account","login","actus","reset","mentions"];
 const ROUTE_RANK={
   accueil:0,
   actus:0.5,
   activites:1,
   event:1.5,
   ressources:2,
-  jeu:2.5,
+  jeux:2.5,
   quiz:2.6,
   diplomatie:2.7,
   adherer:3,
@@ -3136,7 +3136,7 @@ function render(keep,instantThumb){
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
   const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}</button>`;
   $("#auth").innerHTML=joinBtn+(S.user||NF_DEMO?nfBell():"")+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
-  const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeu:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
+  const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeux:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
   const animCls=keep||VT_RUN?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
   let ghost=null;
@@ -3149,7 +3149,7 @@ function render(keep,instantThumb){
     ghost.querySelectorAll("a,button,input,select,textarea").forEach(e=>e.setAttribute("tabindex","-1"));
     ghost.style.top=(prev.getBoundingClientRect().top-appEl.getBoundingClientRect().top)+"px";
   }
-  const viewHtml=configured?errBox()+(ADH_ONLY.includes(route)&&!D.loading&&!isAdh()?vLocked:(["jeu","quiz"].includes(route)&&!D.loading&&!quizReady())?vMemberLoading:(V[route]||vAccueil))():vSetup();
+  const viewHtml=configured?errBox()+(ADH_ONLY.includes(route)&&!D.loading&&!isAdh()?vLocked:(["jeux","quiz"].includes(route)&&!D.loading&&!quizReady())?vMemberLoading:(V[route]||vAccueil))():vSetup();
   /* Re-rendu sur place qui ne change rien à la page (retour sur l'onglet, reconnexion Supabase, traductions déjà
      affichées…) : on ne touche pas au contenu, pour que rien ne clignote, surtout les photos sur iPad et iPhone */
   if(keep&&LAST_VIEW.route===route&&LAST_VIEW.html===viewHtml&&appEl.querySelector(":scope>.view:not(.view-ghost)")){
@@ -4894,7 +4894,7 @@ function memberJs(nom){
 let QUIZ_ERR=false;
 function quizReady(){
   if(QUIZ.length)return true;
-  if(!QUIZ_ERR)memberJs("quiz").then(()=>{if(["jeu","quiz"].includes(route))render(true)},()=>{QUIZ_ERR=true;if(["jeu","quiz"].includes(route))render(true)});
+  if(!QUIZ_ERR)memberJs("quiz").then(()=>{if(["jeux","quiz"].includes(route))render(true)},()=>{QUIZ_ERR=true;if(["jeux","quiz"].includes(route))render(true)});
   return false;
 }
 function vMemberLoading(){
@@ -6987,7 +6987,7 @@ function loadSim(){
   simLoading.then(()=>{if(route==="diplomatie")render(true,true)},()=>{simLoading=null;if(route==="diplomatie")$("#app").innerHTML=`<div class="view">${backGames()}<div class="card empty" style="margin-top:12px">${t("diplo_err")}</div></div>`});
   return simLoading;
 }
-const backGames=()=>`<button class="chip" onclick="go('jeu')">${t("back_games")}</button>`;
+const backGames=()=>`<button class="chip" onclick="go('jeux')">${t("back_games")}</button>`;
 function vJeux(){
   const total=QUIZ.length,m=qzMastered(),saved=simSaved();
   return `<h1>${t("jeux_t")}</h1><p class="mute">${t("jeux_s")}</p>
@@ -8795,7 +8795,7 @@ const MEM_OPEN=new Set();
 function memToggle(el){const u=el.dataset.uid;if(el.open)MEM_OPEN.add(u);else MEM_OPEN.delete(u)}
 /* ===== MENU : groupes et sous-menus ===== */
 const NAV_GROUPS={
-  grp_forme:{l:"nav_learn",items:[["ressources","📘","resources"],["jeu","🎮","game"]]},
+  grp_forme:{l:"nav_learn",items:[["ressources","📘","resources"],["jeux","🎮","game"]]},
   grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"],["pole","👥","poles"],["partenaires","🤝","partners"],["histoire","📜","hist_nav"]]}
 };
 function navGroupOf(r){const G=typeof navGroups==="function"?navGroups():NAV_GROUPS;for(const g in G)if(G[g].items.some(i=>i[0]===r))return g;return null}
@@ -8820,7 +8820,7 @@ function navMenu(g,btn){
   navMenuClose();
   let m=$("#navmenu");
   if(!m){m=document.createElement("div");m.id="navmenu";m.className="nav-menu";m.setAttribute("role","menu");document.body.appendChild(m)}
-  const cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeu":route;
+  const cur=route==="event"?"activites":(route==="quiz"||route==="diplomatie")?"jeux":route;
   m.innerHTML=navMenuItems(g).map(([k,i,l])=>`<button type="button" role="menuitem" class="${k===cur?"on":""}" onclick="navPick('${k}')"><span class="nm-ico" aria-hidden="true">${i}</span>${esc(l)}</button>`).join("");
   NAV_OPEN={g,btn};
   btn.setAttribute("aria-expanded","true");
@@ -8875,7 +8875,7 @@ Object.assign(TABICON,{
    « Se former » (ressources, jeux, quiz, simulation) est réservé aux adhérents. Pour les autres, le menu montre
    Héritage et Partenaires, et les conférences sont rangées dans l'Agenda. */
 const isAdh=()=>hasPaid()||isStaff()||Object.values(D.myPoleRoles||{}).includes("lead");
-const ADH_ONLY=["ressources","jeu","quiz","diplomatie"];
+const ADH_ONLY=["ressources","jeux","quiz","diplomatie"];
 const NAV_PUB={grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"]]}};
 const navGroups=()=>isAdh()?NAV_GROUPS:NAV_PUB;
 function vLocked(){
