@@ -3257,15 +3257,15 @@ function openSheet(html,extraClass=""){
 }
 /* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
    puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout.
-   Rythme : texte et signature tiennent en moins de 3 s, quelle que soit la longueur. */
+   Rythme : texte et signature tiennent en 1 s, quelle que soit la longueur. */
 let WRITE_RUN=0;
 function sheetWrite(sh){
   const run=++WRITE_RUN,body=sh.querySelector(".bio-modal .bio-text,.p-text");
   if(!body||reduceMotionGlobe())return;
-  let at=60;const parts=[];
+  let at=0;const parts=[];
   [sh.querySelector("h3"),body].forEach(el=>{
     const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
-    const len=n.data.length,ms=el===body?Math.min(1100,Math.max(450,len*7)):Math.min(170,len*14),per=ms/len,box=document.createElement("span");
+    const len=n.data.length,ms=el===body?Math.min(370,Math.max(230,len*3)):Math.min(80,len*7),per=ms/len,box=document.createElement("span");
     let c=0;
     n.data.split(/(\s+)/).forEach(w=>{
       if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
@@ -3276,7 +3276,7 @@ function sheetWrite(sh){
   const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+60);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
@@ -3348,7 +3348,7 @@ function sigWrite(img,alive,done){
     S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1],w=p[i+1],l=flat[flat.length-1];let c=l?Math.min(60,14+far(v,l[0])*.25):0;
       if(u){c=far(v,u);if(rec&&w){const a=c*far(w,v)||1;c*=1+.9*(1-((v[0]-u[0])*(w[0]-v[0])+(v[1]-u[1])*(w[1]-v[1]))/a)}}
       flat.push([v,u||null,(l?l[2]:0)+c])}));
-    const len=flat[flat.length-1][2],ms=rec?850:Math.min(850,Math.max(600,len*.5));let n=0,t0=0;
+    const len=flat[flat.length-1][2],ms=380;let n=0,t0=0;
     const step=now=>{
       if(!alive())return done();if(!t0)t0=now;
       const x=Math.min(1,(now-t0)/ms),to=len*(x<.5?x*(.75+.5*x):1-(1-x)*(.75+.5*(1-x)));
@@ -6606,6 +6606,9 @@ function boardBioPhoto(m){
    La signature est enregistrée en PNG transparent dans somun-photos/signatures/<compte>/ et s'affiche
    à la fin du texte de la biographie, dans le même cadre gris. */
 const sigOf=m=>m?safeAsset(m.signature_url):null;
+/* les signatures sont chargées d'avance sur la page Bureau : elles se tracent sans attendre le réseau */
+const SIG_PRE=new Map();
+function sigPreload(){[...(D.board||[]),...(D.leads||[])].forEach(m=>{const u=upBase(sigOf(m)||"");if(!u||SIG_PRE.has(u))return;const i=new Image();i.crossOrigin="anonymous";i.src=u;SIG_PRE.set(u,i)})}
 function sigShow(m){
   const s=sigOf(m);if(!s)return "";
   return `<span class="bio-sign"><img crossorigin="anonymous" src="${esc(s)}" alt="${esc(t("sig_alt",{n:m.name||""}))}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="bio-sign-name">${esc(protectProperNames(m.name||""))}</span></span>`;
@@ -8705,7 +8708,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=route==="bureau"&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON;BX_ON=Boolean(bx);if(bx){fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=route==="bureau"&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON;BX_ON=Boolean(bx);if(bx){sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
