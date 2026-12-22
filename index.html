@@ -2105,17 +2105,12 @@ body.intro-open{overflow:hidden}
 .intro.drag .intro-in{opacity:calc(1 - var(--dr,0)*1.6)}
 .intro.out-up{transform:translateY(-100%)!important;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .intro.out-fog{pointer-events:none;opacity:0!important;transition:opacity 1.1s .35s ease}
-.intro.out-fog .intro-in{filter:blur(14px);opacity:0;transform:scale(1.06);transition:filter .9s ease,opacity .8s ease,transform 1.2s ease}
-.intro-fog{position:fixed;inset:0;z-index:201;pointer-events:none;overflow:hidden}
-.intro-fog i{position:absolute;width:90vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(236,240,255,.92),rgba(214,222,255,.55) 45%,rgba(214,222,255,0) 100%);filter:blur(28px);opacity:0;animation:fogIn .55s ease-out forwards,fogOut 1.9s .55s cubic-bezier(.3,.6,.3,1) forwards}
-.intro-fog .f1{left:-30vmax;top:-20vmax;--tx:-45vmax;--ty:-25vmax}
-.intro-fog .f2{right:-30vmax;top:-25vmax;--tx:45vmax;--ty:-30vmax}
-.intro-fog .f3{left:-35vmax;bottom:-25vmax;--tx:-50vmax;--ty:30vmax}
-.intro-fog .f4{right:-35vmax;bottom:-20vmax;--tx:50vmax;--ty:30vmax}
-.intro-fog .f5{left:5vw;top:15vh;width:70vmax;height:50vmax;--tx:-20vmax;--ty:-45vmax}
-.intro-fog .f6{right:0;top:35vh;width:70vmax;height:50vmax;--tx:25vmax;--ty:45vmax}
-@keyframes fogIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
-@keyframes fogOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.35)}}
+.intro.out-fog .intro-in{opacity:0;transform:scale(1.06);transition:opacity .7s ease,transform 1.2s ease}
+.intro-fog{position:fixed;inset:0;width:100%;height:100%;z-index:201;pointer-events:none}
+/* Pendant l'intro et sa brume, les lueurs animées de l'accueil attendent : trop de grands calques à la fois faisaient clignoter l'écran (Mac) */
+.home2 .h2-hero .vid-shade::before,.home2 .h2-hero .vid-shade::after{transition:opacity 1.2s ease}
+body.intro-calm .h2-hero .vid-shade::before,body.intro-calm .h2-hero .vid-shade::after{display:none}
+body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade::after{opacity:0}
 @media(prefers-reduced-motion:reduce){.intro-fog{display:none}}
 .intro-ring{position:absolute;inset:-14%;width:128%;height:128%;transform:rotate(-90deg);pointer-events:none;opacity:0;animation:introIn .8s .5s forwards}
 .intro-ring circle{fill:none;stroke-width:1.4}
@@ -4322,7 +4317,7 @@ function introMaybe(force){
     ${Date.now()<INTRO_BIENVENUE_FIN?`<p class="intro-new">${t("intro_new")}</p>`:""}
     <div class="intro-acts${pending?" wait":""}">${pending?"":introActsHTML(member)}</div>
    </div>`;
-  document.body.appendChild(ov);document.body.classList.add("intro-open");
+  document.body.appendChild(ov);document.body.classList.add("intro-open","intro-calm");
   requestAnimationFrame(()=>{ov.classList.add("on");requestAnimationFrame(()=>ov.classList.remove("now"))});
   /* La page reste masquée derrière tant que l'intro n'est pas entièrement affichée */
   setTimeout(()=>document.documentElement.classList.remove("intro-pre"),900);
@@ -4347,17 +4342,39 @@ function introMaybe(force){
 }
 function introClose(to,how){
   const ov=$("#intro");if(!ov||ov.classList.contains("out"))return;
-  ov._off&&ov._off();document.body.classList.remove("intro-open");
+  ov._off&&ov._off();document.body.classList.remove("intro-open");introWake(reduceMotionGlobe()?0:how==="swipe"?750:2600);
   if(to)go(to);
   if(reduceMotionGlobe()){ov.remove();return}
   if(how==="swipe"){ov.classList.add("out","out-up");ov.style.transform="";setTimeout(()=>ov.remove(),650);return}
   /* Transition « brume qui se dissipe » : des nappes de brouillard couvrent l'écran puis s'écartent et laissent apparaître la vidéo */
-  const fog=document.createElement("div");fog.className="intro-fog";fog.setAttribute("aria-hidden","true");
-  fog.innerHTML=[1,2,3,4,5,6].map(i=>`<i class="f${i}"></i>`).join("");
-  document.body.appendChild(fog);
+  introFog();
   ov.classList.add("out","out-fog");
   setTimeout(()=>ov.remove(),1550);
-  setTimeout(()=>fog.remove(),2600);
+}
+/* La brume est dessinée sur une seule petite toile agrandie à l'écran (au lieu de six nappes floutées plus grandes que l'écran, que la carte graphique n'arrivait pas à suivre) */
+function introFog(){
+  const c=document.createElement("canvas");c.className="intro-fog";c.setAttribute("aria-hidden","true");
+  const vw=innerWidth,vh=innerHeight,k=240/Math.max(vw,vh),W=c.width=Math.max(1,Math.round(vw*k)),H=c.height=Math.max(1,Math.round(vh*k)),M=240,x=c.getContext("2d");
+  const nap=document.createElement("canvas");nap.width=nap.height=128;
+  const n=nap.getContext("2d"),g=n.createRadialGradient(64,64,0,64,64,64);
+  [[0,"236,240,255,.88"],[.2,"229,234,255,.77"],[.45,"214,222,255,.54"],[.7,"214,222,255,.27"],[.88,"214,222,255,.08"],[1,"214,222,255,0"]].forEach(([o,v])=>g.addColorStop(o,`rgba(${v})`));
+  n.fillStyle=g;n.fillRect(0,0,128,128);
+  /* centre x, centre y, largeur, hauteur, dérive x, dérive y */
+  const N=[[.15*M,.15*M,.9,.7,-.45,-.25],[W-.15*M,.1*M,.9,.7,.45,-.3],[.1*M,H-.1*M,.9,.7,-.5,.3],[W-.1*M,H-.15*M,.9,.7,.5,.3],[.05*W+.35*M,.15*H+.25*M,.7,.5,-.2,-.45],[W-.35*M,.35*H+.25*M,.7,.5,.25,.45]];
+  let t0=0;
+  const step=now=>{
+    t0=t0||now;const t=now-t0;if(t>=2450||!c.isConnected){c.remove();return}
+    const a=1-Math.pow(1-Math.min(1,t/550),2),b=t<550?0:1-Math.pow(1-(t-550)/1900,3);
+    const z=t<550?.85+.15*a:1+.35*b;
+    x.clearRect(0,0,W,H);x.globalAlpha=t<550?a:1-b;
+    for(const [cx,cy,w,h,dx,dy] of N){const lw=w*M*z,lh=h*M*z;x.drawImage(nap,cx+dx*M*b-lw/2,cy+dy*M*b-lh/2,lw,lh)}
+    requestAnimationFrame(step);
+  };
+  document.body.appendChild(c);requestAnimationFrame(step);
+}
+/* Les lueurs de l'accueil reviennent en fondu une fois la brume dissipée */
+function introWake(ms){
+  setTimeout(()=>{if($("#intro"))return;const b=document.body.classList;b.add("intro-wake");b.remove("intro-calm");setTimeout(()=>b.remove("intro-wake"),120)},ms);
 }
 /* Effet de défilement des sections (même principe que la vidéo : la valeur suit le défilement avec un léger retard) */
 const FX_SEL=[[".home2>.hs",".hs-row"],[".home2>.mp-sec",".mp-in"],[".home2>.pil",".pil-in"],[".home2>.ph",null],[".home2>.jn",".jn-in"]];
