@@ -2253,7 +2253,7 @@ body.intro-open{overflow:hidden}
 /* Portraits : la colonne survolée s'élargit */
 .bx-row{display:flex;gap:12px;height:clamp(440px,70svh,720px)}
 .bx-p{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(170deg,#1B1BA8,#04046a);color:#fff;text-align:left;cursor:pointer;font:inherit;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1),opacity .7s var(--fx),transform .5s var(--fx),filter .7s var(--fx)}
-.bx-p img{position:absolute;left:50%;top:38%;height:calc(var(--fh,1.4)*100%);width:auto;max-width:none;transform:translate(calc(var(--fx0,.5)*-100%),calc(var(--fy,.42)*-100%));z-index:-2}
+.bx-p img{position:absolute;left:50%;top:39%;height:calc(var(--fh,1.4)*100%);width:auto;max-width:none;transform:translate(calc(var(--fx0,.5)*-100%),calc(var(--fy,.42)*-100%));z-index:-2}
 .bx-p .bx-init{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;padding-bottom:22%;font:900 clamp(80px,10vw,150px)/1 var(--f-marque);color:rgba(255,255,255,.16)}
 .bx-p::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,0) 46%,rgba(2,2,89,.62) 72%,rgba(2,2,89,.96) 100%)}
 .bx-p-tx{position:absolute;inset:auto 0 0;padding:clamp(14px,1.6vw,24px);display:block}
@@ -2272,6 +2272,8 @@ body.intro-open{overflow:hidden}
 .bx-ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .bx-l{display:flex;align-items:center;gap:18px;min-width:0;padding:16px;border:1px solid rgba(2,2,89,.09);border-radius:26px;background:#fff;color:var(--marine);text-align:left;font:inherit;cursor:pointer}
 .bx-av{flex:none;width:92px;height:108px;border-radius:18px;object-fit:cover;object-position:center 22%;background:linear-gradient(160deg,#00008E,#020259);color:var(--or);display:grid;place-items:center;font:900 38px/1 var(--f-marque)}
+.bx-l .bx-avf{position:relative;overflow:hidden;margin:0}
+.bx-avf img{position:absolute;left:50%;top:42%;height:calc(var(--fh)*100%);width:auto;max-width:none;transform:translate(calc(var(--fx0)*-100%),calc(var(--fy)*-100%))}
 .bx-l-tx{min-width:0;flex:1}
 .bx-l-tx b{display:block;font:800 clamp(18px,1.55vw,22px)/1.2 var(--f-marque);overflow-wrap:break-word}
 .bx-l-tx span{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:#4a4a6a}
@@ -6156,18 +6158,24 @@ function leadTag(m){
   const r=lang==="fr"?m.role_fr:(m.role_en||m.role_fr);
   return r?T(r):(leadPoleName(m)||t("leads_any"));
 }
-/* De gauche à droite : ordre alphabétique du prénom (la fiche s'écrit « Prénom Nom »), puis du nom */
+/* Erwan (Relations externes) en premier, puis de gauche à droite : ordre alphabétique du prénom (la fiche s'écrit « Prénom Nom »), puis du nom */
+const LEADS_FIRST=["erwan"];
 function sortedLeads(){
+  const top=m=>LEADS_FIRST.includes(firstKey(m.name))?0:1;
   const nm=m=>String(m.name||"").trim().replace(/\s+/g," ");
-  return [...D.leads].sort((a,b)=>nm(a).localeCompare(nm(b),"fr",{sensitivity:"base"})||(Number(a.sort)||0)-(Number(b.sort)||0));
+  return [...D.leads].sort((a,b)=>top(a)-top(b)||nm(a).localeCompare(nm(b),"fr",{sensitivity:"base"})||(Number(a.sort)||0)-(Number(b.sort)||0));
 }
 function leadsShown(){return D.leads.length>0||isStaff()||(isAnyLead()&&!XT.leadsMissing)}
+function leadAvatar(m){
+  const u=safeAsset(m.photo_url||m.bio_photo_url),face=u&&bxFace(u,.45);
+  return face?`<span class="bx-av bx-avf"><img src="${esc(upBase(u))}" style="${face}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc(leadInit(m))}'"></span>`:avatarMarkup(u,leadInit(m),"bx-av");
+}
 function leadsSection(){
   if(!leadsShown())return "";
   const list=sortedLeads(),staff=isStaff(),canCreate=!staff&&isAnyLead()&&!myLeadCard()&&!XT.leadsMissing;
   const btn=staff&&!XT.leadsMissing?`<button class="btn sm" onclick="editLead()">+ ${t("leads_add")}</button>`:canCreate?`<button class="btn sm" onclick="editLead(null,true)">${t("leads_mine")}</button>`:"";
   const cards=list.length?`<div class="bx-ls">${list.map(m=>`<button type="button" class="bx-l reveal" onclick="openLeadBio(${idArg(m.id)})">
-        ${avatarMarkup(safeAsset(m.photo_url||m.bio_photo_url),leadInit(m),"bx-av")}
+        ${leadAvatar(m)}
         <span class="bx-l-tx"><b>${esc(protectProperNames(m.name))}</b><span>${esc(leadTag(m))}</span></span><i aria-hidden="true">→</i>
       </button>`).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
   return `<section class="ld-sec" id="respos" aria-labelledby="respos-h"><div class="bx-lin">
@@ -6540,13 +6548,27 @@ function avatarMarkup(src,init,cls,extraCls=""){
     ?`<img class="${esc(fullCls)}" src="${esc(safe)}" alt="${esc(init)}" data-init="${esc(init)}" data-fallback="${hasJpegFallback}" loading="lazy" onerror="handleImgError(this)">`
     :`<div class="${esc(fullCls)}">${esc(init)}</div>`;
 }
+/* Visages mesurés sur chaque photo (yeux x, yeux y, hauteur du visage, en part de l'image) : toutes les photos ont ainsi
+   les yeux à la même hauteur et la même taille de visage. Si une photo est remplacée ou recadrée par le Bureau, son cadrage à lui s'applique. */
+const BX_FACES={
+  "photo_bureau_clara.jpeg#pos=50,50,1.82":[.4972,.4635,.1131],
+  "photo_emna_bureau.jpeg#pos=61.1,47.3,1.58":[.5428,.4018,.1184],
+  "photo_bureau_servan.jpeg#pos=53.3,37.4,1.6":[.5078,.3649,.1181],
+  "photo_pierre_bureau.jpeg#pos=49.6,43.8,1.99":[.4873,.3870,.0772],
+  "photo_come_bureau.jpeg#pos=70.7,73.2,1.1":[.5116,.4564,.1698],
+  "mxrg5w4y-thez1u.jpg":[.4954,.3758,.1776],
+  "mxxljmxp-236ogx.jpg":[.5047,.3086,.3288],
+  "mxylc9ic-xosuye.jpg#pos=23.8,30.1,1.99":[.3664,.3351,.1289]
+};
+const bxFace=(u,size)=>{const f=BX_FACES[String(u||"").split("/").pop()];return f?`--fh:${(size/f[2]).toFixed(3)};--fx0:${f[0]};--fy:${f[1]}`:null};
 /* Portrait en colonne : le visage cadré par le Bureau (photo ronde, « #pos=x,y,zoom ») reste centré quelle que soit la forme de la carte */
 function bxFrame(u,ratio){
+  const face=bxFace(u,.191);if(face)return face;
   const p=posOf(u)||{x:50,y:30,z:1.3},R=ratio||1.3,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
   const x=p.x/100,y=p.y/100,cx=x+(.5-x)/p.z,cy=y+(.5-y)/p.z;
   const fx=R>=1?cx:((1/R-1)*x+cx)*R,fy=R>=1?((R-1)*y+cy)/R:cy;
   const fh=lim(.62*p.z+.45,1.15,1.7);
-  return `--fh:${fh.toFixed(3)};--fx0:${lim(fx,.42,.58).toFixed(3)};--fy:${lim(fy,.385/fh,1-.625/fh).toFixed(3)}`;
+  return `--fh:${fh.toFixed(3)};--fx0:${lim(fx,.42,.58).toFixed(3)};--fy:${lim(fy,.395/fh,1-.615/fh).toFixed(3)}`;
 }
 function bxFit(img){if(img.naturalWidth)img.style.cssText+=";"+bxFrame(img.dataset.u,img.naturalHeight/img.naturalWidth)}
 function bxErr(img){const d=document.createElement("span");d.className="bx-init";d.textContent=img.dataset.init||"?";img.replaceWith(d)}
