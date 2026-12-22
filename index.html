@@ -215,18 +215,7 @@ a{color:var(--bleu);transition:color .2s var(--ease)}
 .news h3{font-family:var(--f-titre);font-weight:700;font-size:19.5px;padding-top:2px}
 .page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
 
-/* ---------- Bureau : fond pleine page, portraits & fiche bio grand format ---------- */
-body:has(.bureau-wrap){position:relative}
-body:has(.bureau-wrap)::before{content:"";position:fixed;inset:0;background:url('https://biklynzilvhgyzrknbhp.supabase.co/storage/v1/object/public/somun-photos/bureau/depot/photo_bureau.jpeg') center 18%/cover no-repeat;opacity:.26;z-index:-1;pointer-events:none}
-body:has(.bureau-wrap) header{background:rgba(255,255,255,.56);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-bottom-color:rgba(226,228,242,.7)}
-.bureau-wrap{padding:6px 0}
-.board-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
-@media(max-width:859px){.board-card{order:var(--om,99)}}
-.board-card{flex:1 1 280px;max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:4px solid var(--or);border-radius:20px;cursor:pointer}
-.board-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);background:rgba(255,255,255,.98);border-color:#c6c9e8;border-top-color:var(--or)}
-.board-photo{width:106px;height:106px;border-radius:50%;object-fit:cover;object-position:center 18%;border:3px solid var(--or);background:var(--bleu-soft);color:var(--bleu);display:grid;place-items:center;font-family:var(--f-titre);font-weight:800;font-size:34px;margin-bottom:12px;box-shadow:0 8px 20px rgba(2,2,89,.15);transition:transform .3s var(--ease)}
-.board-card:hover .board-photo{transform:scale(1.05)}
-.board-hint{margin-top:10px;font-size:12px;font-weight:600;color:var(--bleu)}
+/* ---------- Bureau : fiche bio grand format (la page elle-même : voir « Page Bureau : photo d'équipe… ») ---------- */
 
 .bio-sheet{max-width:580px;padding:0;overflow:hidden}
 .bio-modal{position:relative;text-align:center}
@@ -386,12 +375,9 @@ footer .f-brand img{height:44px;width:auto;display:block}
 footer .f-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}
 footer a,footer .f-link-btn{color:var(--or);text-decoration:none;font-weight:600;font-size:13px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 footer a:hover,footer .f-link-btn:hover{text-decoration:underline}
-body:has(.bureau-wrap) footer{background:rgba(255,255,255,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--marine);border-top:2px solid rgba(235,192,0,.8)}
-body:has(.bureau-wrap) footer a,body:has(.bureau-wrap) footer .f-link-btn{color:var(--bleu)}
 @media(min-width:760px){
   .f-inner{flex-direction:row;justify-content:space-between;text-align:left}
   .f-meta{text-align:right}
-  body:has(.bureau-wrap) footer .f-links{justify-content:flex-end}
 }
 
 /* ---------- Fiche événement, présentation, tableaux ---------- */
@@ -441,9 +427,9 @@ body:has(.bureau-wrap) footer a,body:has(.bureau-wrap) footer .f-link-btn{color:
 .reveal.show{filter:none}
 .reveal .bar-p span{transform-origin:0 50%;transform:scaleX(0);transition:transform 1.1s .3s var(--fx)}
 .reveal.show .bar-p span{transform:none}
-.ev,.news,.about .card,.board-card,.partners a.card,.pole-pick button{position:relative;isolation:isolate}
-.ev::before,.news::before,.about .card::before,.board-card::before,.partners a.card::before,.pole-pick button::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(360px circle at var(--gx,50%) var(--gy,0%),rgba(235,192,0,.17),transparent 58%)}
-@media(hover:hover){.ev:hover::before,.news:hover::before,.about .card:hover::before,.board-card:hover::before,.partners a.card:hover::before,.pole-pick button:hover::before{opacity:1}}
+.ev,.news,.about .card,.partners a.card,.pole-pick button{position:relative;isolation:isolate}
+.ev::before,.news::before,.about .card::before,.partners a.card::before,.pole-pick button::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(360px circle at var(--gx,50%) var(--gy,0%),rgba(235,192,0,.17),transparent 58%)}
+@media(hover:hover){.ev:hover::before,.news:hover::before,.about .card:hover::before,.partners a.card:hover::before,.pole-pick button:hover::before{opacity:1}}
 .pole-pick button::after{content:"→";position:absolute;right:18px;top:18px;color:var(--bleu);opacity:0;transform:translateX(-8px);transition:all .3s var(--fx)}
 .pole-pick button:hover::after{opacity:1;transform:none}
 .tabbar button .ico{display:grid;place-items:center;height:24px;filter:none}
@@ -1652,19 +1638,13 @@ body.lb-open{overflow:hidden}
 /* Menu du haut : un onglet de plus (Héritage), espacement resserré pour que tout tienne dès 1000 px */
 @media(min-width:1180px){.dnav{--nav-fs:13px;--nav-px:11px}}
 @media(min-width:860px) and (max-width:1179px){.dnav{--nav-fs:12.5px;--nav-px:8px}}
-/* Page Bureau : raccourcis et section des respos de pôles */
-.ld-jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* Page Bureau : section des respos de pôles */
 .ld-sec{margin-top:52px;scroll-margin-top:84px}
 .ld-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 18px;flex-wrap:wrap;margin:0 auto 18px;max-width:1080px}
 .ld-h{margin:0;flex-wrap:nowrap;font:800 clamp(28px,4.4vw,40px)/1.02 var(--f-titre);color:var(--marine);letter-spacing:-.025em}
 .ld-head p{margin:6px 0 0;color:var(--marine);opacity:.78}
-.ld-grid{gap:14px}
-.ld-grid .board-card{flex:1 1 230px;max-width:280px}
-.ld-grid .board-photo{width:90px;height:90px}
-@media(min-width:860px){.ld-grid{flex-wrap:nowrap;justify-content:center;gap:12px}.ld-grid .board-card{flex:1 1 0;min-width:0;max-width:230px;padding:16px 10px}.ld-grid .board-card h3{font-size:15px;overflow-wrap:anywhere}.ld-grid .board-card .tag{white-space:normal;text-align:center;line-height:1.35;margin-right:0;font-size:9.5px}.ld-grid .board-hint{font-size:11.5px}}  
 .ld-empty{max-width:520px;margin:0 auto;text-align:center;color:var(--mute)}
 .ld-pole{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
-#bureau-top{scroll-margin-top:84px}
 /* Héritage : frise par année ou par saison */
 .hi-page .ag-head{margin-bottom:6px}
 .hi-tl{list-style:none;margin:28px 0 0;padding:0;position:relative}
@@ -1717,7 +1697,7 @@ body.lb-open{overflow:hidden}
 #hiPhMsg{margin:8px 0 0}
 
 /* ===== En-tête sans bandeau : seuls le logo, les onglets, la langue et le compte restent, posés sur la page ===== */
-header,header.scrolled,body:has(.bureau-wrap) header,body.on-home header,body.on-home header:not(.scrolled){background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header,header.scrolled,body.on-home header,body.on-home header:not(.scrolled){background:transparent!important;border-bottom:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header{pointer-events:none}
 /* Quand on fait défiler une page, un voile flou passe sous le logo et les onglets pour que le texte ne se mélange plus avec eux */
 body:not(.on-home) header.scrolled::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-18px;z-index:-1;pointer-events:none;background:rgba(250,250,254,.78);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
@@ -2242,6 +2222,82 @@ body.intro-open{overflow:hidden}
   .px-nums{grid-template-columns:repeat(3,1fr);gap:8px}.px-nums li{padding:14px 12px;border-radius:16px}.px-nums b{font-size:26px}.px-nums span{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.px-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.px-track [aria-hidden]{display:none}.px-hero::before,.hx-hero::before{animation:none}.px-hero-bg img,.hx-hero-bg img{transition:none}}
+/* « Trois façons de nous soutenir » : dernier écran de la page, il remplit tout l'espace au-dessus du pied de page (--foot-h est mesuré) */
+.px>#px-ways{margin:0 calc(50% - 50vw);min-height:calc(100svh - var(--foot-h,96px));padding:calc(var(--hdr-h,72px) + 40px) max(18px,calc(50vw - 700px),3.5vw) clamp(28px,4vh,48px);display:flex;flex-direction:column;box-sizing:border-box;scroll-margin-top:0}
+.px{padding-bottom:0}main:has(.px>#px-ways){padding-bottom:0}
+.px>#px-ways .px-h2{font-size:clamp(34px,5.4vw,76px)}
+.px>#px-ways .px-sec-h{margin-bottom:clamp(20px,3.4vh,38px)}
+.px>#px-ways .px-ways{flex:1;gap:clamp(12px,1.5vw,22px)}
+.px>#px-ways .px-way{padding:clamp(26px,2.6vw,42px);border-radius:32px;justify-content:flex-end}
+.px>#px-ways .px-way h3{font-size:clamp(23px,2.3vw,34px)}
+.px>#px-ways .px-way p{flex:none;font-size:clamp(15.5px,1.25vw,19px);max-width:34ch}
+.px>#px-ways .px-n{font-size:clamp(90px,12vw,190px);line-height:.9;right:auto;left:clamp(20px,2.2vw,36px);top:clamp(20px,2.4vw,34px)}
+@media(min-width:860px){.px>#px-ways .px-ways{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+@media(max-width:859px),(orientation:portrait){.px>#px-ways .px-ways{grid-template-columns:1fr;grid-auto-rows:1fr}.px>#px-ways .px-way{min-height:230px}.px>#px-ways .px-way p{max-width:52ch}.px>#px-ways .px-n{font-size:clamp(76px,15vw,150px);left:auto;right:22px;top:20px}}
+/* ===== Page Bureau : photo d'équipe plein écran, portraits en colonnes, puis les respos de pôles ===== */
+.bx{--bxw:min(1400px,93vw)}
+.bx-hero,.bx-team{margin-inline:calc(50% - 50vw);color:#fff;background:var(--marine);position:relative}
+.bx-hero{margin-top:calc(-24px - var(--hdr-h,72px));height:max(600px,100svh);overflow:hidden;isolation:isolate;display:flex;align-items:flex-end}
+.bx-hero-bg{position:absolute;inset:-1px 0 0;z-index:-1;overflow:hidden}
+.bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block;animation:bxZoom 2.4s var(--fx) both;transform-origin:50% 45%}
+@keyframes bxZoom{from{transform:scale(1.09)}to{transform:none}}
+.bx-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 24%,rgba(2,2,89,.05) 42%,rgba(2,2,89,.78) 74%,var(--marine) 98%)}
+.bx-hero-in{width:var(--bxw);margin:0 auto;padding-bottom:clamp(40px,7vh,76px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}
+.bx .bx-h1{display:block;margin:12px 0 0;font:900 clamp(50px,7.6vw,116px)/.98 var(--f-marque);letter-spacing:-.025em;color:#fff}
+.bx-h1::before,.bx .bx-h2::before{content:none!important}
+.bx-h1 em{font-style:normal;color:var(--or)}
+.bx-sub{margin:16px 0 0;max-width:48ch;font:400 clamp(16px,1.5vw,19px)/1.55 var(--f-texte);color:rgba(255,255,255,.86)}
+.bx-acts{display:flex;gap:10px;flex-wrap:wrap}
+.bx-team{padding:calc(var(--hdr-h,72px) + 20px) 0 clamp(150px,20vh,200px);margin-top:-1px;scroll-margin-top:0;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent)}
+.bx-in{width:var(--bxw);margin:0 auto}
+/* Portraits : la colonne survolée s'élargit */
+.bx-row{display:flex;gap:12px;height:clamp(440px,70svh,720px)}
+.bx-p{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(170deg,#1B1BA8,#04046a);color:#fff;text-align:left;cursor:pointer;font:inherit;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1),opacity .7s var(--fx),transform .5s var(--fx),filter .7s var(--fx)}
+.bx-p img{position:absolute;left:50%;top:38%;height:calc(var(--fh,1.4)*100%);width:auto;max-width:none;transform:translate(calc(var(--fx0,.5)*-100%),calc(var(--fy,.42)*-100%));z-index:-2}
+.bx-p .bx-init{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;padding-bottom:22%;font:900 clamp(80px,10vw,150px)/1 var(--f-marque);color:rgba(255,255,255,.16)}
+.bx-p::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,0) 46%,rgba(2,2,89,.62) 72%,rgba(2,2,89,.96) 100%)}
+.bx-p-tx{position:absolute;inset:auto 0 0;padding:clamp(14px,1.6vw,24px);display:block}
+.bx-role{display:block;font:600 12px/1.35 var(--f-texte);letter-spacing:.09em;text-transform:uppercase;color:var(--or)}
+.bx-fn{display:block;margin-top:6px;font:900 clamp(25px,2.7vw,40px)/1.05 var(--f-marque);letter-spacing:-.015em}
+.bx-ln{display:block;margin-top:5px;font:500 clamp(12.5px,1.05vw,15.5px)/1.3 var(--f-texte);color:rgba(255,255,255,.82);overflow-wrap:anywhere}
+.bx-go{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(2,2,89,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:400 24px/1 var(--f-texte);transition:background .3s,color .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.bx-p:focus-visible,.bx-l:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@media(hover:hover) and (min-width:860px){.bx-p:hover{flex-grow:1.75}.bx-p:hover .bx-go{background:var(--or);color:var(--marine);transform:rotate(90deg)}}
+/* Respos de pôles */
+.bx .ld-sec{margin:0;padding:clamp(20px,4vh,50px) 0 clamp(50px,8vh,90px);scroll-margin-top:60px}
+.bx-lin{width:var(--bxw);margin:0 calc(50% - var(--bxw)/2)}
+.bx-lin .ld-head{max-width:none;margin:0 0 clamp(22px,3.6vh,38px)}
+.bx .bx-h2{display:block;margin:0;font:900 clamp(34px,5.2vw,72px)/1.04 var(--f-marque);letter-spacing:-.02em;color:var(--marine)}
+.bx-lin .ld-head p{font-size:clamp(15.5px,1.4vw,18px);margin-top:12px}
+.bx-ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bx-l{display:flex;align-items:center;gap:18px;min-width:0;padding:16px;border:1px solid rgba(2,2,89,.09);border-radius:26px;background:#fff;color:var(--marine);text-align:left;font:inherit;cursor:pointer}
+.bx-av{flex:none;width:92px;height:108px;border-radius:18px;object-fit:cover;object-position:center 22%;background:linear-gradient(160deg,#00008E,#020259);color:var(--or);display:grid;place-items:center;font:900 38px/1 var(--f-marque)}
+.bx-l-tx{min-width:0;flex:1}
+.bx-l-tx b{display:block;font:800 clamp(18px,1.55vw,22px)/1.2 var(--f-marque);overflow-wrap:break-word}
+.bx-l-tx span{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:#4a4a6a}
+.bx-l>i{flex:none;font:400 22px/1 var(--f-texte);color:var(--bleu);margin-right:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
+main:has(.bx){padding-bottom:0}
+/* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
+body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
+body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-radius:13px;padding:4px 7px}
+@media(max-width:1099px){.bx-ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:859px),(orientation:portrait){
+  .bx-hero-bg{bottom:26%}.bx-hero-bg img{object-position:50% 72%}
+  .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,89,.26) 0%,rgba(2,2,89,0) 22%,rgba(2,2,89,0) 42%,rgba(2,2,89,.8) 64%,var(--marine) 74%)}
+}
+@media(max-width:859px){
+  .bx-hero-in{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .bx-row{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:10px}
+  .bx-p{height:max(250px,66vw);border-radius:22px;order:var(--om,99)}
+  .bx-p.first{grid-column:1/-1;height:108vw;max-height:640px}.bx-p.first .bx-fn{font-size:40px}.bx-p.first .bx-ln{font-size:16px}
+  .bx-role{font-size:11px;letter-spacing:.06em}.bx-go{width:34px;height:34px;font-size:20px;right:10px;top:10px}
+}
+@media(max-width:599px){.bx-hero-bg{bottom:36%}.bx-hero::after{background:linear-gradient(180deg,rgba(2,2,89,.26) 0%,rgba(2,2,89,0) 20%,rgba(2,2,89,0) 38%,rgba(2,2,89,.85) 56%,var(--marine) 64%)}}
+/* Tablette en portrait : deux portraits puis trois */
+@media(min-width:600px) and (max-width:859px){.bx-row{grid-template-columns:repeat(6,1fr)}.bx-p{grid-column:span 2;height:44vw}.bx-p.first,.bx-p.second{grid-column:span 3;height:62vw;max-height:none}}
+@media(max-width:640px){.bx-ls{grid-template-columns:1fr;gap:10px}.bx-l{padding:12px;border-radius:22px}.bx-av{width:78px;height:90px}}
+@media(prefers-reduced-motion:reduce){.bx-hero-bg img{animation:none}.bx-p,.bx-go{transition:none}}
 
 </style>
 </head>
@@ -2329,6 +2385,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  perks:["Accès à tous les trainings","Tarifs adhérents sur voyages et soirées","Espace membre et study guides","Vote à l'assemblée générale"],
  pay:"Payer sur HelloAsso",need_acc:"Se connecter pour adhérer",secure:"Paiement sécurisé par HelloAsso, versé directement sur le compte de l'association.",
  ha_sync:"Important : utilise sur HelloAsso le même e-mail que ton compte ({e}). Ton adhésion sera reconnue automatiquement.",ha_verified:"Adhésion validée ✓",ha_unverified:"Adhésion non encore reconnue",paid_until:"valable jusqu'au {d}",refresh_status:"Actualiser mon statut",ha_soon:"Le paiement de la cotisation en ligne est en cours de configuration.",
+ bx_kick:"Bureau {s}",bx_t:"L'équipe <em>SOMUN</em>",bx_s:"Cinq étudiants de la Sorbonne font vivre l'association toute l'année. Touche un portrait pour lire son histoire.",bx_go:"Rencontrer le Bureau",
  bureau_t:"Membres du Bureau",bureau_s:"L'équipe dirigeante de Sorbonne Model United Nations 2026-2027.",
  see_bio:"Voir photo & bio",no_bio:"Biographie à venir.",edit_bio_photo:"Modifier photo & bio",f_photo_url:"Photo (URL https ou nom de fichier)",f_bio_photo_url:"Photo de la fiche bio (URL https ou nom de fichier)",f_photo_file:"Ou importer une photo depuis l'appareil",f_bio_full:"Biographie",
  admin_t:"Administration",admin_s:"Gère les membres, les pôles et le contenu du site.",admin_only:"Accès réservé au Bureau.",
@@ -2412,6 +2469,7 @@ en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_title:"Countdown",edit_mode
  perks:["Access to all trainings","Member prices on trips and parties","Member area and study guides","Vote at the general assembly"],
  pay:"Pay on HelloAsso",need_acc:"Log in to join",secure:"Secure payment through HelloAsso, paid directly to the association's account.",
  ha_sync:"Important: use the same email on HelloAsso as your account ({e}). Your membership will be recognised automatically.",ha_verified:"Membership verified ✓",ha_unverified:"Membership not recognised yet",paid_until:"valid until {d}",refresh_status:"Refresh status",ha_soon:"Online membership payment is currently being set up.",
+ bx_kick:"Board {s}",bx_t:"The <em>SOMUN</em> team",bx_s:"Five Sorbonne students keep the association running all year long. Tap a portrait to read their story.",bx_go:"Meet the Board",
  bureau_t:"Board members",bureau_s:"The executive team of Sorbonne Model United Nations 2026-2027.",
  see_bio:"View photo & bio",no_bio:"Biography coming soon.",edit_bio_photo:"Edit photo & bio",f_photo_url:"Photo (https URL or filename)",f_bio_photo_url:"Bio card photo (https URL or filename)",f_photo_file:"Or upload a photo from your device",f_bio_full:"Biography",
  admin_t:"Administration",admin_s:"Manage members, teams and site content.",admin_only:"Access reserved for the Board.",
@@ -3857,7 +3915,7 @@ let FX_RAF=0;
 function fxScroll(){
   if(FX_RAF)return;
   FX_RAF=requestAnimationFrame(function step(){
-    FX_RAF=0;if(route!=="accueil"&&route!=="partenaires"&&route!=="histoire")return;
+    FX_RAF=0;if(route!=="accueil"&&route!=="partenaires"&&route!=="histoire"&&route!=="bureau")return;
     const calm=reduceMotionGlobe(),vh=innerHeight;let moving=false;
     FX_SEL.forEach(([sel,inner])=>{
       const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
@@ -6104,25 +6162,18 @@ function sortedLeads(){
   return [...D.leads].sort((a,b)=>nm(a).localeCompare(nm(b),"fr",{sensitivity:"base"})||(Number(a.sort)||0)-(Number(b.sort)||0));
 }
 function leadsShown(){return D.leads.length>0||isStaff()||(isAnyLead()&&!XT.leadsMissing)}
-function leadsJump(){
-  if(!leadsShown())return "";
-  const go=k=>`document.getElementById('${k}').scrollIntoView({behavior:reduceMotionGlobe()?'auto':'smooth',block:'start'})`;
-  return `<div class="ld-jump" role="group" aria-label="${esc(t("bureau"))}"><button type="button" class="chip" onclick="${go("bureau-top")}">${t("leads_jump_b")}</button><button type="button" class="chip" onclick="${go("respos")}">${t("leads_t")}</button></div>`;
-}
 function leadsSection(){
   if(!leadsShown())return "";
   const list=sortedLeads(),staff=isStaff(),canCreate=!staff&&isAnyLead()&&!myLeadCard()&&!XT.leadsMissing;
   const btn=staff&&!XT.leadsMissing?`<button class="btn sm" onclick="editLead()">+ ${t("leads_add")}</button>`:canCreate?`<button class="btn sm" onclick="editLead(null,true)">${t("leads_mine")}</button>`:"";
-  const cards=list.length?`<div class="board-grid ld-grid">${list.map(m=>{const id=idArg(m.id);return `<div class="card board-card ld-card reveal" role="button" tabindex="0" onclick="openLeadBio(${id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLeadBio(${id})}">
-        ${avatarMarkup(safeAsset(m.photo_url||m.bio_photo_url),leadInit(m),"board-photo")}
-        <span class="tag">${esc(leadTag(m))}</span>
-        <h3 style="margin-top:8px">${esc(protectProperNames(m.name))}</h3>
-        <span class="board-hint">${t("see_bio")} →</span>
-      </div>`}).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
-  return `<section class="ld-sec" id="respos" aria-labelledby="respos-h">
-    <div class="ld-head"><div><h2 class="ld-h" id="respos-h">${t("leads_t")}</h2><p>${t("leads_s")}</p></div>${btn}</div>
+  const cards=list.length?`<div class="bx-ls">${list.map(m=>`<button type="button" class="bx-l reveal" onclick="openLeadBio(${idArg(m.id)})">
+        ${avatarMarkup(safeAsset(m.photo_url||m.bio_photo_url),leadInit(m),"bx-av")}
+        <span class="bx-l-tx"><b>${esc(protectProperNames(m.name))}</b><span>${esc(leadTag(m))}</span></span><i aria-hidden="true">→</i>
+      </button>`).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
+  return `<section class="ld-sec" id="respos" aria-labelledby="respos-h"><div class="bx-lin">
+    <div class="ld-head"><div><h2 class="bx-h2" id="respos-h">${t("leads_t")}</h2><p>${t("leads_s")}</p></div>${btn}</div>
     ${staff&&XT.leadsMissing?`<div class="cf-warn">${t("leads_missing")}</div>`:""}${cards}
-  </section>`;
+  </div></section>`;
 }
 function openLeadBio(id){
   const m=D.leads.find(x=>String(x.id)===String(id));if(!m)return;
@@ -6489,24 +6540,37 @@ function avatarMarkup(src,init,cls,extraCls=""){
     ?`<img class="${esc(fullCls)}" src="${esc(safe)}" alt="${esc(init)}" data-init="${esc(init)}" data-fallback="${hasJpegFallback}" loading="lazy" onerror="handleImgError(this)">`
     :`<div class="${esc(fullCls)}">${esc(init)}</div>`;
 }
+/* Portrait en colonne : le visage cadré par le Bureau (photo ronde, « #pos=x,y,zoom ») reste centré quelle que soit la forme de la carte */
+function bxFrame(u,ratio){
+  const p=posOf(u)||{x:50,y:30,z:1.3},R=ratio||1.3,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const x=p.x/100,y=p.y/100,cx=x+(.5-x)/p.z,cy=y+(.5-y)/p.z;
+  const fx=R>=1?cx:((1/R-1)*x+cx)*R,fy=R>=1?((R-1)*y+cy)/R:cy;
+  const fh=lim(.62*p.z+.45,1.15,1.7);
+  return `--fh:${fh.toFixed(3)};--fx0:${lim(fx,.42,.58).toFixed(3)};--fy:${lim(fy,.385/fh,1-.625/fh).toFixed(3)}`;
+}
+function bxFit(img){if(img.naturalWidth)img.style.cssText+=";"+bxFrame(img.dataset.u,img.naturalHeight/img.naturalWidth)}
+function bxErr(img){const d=document.createElement("span");d.className="bx-init";d.textContent=img.dataset.init||"?";img.replaceWith(d)}
+/* De gauche à droite, comme sur la photo d'équipe */
+const BOARD_PHOTO_ORDER=["clara","emna","servan","pierre","come"];
 function vBureau(){
   if(D.loading)return loadingBox();
-  const ordered=sortedBoard();
-  return `<h1>${t("bureau_t")}</h1><p class="mute">${t("bureau_s")}</p>${typeof leadsJump==="function"?leadsJump():""}
-  <div class="bureau-wrap" style="margin-top:16px">
-    <div class="board-grid" id="bureau-top">${ordered.map(m=>{
-      const pUrl=boardMemberPhoto(m);
-      const init=((m.name||"?").trim()[0]||"?").toUpperCase();
-      const om=(i=>i===-1?99:i)(BOARD_ORDER_MOBILE.indexOf(firstKey(m.name)));
-      return `<div class="card board-card reveal" style="--om:${om}" role="button" tabindex="0" onclick="openBoardBio(${idArg(m.id)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBoardBio(${idArg(m.id)})}">
-        ${avatarMarkup(pUrl,init,"board-photo")}
-        <span class="tag">${esc(T(lang==="fr"?m.role_fr:(m.role_en||m.role_fr)))}</span>
-        <h3 style="margin-top:8px">${esc(protectProperNames(m.name))}</h3>
-        <span class="board-hint">${t("see_bio")} →</span>
-      </div>`;
-    }).join("")}</div>
-    ${typeof leadsSection==="function"?leadsSection():""}
-  </div>`;
+  const rk=m=>{const i=BOARD_PHOTO_ORDER.indexOf(firstKey(m.name));return i===-1?99:i};
+  const list=sortedBoard().sort((a,b)=>rk(a)-rk(b)),om=m=>{const i=BOARD_ORDER_MOBILE.indexOf(firstKey(m.name));return i===-1?99:i};
+  const [first,second]=[...list].sort((a,b)=>om(a)-om(b));
+  const cards=list.map(m=>{
+    const u=boardMemberPhoto(m),nm=protectProperNames(String(m.name||"").trim()),i=nm.indexOf(" "),fn=i>0?nm.slice(0,i):nm,ln=i>0?nm.slice(i+1):"",init=(nm[0]||"?").toUpperCase();
+    return `<button type="button" class="bx-p reveal${m===first?" first":m===second?" second":""}" style="--om:${om(m)}" onclick="openBoardBio(${idArg(m.id)})">
+      ${u?`<img src="${esc(upBase(u))}" data-u="${esc(u)}" data-init="${esc(init)}" style="${bxFrame(u)}" alt="" onload="bxFit(this)" onerror="bxErr(this)">`:`<span class="bx-init">${esc(init)}</span>`}
+      <span class="bx-go" aria-hidden="true">+</span>
+      <span class="bx-p-tx"><span class="bx-role">${esc(T(lang==="fr"?m.role_fr:(m.role_en||m.role_fr)))}</span><span class="bx-fn">${esc(fn)}</span>${ln?` <span class="bx-ln">${esc(ln)}</span>`:""}</span>
+    </button>`}).join("");
+  const leads=typeof leadsShown==="function"&&leadsShown();
+  return `<div class="v3 bx">
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><img src="${BOARD_DEPOT}photo_bureau.jpeg" alt=""></div>
+    <div class="bx-hero-in"><div><p class="h2-kick"><span></span>${esc(t("bx_kick",{s:agSeason()}))}</p><h1 class="bx-h1">${t("bx_t")}</h1><p class="bx-sub">${esc(t("bx_s"))}</p></div>
+    <div class="bx-acts"><a class="btn gold" ${pxScroll("bureau-top")}>${t("bx_go")}</a>${leads?`<a class="btn ghost-dark" ${pxScroll("respos")}>${t("leads_t")}</a>`:""}</div></div></section>
+  <section class="bx-team" id="bureau-top" aria-label="${esc(t("bureau_t"))}"><div class="bx-in"><div class="bx-row">${cards}</div></div></section>
+  ${leads?leadsSection():""}</div>`;
 }
 function openBoardBio(id){
   const m=D.board.find(x=>String(x.id)===String(id));if(!m)return;
@@ -8106,7 +8170,7 @@ const TABICON={
   menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
 };
 function stagger(){
-  document.querySelectorAll(".grid .reveal, .board-grid .reveal").forEach((el,i)=>{
+  document.querySelectorAll(".grid .reveal, .bx .reveal").forEach((el,i)=>{
     el.style.transitionDelay=Math.min(i,7)*65+"ms";
   });
 }
@@ -8124,7 +8188,7 @@ function animateStats(){
     el.textContent="0";requestAnimationFrame(step);
   });
 }
-const GLOW=".ev,.news,.about .card,.board-card,.partners a.card,.pcard,.pole-pick button";
+const GLOW=".ev,.news,.about .card,.partners a.card,.pcard,.pole-pick button";
 document.addEventListener("pointermove",e=>{
   const c=e.target.closest&&e.target.closest(GLOW);
   if(!c)return;
@@ -8399,7 +8463,7 @@ function vPartenaires(){
   const w3=member
     ?`<div class="px-way reveal"><span class="px-n" aria-hidden="true">03</span><h3>${t("px_w3m")}</h3><p>${esc(t("px_w3mt"))}</p><button class="btn ghost" onclick="pxShare()">${t("px_w3mb")}</button></div>`
     :`<div class="px-way reveal"><span class="px-n" aria-hidden="true">03</span><h3>${t("px_w3")}</h3><p>${esc(t("px_w3t"))}</p><button class="btn gold" onclick="go('adherer')">${t("px_w3b")}</button></div>`;
-  const ways=`<section class="px-sec" id="px-ways"><div class="px-sec-h"><div><p class="h2-kick dark"><span></span>${t("px_ways_k")}</p><h2 class="px-h2">${t("px_ways_t")}</h2></div></div>
+  const ways=`<section id="px-ways"><div class="px-sec-h"><div><p class="h2-kick dark"><span></span>${t("px_ways_k")}</p><h2 class="px-h2">${t("px_ways_t")}</h2></div></div>
     <div class="px-ways">
      <div class="px-way hl reveal"><span class="px-n" aria-hidden="true">01</span><h3>${t("px_w1")}</h3><p>${esc(t("px_w1t"))}</p>${mail?`<a class="btn gold" href="${mail}">${t("px_w1b")}</a>`:""}</div>
      ${don?`<div class="px-way reveal"><span class="px-n" aria-hidden="true">02</span><h3>${t("px_w2")}</h3><p>${esc(t("px_w2t"))}</p><a class="btn" href="${esc(don)}" target="_blank" rel="noopener noreferrer">${t("px_w2b")} ↗</a></div>`:""}
@@ -8440,7 +8504,7 @@ function vHistoire(){
 /* Photos de l'en-tête en fondu enchaîné, chiffres qui défilent, sections qui glissent */
 let PX_T=0;
 function pxAfter(){
-  clearInterval(PX_T);PX_T=0;
+  clearInterval(PX_T);PX_T=0;bxSync();if(route==="bureau")fxScroll();
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -8450,7 +8514,14 @@ function pxAfter(){
 {const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
 /* Même glissement que l'accueil : chaque bloc monte en douceur à l'arrivée, puis pâlit et remonte en partant */
 FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-in"],[".px>#px-ways",null],
-  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"]);
+  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.ld-sec",".bx-lin"]);
+/* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
+function bxSync(){
+  const e=route==="bureau"?document.querySelector("#app>.view:not(.view-ghost) .bx-team"):null;
+  document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90));
+  const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
+}
+window.addEventListener("scroll",bxSync,{passive:true});window.addEventListener("resize",bxSync,{passive:true});
 
 
 /* Accueil : la vidéo descend et s'efface au défilement (variable --hs, de 0 à 1) */
