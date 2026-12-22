@@ -1996,7 +1996,23 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 .mp-ed small{display:block;color:#6B6E90}
 .mp-add{display:grid;gap:8px;grid-template-columns:1fr 1fr;align-items:center}
 .mp-add .mp-g{display:flex;gap:6px;align-items:center}
+.mp-pt text{pointer-events:auto}
+.mp-pt:not(.sel){opacity:calc(1 - var(--dv,0)*1.8)}
+#mpSvg{touch-action:manipulation}
+.mp-card .btn{text-decoration:none}
 @media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
+/* Carte -> conférence : la photo éclôt depuis la ville, puis se pose dans la fiche (mapFly) */
+.fly{position:fixed;inset:0;z-index:190;overflow:hidden;touch-action:none;color:#fff}
+.fly-in{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,#00008E 0%,#020259 70%)}
+.fly-ph,.fly-sh{position:absolute;inset:0}
+.fly-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fly-sh{background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,.62) 55%,rgba(2,2,89,.86) 100%)}
+.fly-ring{position:absolute;border-radius:50%;border:10px solid var(--or);transform:scale(0);pointer-events:none}
+.fly-tx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 6vw;text-align:center}
+.fly-tx>*{opacity:0}
+.fly-tx span{font:600 clamp(14px,1.6vw,18px) var(--f-texte);letter-spacing:.24em;text-transform:uppercase;color:var(--or)}
+.fly-tx b{font:900 clamp(46px,9vw,124px)/1 var(--f-marque);letter-spacing:-.02em;text-wrap:balance}
+.fly-tx em{font:500 clamp(17px,2vw,22px) var(--f-texte);font-style:normal;color:rgba(255,255,255,.88)}
 /* Bloc final */
 .jn{margin:72px calc(50% - 50vw) 0;background:linear-gradient(170deg,#00008E 10%,#020259 75%);color:#fff;position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:center}
 .jn::before{content:"";position:absolute;inset:auto -10% -60% auto;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(235,192,0,.28),transparent 65%)}
@@ -2981,15 +2997,17 @@ function readHash(){
 }
 /* Changement de page : le navigateur fige une image de l'ancienne page et la fond dans la nouvelle (View Transitions).
    Rien ne saute, ne clignote ni ne défile sous les yeux. Sans cette fonction (anciens navigateurs), l'ancien glissé reste. */
-let VT_RUN=false;
+let VT_RUN=false,MAP_FLY=false,MAP_FROM=null; /* MAP_FROM : fiche ouverte depuis la carte, pour y revenir */
 const vtOk=()=>Boolean(document.startViewTransition)&&!reduceMotionGlobe()&&!$("#intro")&&!INTRO_LOGIN&&!document.hidden;
 function vtRun(kind,fn){
+  if(MAP_FLY){VT_RUN=true;try{fn()}finally{VT_RUN=false}return} /* la photo de la ville couvre déjà l'écran */
   if(!vtOk()){fn();return}
   const de=document.documentElement;de.dataset.vt=kind;VT_RUN=true;
   let tr;try{tr=document.startViewTransition(()=>{try{fn()}finally{VT_RUN=false}})}catch(e){VT_RUN=false;delete de.dataset.vt;fn();return}
   tr.finished.catch(()=>{}).finally(()=>{if(!VT_RUN)delete de.dataset.vt});
 }
 function go(r,replace){
+  MAP_FROM=null;
   const oldRank=rankOf(route);
   const newRank=rankOf(r);
   navDir=newRank<oldRank?"left":"right";
@@ -3001,7 +3019,8 @@ function go(r,replace){
 function openEvent(id){evSel=String(id);go("event")}
 window.addEventListener("popstate",()=>{
   if(!readHash())return;
-  closeSheet();render();
+  closeSheet();
+  if(route==="accueil"&&MAP_FROM)mapReturn();else{MAP_FROM=null;render()}
   if(route==="pole"&&poleSel){D.tasks=[];loadTasks().then(()=>render(true))}
   if(route==="event")loadRegistrants();
 });
@@ -3892,7 +3911,7 @@ function mapPtsSVG(){
     if(!isFinite(c.lat)||!isFinite(c.lng))return "";
     const [x,y]=mapProj(c.lng,c.lat),showLbl=eu?inEU(c):!inEU(c);
     const left=showLbl&&mapList().some(o=>{if(o===c||!isFinite(o.lat))return false;const [ox,oy]=mapProj(o.lng,o.lat);return ox>x&&ox-x<75*k&&Math.abs(oy-y)<16*k});
-    return `<g class="mp-pt${c.g?" goal":""}${i===MAP_SEL?" sel":""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.n+(c.g?", "+t("mp_goal"):"")+(c.c?" "+c.c:""))}" onclick="mapPick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mapPick(${i})}">
+    return `<g class="mp-pt${c.g?" goal":""}${i===MAP_SEL?" sel":""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.n+(c.g?", "+t("mp_goal"):"")+(c.c?" "+c.c:""))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();mapPick(${i})}">
       <circle class="mp-pulse" r="${(11*k).toFixed(2)}"/><circle class="mp-dot" r="${(5*k).toFixed(2)}" stroke-width="${(2*k).toFixed(2)}"/>
       ${showLbl?`<text${left?' text-anchor="end"':""} x="${((left?-9:9)*k).toFixed(2)}" y="${(4*k).toFixed(2)}" font-size="${(13*k).toFixed(2)}">${esc(c.n)}${c.g&&c.c?`<tspan class="mp-yr"> · ${esc(t("mp_goal"))} ${esc(c.c)}</tspan>`:""}</text>`:""}</g>`;
   }).join("");
@@ -3900,7 +3919,8 @@ function mapPtsSVG(){
 function mapInfo(){
   const L=mapList(),c=L[MAP_SEL];
   if(!c){const eu=L.filter(inEU).length,n=L.filter(x=>!x.g).length;return `<p class="mp-hint">${esc(t("mp_hint",{n,e:eu}))}</p>`}
-  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c?`<span>${esc(c.c)}</span>`:""}</p>`;
+  const E=mapEvents(c);
+  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c&&E.length<2?`<span>${esc(c.c)}</span>`:""}${E.map(e=>`<a class="btn sm" href="#event-${sid(e.id)}" onclick="event.preventDefault();mapFly(${MAP_SEL},${idArg(e.id)})">${E.length>1?esc(T(e.title)):t("cf_see")}</a>`).join("")}</p>`;
 }
 function mapHTML(){
   mapLoad();
@@ -3908,7 +3928,7 @@ function mapHTML(){
   return `<section class="mp-sec" aria-labelledby="mp-h"><div class="mp-in">
    <div class="mp-head"><div><p class="h2-kick dark"><span></span>${t("mp_kick")}</p><h2 class="h2-h" id="mp-h">${t("mp_t")}</h2><p class="mp-sub">${t("mp_sub")}</p></div>
     <div class="mp-zoom" role="group" aria-label="${esc(t("mp_zoom"))}"><button type="button" class="${eu?"":"on"}" aria-pressed="${!eu}" onclick="mapZoom(0)">${t("mp_world")}</button><button type="button" class="${eu?"on":""}" aria-pressed="${eu}" onclick="mapZoom(1)">${t("mp_europe")}</button></div></div>
-   <div class="mp-box"><svg id="mpSvg" viewBox="${MAP_VB.map(v=>v.toFixed(1)).join(" ")}" role="img" aria-label="${esc(t("mp_aria"))}" preserveAspectRatio="xMidYMid meet">
+   <div class="mp-box"><svg id="mpSvg" viewBox="${MAP_VB.map(v=>v.toFixed(1)).join(" ")}" role="group" aria-label="${esc(t("mp_aria"))}" onclick="mapTap(event)" onpointerdown="mapWarm(event)" preserveAspectRatio="xMidYMid meet">
     <g id="mpBase">${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>
     <rect class="mp-eu" x="${MAP_EU[0].toFixed(1)}" y="${MAP_EU[1].toFixed(1)}" width="${MAP_EU[2].toFixed(1)}" height="${MAP_EU[3].toFixed(1)}" rx="6" onclick="mapZoom(1)"${eu?' style="display:none"':""}/>
     <g id="mpPts">${mapPtsSVG()}</g></svg></div>
@@ -3923,9 +3943,19 @@ function mapZoom(eu,keepSel){
   document.querySelectorAll(".mp-zoom button").forEach((b,i)=>{const on=(i===1)===Boolean(eu);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   const r=document.querySelector(".mp-eu");if(r)r.style.display=eu?"none":"";
   if(!svg||reduceMotionGlobe()){MAP_VB=to;if(svg)svg.setAttribute("viewBox",to.join(" "));mapRedraw();return}
-  const t0=performance.now(),dur=900;
-  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    MAP_VB=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute("viewBox",MAP_VB.map(v=>v.toFixed(2)).join(" "));mapRedraw();
+  mapAnim(from,to,900,k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);
+}
+/* Anime le cadre de la carte ; un nouveau mouvement remplace celui en cours. dive : +1 on plonge vers une ville, -1 on en revient */
+let MAP_RUN=0;
+function mapAnim(from,to,dur,ease,dive){
+  const run=++MAP_RUN,t0=performance.now();
+  const step=now=>{
+    if(run!==MAP_RUN)return;
+    const svg=$("#mpSvg");if(!svg)return;
+    const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=ease(k);
+    MAP_VB=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute("viewBox",MAP_VB.map(v=>v.toFixed(2)).join(" "));
+    if(dive)svg.style.setProperty("--dv",(dive>0?e:1-e).toFixed(3));
+    mapRedraw();
     if(k<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
@@ -3935,6 +3965,98 @@ function mapPick(i){
   if(inEU(c)&&!eu)return mapZoom(1,true);
   if(!inEU(c)&&eu)return mapZoom(0,true);
   mapRedraw();
+  if(!c.g)mapOpen(i);
+}
+/* Ville touchée : le point le plus proche du doigt (les points sont petits et parfois voisins), ou le nom touché ; -1 si rien à moins de 30 px */
+function mapNear(ev){
+  const pts=[...document.querySelectorAll("#mpPts .mp-pt")],g=ev.target.closest(".mp-pt");
+  if(MAP_VB[2]>=MAP_W*.6)return g?pts.indexOf(g):-1; /* vue du monde : l'Europe se zoome d'abord */
+  let best=-1,bd=30;
+  pts.forEach((p,i)=>{const b=p.querySelector(".mp-dot").getBoundingClientRect(),d=Math.hypot(b.left+b.width/2-ev.clientX,b.top+b.height/2-ev.clientY);if(d<bd){bd=d;best=i}});
+  return bd>14&&g&&ev.target.closest("text")?pts.indexOf(g):best;
+}
+/* Rang affiché -> rang dans la liste (une ville sans coordonnées n'a pas de point) */
+const mapIdx=k=>{const L=mapList(),c=L.filter(x=>isFinite(x.lat)&&isFinite(x.lng))[k];return c?L.indexOf(c):-1};
+function mapTap(ev){
+  const i=mapIdx(mapNear(ev));if(i>=0)mapPick(i);
+}
+/* Dès que le doigt se pose, la photo de la conférence commence à charger */
+function mapWarm(ev){
+  const c=mapList()[mapIdx(mapNear(ev))],e=c&&mapEvents(c)[0],u=e&&safeUrl(e.image_url);
+  if(u)new Image().src=u;
+}
+/* Fiches des conférences d'une ville : celles à venir, sinon la plus récente */
+function mapEvents(c){
+  if(c.g)return [];
+  const k=cityKey(c.n),ll=CITY_LL[k];
+  const same=v=>{const q=cityKey(v),l=CITY_LL[q];return Boolean(q)&&(q===k||Boolean(ll&&l&&ll[0]===l[0]&&ll[1]===l[1]))}; /* Barcelone = Barcelona */
+  const L=CF.list.filter(x=>same(x.city)&&cfEvOf(x)).sort((a,b)=>cfDay(a.start_date).localeCompare(cfDay(b.start_date)));
+  const up=L.filter(x=>!cfPast(x));
+  return (up.length?up:L.slice(-1)).map(cfEvOf);
+}
+async function mapOpen(i){
+  const c=mapList()[i];
+  for(let n=0;n<40&&(!CF.ready||CF.busy);n++)await new Promise(r=>setTimeout(r,100)); /* liste encore en chargement */
+  if(route!=="accueil"||MAP_SEL!==i||mapList()[i]!==c&&cityKey((mapList()[i]||{}).n)!==cityKey(c.n))return;
+  mapRedraw();
+  const E=mapEvents(c);if(E.length===1)mapFly(i,E[0].id); /* plusieurs conférences dans la ville : on choisit sous la carte */
+}
+/* Ville -> conférence : la carte plonge sur la ville, la photo éclôt depuis le point jusqu'à remplir l'écran,
+   puis se pose à sa place dans la fiche pendant que le reste de la page apparaît */
+async function mapFly(i,id){
+  if(MAP_FLY)return;
+  const c=mapList()[i],e=(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e)return;
+  const from=MAP_VB.slice(),open=dive=>{openEvent(id);MAP_FROM={id:String(id),vb:from,dive,i};render(true)};
+  const box=svg&&svg.getBoundingClientRect(),m=svg&&svg.getScreenCTM();
+  if(!c||!m||reduceMotionGlobe()||!svg.animate)return open(null);
+  MAP_FLY=true;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),wait(ms)]);
+  const [cx,cy]=mapProj(c.lng,c.lat),x=m.a*cx+m.e,y=m.d*cy+m.f,W=innerWidth,H=innerHeight;
+  const Z=.16,to=[cx-(cx-from[0])*Z,cy-(cy-from[1])*Z,from[2]*Z,from[3]*Z]; /* le point touché reste sous le doigt */
+  const img=safeUrl(e.image_url),cf=CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
+  const ov=document.createElement("div");ov.className="fly";ov.setAttribute("aria-hidden","true");
+  ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}" alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
+   <div class="fly-tx"><span>${esc(T(c.n))}</span><b>${esc(T(e.title))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}</div>`;
+  const inn=ov.querySelector(".fly-in"),ring=ov.querySelector(".fly-ring"),tx=[...ov.querySelector(".fly-tx").children],im=ov.querySelector("img");
+  const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+4;
+  inn.style.clipPath=`circle(0px at ${x}px ${y}px)`;
+  ring.style.cssText=`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px`;
+  ov.addEventListener("wheel",v=>v.preventDefault(),{passive:false});
+  document.body.appendChild(ov);
+  try{
+    MAP_SEL=i;mapAnim(from,to,1000,k=>k*k*(3-2*k),1);
+    await Promise.all([wait(380),soon(im&&im.decode(),1500)]);
+    const grow={duration:900,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"};
+    ring.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1)",opacity:1}],grow);
+    ov.querySelector(".fly-ph").animate([{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:1500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"});
+    tx.forEach((q,n)=>q.animate([{opacity:0,filter:"blur(14px)",transform:"scale(1.06)"},{opacity:1,filter:"blur(0px)",transform:"none"}],{duration:650,delay:480+n*110,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"}));
+    await soon(inn.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${R}px at ${x}px ${y}px)`}],grow).finished,1400);
+    inn.style.clipPath="none";inn.getAnimations().forEach(a=>a.cancel());
+    await wait(620);
+    MAP_RUN++;MAP_VB=from;
+    if(route!=="accueil")return; /* retour ou autre page pendant l'effet */
+    open(to);
+    const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(".ev3-main .ev3-img"),pim=pic&&(pic.tagName==="IMG"?pic:pic.querySelector("img"));
+    if(pim){pim.loading="eager";await soon(pim.decode(),800)}
+    const b=pic&&pic.isConnected&&pic.getBoundingClientRect(),o={duration:850,easing:"cubic-bezier(.7,0,.15,1)",fill:"forwards"};
+    ov.style.zIndex=19; /* le menu réapparaît en fondu par-dessus la photo */
+    document.querySelectorAll("header,.tabbar").forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:600,delay:150,easing:"ease",fill:"backwards"}));
+    tx.forEach(q=>q.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)"}],{duration:320,easing:"ease",fill:"forwards"}));
+    [...view.querySelectorAll(".ev3>.ev3-back,.ev3>.ev3-head,.ev3>.ev3-staff,.ev3-main>:not(.ev3-img),.ev3-panel,.ev3>.ev3-more")].forEach((q,n)=>q.animate([{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)"}],{duration:750,delay:280+n*110,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
+    if(im&&b&&b.height>40&&b.top<innerHeight-60){
+      ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
+      await soon(inn.animate([{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"},{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:"24px"}],o).finished,1300);
+    }else await soon(inn.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(18px)"}],o).finished,1300);
+  }catch(err){console.error(err);if(route==="accueil"){MAP_VB=from;open(to)}}
+  finally{ov.remove();MAP_FLY=false}
+}
+/* Retour depuis la fiche : on retrouve la carte au même endroit, et elle s'éloigne de la ville */
+function mapReturn(){
+  const f=MAP_FROM,calm=reduceMotionGlobe()||!f.dive;MAP_FROM=null;MAP_SEL=f.i;MAP_VB=(calm?f.vb:f.dive).slice();
+  const seat=()=>{const b=document.querySelector("#app>.view:not(.view-ghost) .mp-sec");if(b)b.scrollIntoView({block:"start",behavior:"instant"})};
+  vtRun("fade",()=>{render();seat();
+    if(!calm){const s=$("#mpSvg");if(s)s.style.setProperty("--dv","1");mapAnim(f.dive,f.vb,1300,k=>1-Math.pow(1-k,3),-1)}});
+  requestAnimationFrame(seat);
 }
 function mapEdit(){
   if(!isStaff())return;
@@ -4339,7 +4461,8 @@ function agGoMonth(ym){agMonth=ym;agDay="";list()}
 /* --- Fiche événement --- */
 function vEvent(){
   if(D.loading)return loadingBox();
-  const back=`<a class="ev3-back" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left")}${t("activities")}</a>`;
+  const back=MAP_FROM&&MAP_FROM.id===String(evSel)?`<a class="ev3-back" href="#accueil" onclick="event.preventDefault();history.back()">${agIco("left")}${t("mp_back")}</a>`
+    :`<a class="ev3-back" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left")}${t("activities")}</a>`;
   if(ES_DEMO==="training")esDemoEvent();
   const e=D.events.find(x=>String(x.id)===String(evSel));
   if(!e){
@@ -4570,7 +4693,7 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
  pil_4t:"Des outils réservés aux adhérents",pil_4:"Quiz de 100 questions, simulation diplomatique et ressources de formation pour t'entraîner.",
  pil_5t:"Un réseau et des partenaires",pil_5:"Étudiants de toute l'Europe, anciens et entreprises partenaires : un réseau qui ouvre des portes, des deux côtés.",
  ph_kick:"En images",ph_t:"La vie de SOMUN en conférence",ph_alt:"Délégation SOMUN en conférence",ph_add:"Ajouter des photos",ph_help:"Photos de l'accueil (5 maximum affichées)",ph_empty:"Aucune photo pour l'instant : ajoute des photos de conférences.",ph_confirm:"Retirer cette photo de l'accueil ?",ph_v_tile:"Petite photo",ph_v_big:"Grande photo",ph_desc_btn:"Description",ph_desc_t:"Description de la photo",ph_desc_new:"Décris tes photos",ph_desc_help:"Quelques mots affichés sur la photo : la conférence, la ville, le moment (160 caractères maximum).",ph_desc_ph:"Ex. : Notre délégation au GIMUN, Genève 2027",ph_desc_later:"Plus tard",
- mp_kick:"Nos conférences",mp_t:"SOMUN dans le monde",mp_sub:"Chaque point est une ville où nos délégations sont allées cette année. Touche un point en Europe pour zoomer.",mp_world:"Monde",mp_europe:"Europe",mp_zoom:"Zoom de la carte",mp_aria:"Carte des villes de nos conférences",mp_goal:"Objectif",mp_hint:"{n} villes de conférence cette année. Touche un point pour en savoir plus.",mp_edit:"Modifier la carte",mp_auto:"Une conférence enregistrée avec une nouvelle ville ajoute son point toute seule.",mp_edit_help:"Ajoute une ville : son point se place tout seul. Coche « Objectif » pour une ville où l'on veut aller.",mp_ph_city:"Ville (ex. New York)",mp_ph_conf:"Conférence (facultatif)",mp_goal_cb:"Objectif",mp_add:"Ajouter",mp_notfound:"Ville introuvable : {c}. Vérifie l'orthographe.",
+ mp_back:"Retour à la carte",mp_kick:"Nos conférences",mp_t:"SOMUN dans le monde",mp_sub:"Chaque point est une ville où nos délégations sont allées cette année. Touche une ville pour ouvrir sa conférence.",mp_world:"Monde",mp_europe:"Europe",mp_zoom:"Zoom de la carte",mp_aria:"Carte des villes de nos conférences",mp_goal:"Objectif",mp_hint:"{n} villes de conférence cette année. Touche l'Europe pour zoomer, puis une ville pour ouvrir sa conférence.",mp_edit:"Modifier la carte",mp_auto:"Une conférence enregistrée avec une nouvelle ville ajoute son point toute seule.",mp_edit_help:"Ajoute une ville : son point se place tout seul. Coche « Objectif » pour une ville où l'on veut aller.",mp_ph_city:"Ville (ex. New York)",mp_ph_conf:"Conférence (facultatif)",mp_goal_cb:"Objectif",mp_add:"Ajouter",mp_notfound:"Ville introuvable : {c}. Vérifie l'orthographe.",
  jn_kick:"Année {s}",jn_t:"Rejoins SOMUN",jn_tx:"Conférences, trainings, voyages et un réseau d'étudiants passionnés : l'adhésion t'ouvre tout cela pour l'année.",jn_price:"{b} € pour les boursiers · valable jusqu'au {d}",jn_write:"Nous écrire",
  intro_l1:"Débattre.|Négocier.|Voyager.",intro_sub:"Représente un pays dans les plus grandes conférences Model UN d'Europe, avec l'association de la Sorbonne.",intro_join:"Adhérer à SOMUN",intro_disc:"Découvrir le site",intro_new:"Bienvenue sur le nouveau site de SOMUN",intro_skip:"Passer",
  lock_t:"Réservé aux adhérents",lock_s:"Les ressources de formation, le quiz et la simulation diplomatique sont réservés aux adhérents de SOMUN. Adhère pour y accéder.",av_add:"Ajouter une photo",av_change:"Changer la photo",av_remove:"Retirer",av_saved:"Photo de profil enregistrée.",av_removed:"Photo de profil retirée.",av_e_setup:"La photo de profil n’est pas encore activée sur le site (réglage Supabase à faire par le Bureau).",av_v_menu:"Icône du menu",av_v_account:"Page Compte",crop_btn:"Cadrer",crop_t:"Cadrer la photo",crop_help:"Fais glisser la photo pour choisir ce qui reste visible, et zoome si besoin. Les aperçus montrent le rendu sur le site.",crop_zoom:"Zoom",crop_reset:"Recentrer",crop_cancel:"Annuler",crop_ok:"Valider",crop_saved:"Cadrage prêt : enregistre pour valider.",crop_v_card:"Carte agenda",crop_v_page:"Page de l’événement",crop_v_round:"Photo ronde",crop_v_bio:"Fiche bio (mobile)",crop_v_bio_wide:"Fiche bio (ordinateur)",up_sending:"Envoi de la photo…",up_sending_n:"Envoi des photos ({a} sur {n})…",up_done:"Photo envoyée : n'oublie pas d'enregistrer.",
@@ -4627,7 +4750,7 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
  pil_4t:"Members-only tools",pil_4:"A 100-question quiz, a diplomacy simulation and training resources to practise.",
  pil_5t:"A network and partners",pil_5:"Students from all over Europe, alumni and partner companies: a network that opens doors, both ways.",
  ph_kick:"In pictures",ph_t:"SOMUN at conferences",ph_alt:"SOMUN delegation at a conference",ph_add:"Add photos",ph_help:"Home page photos (up to 5 shown)",ph_empty:"No photos yet: add conference photos.",ph_confirm:"Remove this photo from the home page?",ph_v_tile:"Small photo",ph_v_big:"Large photo",ph_desc_btn:"Description",ph_desc_t:"Photo description",ph_desc_new:"Describe your photos",ph_desc_help:"A few words shown on the photo: the conference, the city, the moment (160 characters max).",ph_desc_ph:"E.g. Our delegation at GIMUN, Geneva 2027",ph_desc_later:"Later",
- mp_kick:"Our conferences",mp_t:"SOMUN around the world",mp_sub:"Each dot is a city our delegations visited this year. Tap a dot in Europe to zoom in.",mp_world:"World",mp_europe:"Europe",mp_zoom:"Map zoom",mp_aria:"Map of our conference cities",mp_goal:"Goal",mp_hint:"{n} conference cities this year. Tap a dot to learn more.",mp_edit:"Edit the map",mp_auto:"Saving a conference in a new city adds its dot automatically.",mp_edit_help:"Add a city: its dot is placed automatically. Tick “Goal” for a city we want to go to.",mp_ph_city:"City (e.g. New York)",mp_ph_conf:"Conference (optional)",mp_goal_cb:"Goal",mp_add:"Add",mp_notfound:"City not found: {c}. Check the spelling.",
+ mp_back:"Back to the map",mp_kick:"Our conferences",mp_t:"SOMUN around the world",mp_sub:"Each dot is a city our delegations visited this year. Tap a city to open its conference.",mp_world:"World",mp_europe:"Europe",mp_zoom:"Map zoom",mp_aria:"Map of our conference cities",mp_goal:"Goal",mp_hint:"{n} conference cities this year. Tap Europe to zoom in, then a city to open its conference.",mp_edit:"Edit the map",mp_auto:"Saving a conference in a new city adds its dot automatically.",mp_edit_help:"Add a city: its dot is placed automatically. Tick “Goal” for a city we want to go to.",mp_ph_city:"City (e.g. New York)",mp_ph_conf:"Conference (optional)",mp_goal_cb:"Goal",mp_add:"Add",mp_notfound:"City not found: {c}. Check the spelling.",
  jn_kick:"{s} season",jn_t:"Join SOMUN",jn_tx:"Conferences, trainings, trips and a network of passionate students: membership opens all of it for the year.",jn_price:"€{b} with a scholarship · valid until {d}",jn_write:"Write to us",
  intro_l1:"Debate.|Negotiate.|Travel.",intro_sub:"Represent a country at Europe's top Model UN conferences, with the Sorbonne's association.",intro_join:"Join SOMUN",intro_disc:"Explore the site",intro_new:"Welcome to the new SOMUN website",intro_skip:"Skip",
  lock_t:"Members only",lock_s:"Training resources, the quiz and the diplomacy simulation are for SOMUN members. Join to get access.",av_add:"Add a photo",av_change:"Change photo",av_remove:"Remove",av_saved:"Profile photo saved.",av_removed:"Profile photo removed.",av_e_setup:"Profile photos aren’t enabled on the site yet (Supabase setting for the Bureau).",av_v_menu:"Menu icon",av_v_account:"Account page",crop_btn:"Frame",crop_t:"Frame the photo",crop_help:"Drag the photo to choose what stays visible, and zoom if needed. The previews show how it looks on the site.",crop_zoom:"Zoom",crop_reset:"Re-centre",crop_cancel:"Cancel",crop_ok:"Apply",crop_saved:"Framing ready: save to confirm.",crop_v_card:"Agenda card",crop_v_page:"Event page",crop_v_round:"Round photo",crop_v_bio:"Bio card (mobile)",crop_v_bio_wide:"Bio card (desktop)",up_sending:"Uploading the photo…",up_sending_n:"Uploading photos ({a} of {n})…",up_done:"Photo uploaded: remember to save.",
