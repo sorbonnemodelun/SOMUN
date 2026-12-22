@@ -2239,8 +2239,8 @@ body.intro-open{overflow:hidden}
 .bx-hero,.bx-team{margin-inline:calc(50% - 50vw);color:#fff;background:var(--marine);position:relative}
 .bx-hero{margin-top:calc(-24px - var(--hdr-h,72px));height:max(600px,100svh);overflow:hidden;isolation:isolate;display:flex;align-items:flex-end}
 .bx-hero-bg{position:absolute;inset:-1px 0 0;z-index:-1;overflow:hidden}
-.bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block;animation:bxZoom 2.4s var(--fx) both;transform-origin:50% 45%}
-@keyframes bxZoom{from{transform:scale(1.09)}to{transform:none}}
+.bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 45%}
+@keyframes bxZoom{from{opacity:0;filter:blur(18px);transform:scale(1.12)}60%{filter:blur(0)}to{opacity:1;filter:blur(0);transform:none}}
 .bx-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 24%,rgba(2,2,89,.05) 42%,rgba(2,2,89,.78) 74%,var(--marine) 98%)}
 .bx-hero-in{width:var(--bxw);margin:0 auto;padding-bottom:clamp(40px,7vh,76px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}
 .bx .bx-h1{display:block;margin:12px 0 0;font:900 clamp(50px,7.6vw,116px)/.98 var(--f-marque);letter-spacing:-.025em;color:#fff}
@@ -2252,7 +2252,7 @@ body.intro-open{overflow:hidden}
 .bx-in{width:var(--bxw);margin:0 auto}
 /* Portraits : la colonne survolée s'élargit */
 .bx-row{display:flex;gap:12px;height:clamp(440px,70svh,720px)}
-.bx-p{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(170deg,#1B1BA8,#04046a);color:#fff;text-align:left;cursor:pointer;font:inherit;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1),opacity .7s var(--fx),transform .5s var(--fx),filter .7s var(--fx)}
+.bx-p{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(170deg,#1B1BA8,#04046a);color:#fff;text-align:left;cursor:pointer;font:inherit}
 .bx-p img{position:absolute;left:50%;top:39%;height:calc(var(--fh,1.4)*100%);width:auto;max-width:none;transform:translate(calc(var(--fx0,.5)*-100%),calc(var(--fy,.42)*-100%));z-index:-2}
 .bx-p .bx-init{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;padding-bottom:22%;font:900 clamp(80px,10vw,150px)/1 var(--f-marque);color:rgba(255,255,255,.16)}
 .bx-p::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,0) 46%,rgba(2,2,89,.62) 72%,rgba(2,2,89,.96) 100%)}
@@ -2280,6 +2280,26 @@ body.intro-open{overflow:hidden}
 .bx-l>i{flex:none;font:400 22px/1 var(--f-texte);color:var(--bleu);margin-right:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
 main:has(.bx){padding-bottom:0}
+/* Chaque bloc occupe l'écran entier : portraits sous le menu, respos juste au-dessus du pied de page (--foot-h est mesuré) */
+@media(min-width:860px){.bx-row{height:max(440px,calc(100svh - var(--hdr-h,72px) - 48px))}}
+.bx .ld-sec{min-height:calc(100svh - var(--foot-h,96px));box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hdr-h,72px) + 28px) 0 clamp(26px,4vh,46px);scroll-margin-top:0}
+.bx-lin{flex:1;display:flex;flex-direction:column}
+@media(min-width:641px){
+  .bx-ls{flex:1;grid-auto-rows:1fr}
+  .bx-l{align-items:stretch;gap:clamp(16px,1.7vw,26px);padding:clamp(12px,1.1vw,18px);border-radius:30px}
+  .bx-l-tx,.bx-l>i{align-self:center}
+  .bx-av,.bx-l .bx-avf{width:clamp(110px,11.5vw,172px);height:auto;min-height:clamp(130px,13.6vw,203px);border-radius:20px;font-size:clamp(44px,5vw,76px)}
+}
+/* Apparition : chaque élément naît du fond (invisible et flou, puis net), l'un après l'autre ; il ne glisse plus depuis le bas (classe « in » posée par bxEmerge) */
+.bx .fx-t{opacity:calc(1 - var(--sout,0)*.9);transform:translate3d(0,calc(var(--sout,0)*-40px),0)}
+.bx .em{opacity:0;filter:blur(16px);transform:translate3d(0,18px,0) scale(.94);transition:opacity 1.25s cubic-bezier(.33,0,.2,1) var(--ed,0s),filter 1.35s cubic-bezier(.33,0,.2,1) var(--ed,0s),transform 1.7s cubic-bezier(.16,1,.3,1) var(--ed,0s),flex-grow .7s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.bx .em.in{opacity:1;filter:none;transform:none}
+.bx .em.now{transition:none}
+.bx-ls,.bx-row,.bx-lin,.bx-hero-in{position:relative}
+@media(prefers-reduced-motion:reduce){.bx .fx-t,.bx .em{opacity:1;filter:none;transform:none;transition:none}}
+/* Glissement : la photo d'équipe s'éloigne et s'efface dans le bleu nuit quand on descend (--sout, comme l'accueil) */
+.bx-hero-bg{transform:translate3d(0,calc(var(--sout,0)*70px),0) scale(calc(1 + var(--sout,0)*.07));opacity:calc(1 - var(--sout,0)*.85);will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.bx-hero-bg{transform:none;opacity:1}}
 /* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
 body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
 body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-radius:13px;padding:4px 7px}
@@ -2299,7 +2319,7 @@ body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-
 /* Tablette en portrait : deux portraits puis trois */
 @media(min-width:600px) and (max-width:859px){.bx-row{grid-template-columns:repeat(6,1fr)}.bx-p{grid-column:span 2;height:44vw}.bx-p.first,.bx-p.second{grid-column:span 3;height:62vw;max-height:none}}
 @media(max-width:640px){.bx-ls{grid-template-columns:1fr;gap:10px}.bx-l{padding:12px;border-radius:22px}.bx-av{width:78px;height:90px}}
-@media(prefers-reduced-motion:reduce){.bx-hero-bg img{animation:none}.bx-p,.bx-go{transition:none}}
+@media(prefers-reduced-motion:reduce){.bx-hero-bg img{animation:none}.bx-go{transition:none}}
 
 </style>
 </head>
@@ -3925,7 +3945,9 @@ function fxScroll(){
       const r=el.getBoundingClientRect();
       const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55)));
       /* Partenaires et Héritage : un bloc ne s'efface qu'une fois presque entièrement lu (son bas passe au-dessus du milieu de l'écran) */
-      const eout=route==="accueil"?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
+      /* Bureau : même départ que l'accueil pour les blocs d'un écran ; plus haut (mobile), on attend qu'ils soient lus */
+      const asHome=route==="accueil"||(route==="bureau"&&el.nextElementSibling&&r.height<vh*1.4);
+      const eout=asHome?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
       const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
       let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
       ci+=(ein-ci)*.07;co+=(eout-co)*.07;
@@ -6174,12 +6196,12 @@ function leadsSection(){
   if(!leadsShown())return "";
   const list=sortedLeads(),staff=isStaff(),canCreate=!staff&&isAnyLead()&&!myLeadCard()&&!XT.leadsMissing;
   const btn=staff&&!XT.leadsMissing?`<button class="btn sm" onclick="editLead()">+ ${t("leads_add")}</button>`:canCreate?`<button class="btn sm" onclick="editLead(null,true)">${t("leads_mine")}</button>`:"";
-  const cards=list.length?`<div class="bx-ls">${list.map(m=>`<button type="button" class="bx-l reveal" onclick="openLeadBio(${idArg(m.id)})">
+  const cards=list.length?`<div class="bx-ls">${list.map(m=>`<button type="button" class="bx-l em" onclick="openLeadBio(${idArg(m.id)})">
         ${leadAvatar(m)}
         <span class="bx-l-tx"><b>${esc(protectProperNames(m.name))}</b><span>${esc(leadTag(m))}</span></span><i aria-hidden="true">→</i>
       </button>`).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
   return `<section class="ld-sec" id="respos" aria-labelledby="respos-h"><div class="bx-lin">
-    <div class="ld-head"><div><h2 class="bx-h2" id="respos-h">${t("leads_t")}</h2><p>${t("leads_s")}</p></div>${btn}</div>
+    <div class="ld-head"><div><h2 class="bx-h2 em" id="respos-h">${t("leads_t")}</h2><p class="em">${t("leads_s")}</p></div>${btn}</div>
     ${staff&&XT.leadsMissing?`<div class="cf-warn">${t("leads_missing")}</div>`:""}${cards}
   </div></section>`;
 }
@@ -6581,7 +6603,7 @@ function vBureau(){
   const [first,second]=[...list].sort((a,b)=>om(a)-om(b));
   const cards=list.map(m=>{
     const u=boardMemberPhoto(m),nm=protectProperNames(String(m.name||"").trim()),i=nm.indexOf(" "),fn=i>0?nm.slice(0,i):nm,ln=i>0?nm.slice(i+1):"",init=(nm[0]||"?").toUpperCase();
-    return `<button type="button" class="bx-p reveal${m===first?" first":m===second?" second":""}" style="--om:${om(m)}" onclick="openBoardBio(${idArg(m.id)})">
+    return `<button type="button" class="bx-p em${m===first?" first":m===second?" second":""}" style="--om:${om(m)}" onclick="openBoardBio(${idArg(m.id)})">
       ${u?`<img src="${esc(upBase(u))}" data-u="${esc(u)}" data-init="${esc(init)}" style="${bxFrame(u)}" alt="" onload="bxFit(this)" onerror="bxErr(this)">`:`<span class="bx-init">${esc(init)}</span>`}
       <span class="bx-go" aria-hidden="true">+</span>
       <span class="bx-p-tx"><span class="bx-role">${esc(T(lang==="fr"?m.role_fr:(m.role_en||m.role_fr)))}</span><span class="bx-fn">${esc(fn)}</span>${ln?` <span class="bx-ln">${esc(ln)}</span>`:""}</span>
@@ -6589,8 +6611,8 @@ function vBureau(){
   const leads=typeof leadsShown==="function"&&leadsShown();
   return `<div class="v3 bx">
   <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><img src="${BOARD_DEPOT}photo_bureau.jpeg" alt=""></div>
-    <div class="bx-hero-in"><div><p class="h2-kick"><span></span>${esc(t("bx_kick",{s:agSeason()}))}</p><h1 class="bx-h1">${t("bx_t")}</h1><p class="bx-sub">${esc(t("bx_s"))}</p></div>
-    <div class="bx-acts"><a class="btn gold" ${pxScroll("bureau-top")}>${t("bx_go")}</a>${leads?`<a class="btn ghost-dark" ${pxScroll("respos")}>${t("leads_t")}</a>`:""}</div></div></section>
+    <div class="bx-hero-in"><div><p class="h2-kick em"><span></span>${esc(t("bx_kick",{s:agSeason()}))}</p><h1 class="bx-h1 em">${t("bx_t")}</h1><p class="bx-sub em">${esc(t("bx_s"))}</p></div>
+    <div class="bx-acts em"><a class="btn gold" ${pxScroll("bureau-top")}>${t("bx_go")}</a>${leads?`<a class="btn ghost-dark" ${pxScroll("respos")}>${t("leads_t")}</a>`:""}</div></div></section>
   <section class="bx-team" id="bureau-top" aria-label="${esc(t("bureau_t"))}"><div class="bx-in"><div class="bx-row">${cards}</div></div></section>
   ${leads?leadsSection():""}</div>`;
 }
@@ -8192,7 +8214,7 @@ const TABICON={
   menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
 };
 function stagger(){
-  document.querySelectorAll(".grid .reveal, .bx .reveal").forEach((el,i)=>{
+  document.querySelectorAll(".grid .reveal").forEach((el,i)=>{
     el.style.transitionDelay=Math.min(i,7)*65+"ms";
   });
 }
@@ -8526,7 +8548,8 @@ function vHistoire(){
 /* Photos de l'en-tête en fondu enchaîné, chiffres qui défilent, sections qui glissent */
 let PX_T=0;
 function pxAfter(){
-  clearInterval(PX_T);PX_T=0;bxSync();if(route==="bureau")fxScroll();
+  clearInterval(PX_T);PX_T=0;bxSync();
+  {const bx=route==="bureau"&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON;BX_ON=Boolean(bx);if(bx){fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -8536,7 +8559,25 @@ function pxAfter(){
 {const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
 /* Même glissement que l'accueil : chaque bloc monte en douceur à l'arrivée, puis pâlit et remonte en partant */
 FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-in"],[".px>#px-ways",null],
-  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.ld-sec",".bx-lin"]);
+  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.bx-hero",".bx-hero-in"],[".bx>.bx-team",".bx-in"],[".bx>.ld-sec",".bx-lin"]);
+/* Bureau : un élément apparaît quand il est bien entré dans l'écran, avec un léger décalage de gauche à droite ; il se réefface une fois ressorti par le bas.
+   Après une simple mise à jour de la page (données rafraîchies), ce qui est à l'écran reste affiché sans rejouer l'apparition. */
+let BX_ON=false;
+function bxEmerge(instant){
+  if(route!=="bureau")return;
+  const vh=innerHeight,W=innerWidth||1,all=[...document.querySelectorAll("#app>.view:not(.view-ghost) .bx .em")];
+  const pos=all.map(e=>{const b=(e.offsetParent||document.body).getBoundingClientRect();return [b.top+e.offsetTop,b.left+e.offsetLeft]});
+  let n=0;
+  all.forEach((e,i)=>{
+    const [top,left]=pos[i],on=e.classList.contains("in");
+    if(!on&&top<vh*(e.closest(".bx-hero")?1.2:W<860?.9:.8)){
+      const hero=e.closest(".bx-hero");
+      e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*.55).toFixed(2)+"s");
+      e.classList.toggle("now",Boolean(instant));e.classList.add("in");
+    }else if(on&&top>vh+30)e.classList.remove("in","now");
+  });
+}
+window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
 function bxSync(){
   const e=route==="bureau"?document.querySelector("#app>.view:not(.view-ghost) .bx-team"):null;
