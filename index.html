@@ -2280,6 +2280,19 @@ body.intro-open{overflow:hidden}
 .bx-l>i{flex:none;font:400 22px/1 var(--f-texte);color:var(--bleu);margin-right:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
 main:has(.bx){padding-bottom:0}
+/* Chaque bloc occupe l'écran entier : portraits sous le menu, respos juste au-dessus du pied de page (--foot-h est mesuré) */
+@media(min-width:860px){.bx-row{height:max(440px,calc(100svh - var(--hdr-h,72px) - 48px))}}
+.bx .ld-sec{min-height:calc(100svh - var(--foot-h,96px));box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hdr-h,72px) + 28px) 0 clamp(26px,4vh,46px);scroll-margin-top:0}
+.bx-lin{flex:1;display:flex;flex-direction:column}
+@media(min-width:641px){
+  .bx-ls{flex:1;grid-auto-rows:1fr}
+  .bx-l{align-items:stretch;gap:clamp(16px,1.7vw,26px);padding:clamp(12px,1.1vw,18px);border-radius:30px}
+  .bx-l-tx,.bx-l>i{align-self:center}
+  .bx-av,.bx-l .bx-avf{width:clamp(110px,11.5vw,172px);height:auto;min-height:clamp(130px,13.6vw,203px);border-radius:20px;font-size:clamp(44px,5vw,76px)}
+}
+/* Glissement : la photo d'équipe s'éloigne et s'efface dans le bleu nuit quand on descend (--sout, comme l'accueil) */
+.bx-hero-bg{transform:translate3d(0,calc(var(--sout,0)*70px),0) scale(calc(1 + var(--sout,0)*.07));opacity:calc(1 - var(--sout,0)*.85);will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.bx-hero-bg{transform:none;opacity:1}}
 /* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
 body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
 body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-radius:13px;padding:4px 7px}
@@ -3925,7 +3938,9 @@ function fxScroll(){
       const r=el.getBoundingClientRect();
       const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55)));
       /* Partenaires et Héritage : un bloc ne s'efface qu'une fois presque entièrement lu (son bas passe au-dessus du milieu de l'écran) */
-      const eout=route==="accueil"?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
+      /* Bureau : même départ que l'accueil pour les blocs d'un écran ; plus haut (mobile), on attend qu'ils soient lus */
+      const asHome=route==="accueil"||(route==="bureau"&&el.nextElementSibling&&r.height<vh*1.4);
+      const eout=asHome?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
       const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
       let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
       ci+=(ein-ci)*.07;co+=(eout-co)*.07;
@@ -8536,7 +8551,7 @@ function pxAfter(){
 {const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
 /* Même glissement que l'accueil : chaque bloc monte en douceur à l'arrivée, puis pâlit et remonte en partant */
 FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-in"],[".px>#px-ways",null],
-  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.ld-sec",".bx-lin"]);
+  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.bx-hero",".bx-hero-in"],[".bx>.bx-team",".bx-in"],[".bx>.ld-sec",".bx-lin"]);
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
 function bxSync(){
   const e=route==="bureau"?document.querySelector("#app>.view:not(.view-ghost) .bx-team"):null;
