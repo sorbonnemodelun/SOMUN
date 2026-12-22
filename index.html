@@ -1253,6 +1253,9 @@ a.ev3-doc:hover{box-shadow:var(--shadow-md)}
 .ea-list li{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #EEEEF5}
 .ea-list .ds-pn{flex:1;min-width:0;display:flex;flex-direction:column}
 .ea-list .ds-pn small{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-box{max-height:min(56vh,520px);overflow:auto;margin-top:6px}.dl-box .ea-list{max-height:none;margin-top:4px;overflow:visible}
+.dl-box h4{margin:16px 0 0;font:700 13px/1.3 var(--f-texte);color:var(--marine)}.dl-box h4 span{color:var(--mute);font-weight:500}
+.dl-as{margin-top:5px;min-height:36px;padding:6px 11px;font-size:14px;border-radius:10px}
 .ea-in{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#1E8A52}
 .ea-none{justify-content:center;color:var(--mute);font-style:italic;border:0!important}
 #ea-q{width:100%}
@@ -4421,8 +4424,8 @@ Object.assign(I18N.fr,{sig_lbl:"Signature électronique",sig_ph:"Signe ici avec 
   cf_wait:"Le Bureau publiera ici les infos de départ, de retour, d'hôtel et le delegate handbook.",
   cf_gate_login:"Connecte-toi pour voir les conférences de 2027.",cf_gate_member:"L'espace conférences est réservé aux adhérents.",
   cf_missing:"Les tables des conférences n'existent pas encore dans Supabase : lance le fichier conferences.sql dans l'éditeur SQL, puis recharge la page.",
-  cf_deleg:"Délégation",cf_deleg_t:"Délégation : {c}",cf_deleg_note:"Les membres ajoutés ici voient les infos réservées aux délégués de cette conférence.",
-  cf_deleg_none:"Personne n'est encore sélectionné.",cf_deleg_add:"Ajouter à la délégation",cf_deleg_pick:"Membre",cf_deleg_choose:"Choisir un membre…",
+  cf_deleg_in:"Dans la délégation",cf_deleg_more:"Et {n} autres : cherche par nom pour les trouver.",ds_team_add:"Ajouter",cf_deleg:"Délégation",cf_deleg_t:"Délégation : {c}",cf_deleg_note:"Les membres ajoutés ici voient les infos réservées aux délégués de cette conférence et reçoivent une notification.",
+  cf_deleg_none:"Personne n'est encore sélectionné.",cf_deleg_add:"Ajouter à la délégation",
   cf_deleg_assign:"Comité et pays (facultatif)",cf_deleg_assign_ph:"ex. UNSC, France",cf_deleg_remove:"Retirer",cf_not_member:"non adhérent",
   cf_logi:"Infos des délégués",cf_logi_t:"Infos des délégués : {c}",cf_logi_note:"Visibles uniquement par les membres de la délégation et le Bureau.",
   cf_f_dep:"Départ (date, heure, lieu de rendez-vous, transport)",cf_f_ret:"Retour",cf_f_hotel:"Hôtel (nom, adresse)",cf_f_hotel_url:"Lien de l'hôtel",
@@ -4478,8 +4481,8 @@ Object.assign(I18N.en,{sig_lbl:"Electronic signature",sig_ph:"Sign here with you
   cf_wait:"The Board will post departure, return and hotel details and the delegate handbook here.",
   cf_gate_login:"Log in to see this season's conferences.",cf_gate_member:"The conference area is for members only.",
   cf_missing:"The conference tables don't exist in Supabase yet: run conferences.sql in the SQL editor, then reload the page.",
-  cf_deleg:"Delegation",cf_deleg_t:"Delegation: {c}",cf_deleg_note:"Members added here can see the delegate-only details for this conference.",
-  cf_deleg_none:"Nobody has been selected yet.",cf_deleg_add:"Add to the delegation",cf_deleg_pick:"Member",cf_deleg_choose:"Choose a member…",
+  cf_deleg_in:"In the delegation",cf_deleg_more:"And {n} more: search by name to find them.",ds_team_add:"Add",cf_deleg:"Delegation",cf_deleg_t:"Delegation: {c}",cf_deleg_note:"Members added here can see the delegate-only details for this conference and get a notification.",
+  cf_deleg_none:"Nobody has been selected yet.",cf_deleg_add:"Add to the delegation",
   cf_deleg_assign:"Committee and country (optional)",cf_deleg_assign_ph:"e.g. UNSC, France",cf_deleg_remove:"Remove",cf_not_member:"not a member",
   cf_logi:"Delegate details",cf_logi_t:"Delegate details: {c}",cf_logi_note:"Only visible to the delegation and the Board.",
   cf_f_dep:"Departure (date, time, meeting point, transport)",cf_f_ret:"Return",cf_f_hotel:"Hotel (name, address)",cf_f_hotel_url:"Hotel link",
@@ -5064,36 +5067,60 @@ async function cfDelete(id,btn){
     await Promise.all([cfLoad(),loadPublic()]);cfMergeAgenda();render(true);toast(t("t_ok"));
   });
 }
-function cfDelegates(id){
-  if(!isStaff())return;
-  const c=cfFind(id);if(!c)return;
-  const ds=CF.deleg.filter(d=>String(d.conference_id)===String(id)),byId=Object.fromEntries(D.members.map(m=>[m.id,m])),taken=new Set(ds.map(d=>d.user_id));
-  const paidOf=m=>Boolean(m&&(m.paid||m.is_member||m.adherent)&&(!m.paid_until||isoDay(m.paid_until)>=todayStr()));
-  const cands=D.members.filter(m=>!taken.has(m.id)).sort((a,b)=>cfName(a).localeCompare(cfName(b),"fr"));
+/* Composer la délégation (Bureau) : recherche d'un membre, ajout en un geste, comité et pays modifiables, retrait.
+   Ouvert depuis la case « La délégation » de l'espace, ou depuis la fiche de la conférence. */
+const cfPaidOf=m=>Boolean(m&&(m.paid||m.is_member||m.adherent)&&(!m.paid_until||isoDay(m.paid_until)>=todayStr()));
+const cfDelegPool=id=>dsIsDemo(id)
+  ?{members:DSD.team.map(x=>({id:x.user_id,prenom:x.name,nom:"",paid:true})).concat(EVADD_DEMO.filter(x=>!DSD.team.some(y=>y.name===`${x[1]} ${x[2]}`)&&!DSD.team.some(y=>y.user_id===x[0])).map(([i,prenom,nom])=>({id:i,prenom,nom,paid:i!=="u9"}))),deleg:DSD.team}
+  :{members:D.members||[],deleg:CF.deleg.filter(d=>String(d.conference_id)===String(id))};
+async function cfDelegates(id){
+  const demo=dsIsDemo(id);if(!isStaff()&&!demo)return;
+  const c=demo?DSD.c:cfFind(id);if(!c)return;
+  if(!demo&&!(D.members||[]).length)await loadAdmin();
   openSheet(`<h3>${esc(t("cf_deleg_t",{c:T(c.name)}))}</h3><p class="cf-sheet-note">${t("cf_deleg_note")}</p>
-   ${ds.length?`<ul class="cf-dl">${ds.map(d=>{const m=byId[d.user_id];return `<li><span><b>${esc(cfName(m))}</b><small>${esc([d.assignment,m&&m.email].filter(Boolean).join(", "))}</small></span><button class="btn danger xs" data-u="${esc(d.user_id)}" onclick="cfRemoveDelegate(${idArg(c.id)},this.dataset.u,this)">${t("cf_deleg_remove")}</button></li>`}).join("")}</ul>`:`<p class="mute" style="margin:14px 0 0">${t("cf_deleg_none")}</p>`}
-   <form onsubmit="cfAddDelegate(event,${idArg(c.id)})" style="margin-top:18px">
-    <label>${t("cf_deleg_pick")}</label><select name="user_id" required><option value="">${t("cf_deleg_choose")}</option>${cands.map(m=>`<option value="${esc(m.id)}">${esc(cfName(m))}${paidOf(m)?"":" ("+esc(t("cf_not_member"))+")"}</option>`).join("")}</select>
-    <label>${t("cf_deleg_assign")}</label><input name="assignment" maxlength="120" placeholder="${esc(t("cf_deleg_assign_ph"))}">
-    <br><button class="btn" type="submit" style="width:100%">${t("cf_deleg_add")}</button>
-   </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSheet()">${t("cf_close")}</button>`);
+   <input id="dl-q" type="search" autocomplete="off" placeholder="${esc(t("ea_ph"))}" oninput="cfDelegList('${sid(id)}')" aria-label="${esc(t("ea_ph"))}">
+   <div class="dl-box" id="dl-box"></div>
+   <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeSheet()">${t("cf_close")}</button>`);
+  cfDelegList(id);
 }
-async function cfAddDelegate(ev,id){
-  ev.preventDefault();
-  const f=new FormData(ev.target),uid=String(f.get("user_id")||"");if(!uid)return;
-  const btn=ev.target.querySelector("button[type=submit]");
+function cfDelegList(id){
+  const box=document.getElementById("dl-box");if(!box)return;
+  const q=evNorm((document.getElementById("dl-q")||{}).value),{members,deleg}=cfDelegPool(id),k=sid(id),byId=Object.fromEntries(members.map(m=>[m.id,m])),taken=new Set(deleg.map(d=>d.user_id));
+  const nm=m=>String(m?cfName(m):"?").trim(),hit=m=>!q||evNorm(`${nm(m)} ${m&&m.email||""}`).includes(q),sort=(a,b)=>nm(a).localeCompare(nm(b),"fr");
+  const av=m=>`<span class="ds-av" aria-hidden="true">${esc(dsInit(nm(m)))}</span>`;
+  const inn=deleg.map(d=>({d,m:byId[d.user_id]})).filter(x=>hit(x.m)).sort((a,b)=>sort(a.m,b.m));
+  const out=members.filter(m=>!taken.has(m.id)&&hit(m)).sort(sort),cap=q?40:8,more=out.length-cap;
+  /* Les membres à ajouter d'abord, puis la délégation actuelle */
+  box.innerHTML=(out.length?`<h4>${t("cf_deleg_add")}</h4><ul class="ea-list">${out.slice(0,cap).map(m=>`<li>${av(m)}<span class="ds-pn"><b>${esc(nm(m))}</b><small>${esc([m.email,cfPaidOf(m)?"":t("cf_not_member")].filter(Boolean).join(" · "))}</small></span>
+      <button class="btn sm" aria-label="${esc(t("ea_add")+" : "+nm(m))}" onclick="cfAddDelegate('${k}','${sid(m.id)}',this)">+ ${t("ea_add")}</button></li>`).join("")}${more>0?`<li class="ea-none">${esc(t("cf_deleg_more",{n:more}))}</li>`:""}</ul>`:q&&!inn.length?`<p class="mute">${t("ea_none")}</p>`:"")
+    +(inn.length?`<h4>${t("cf_deleg_in")} <span>${inn.length}</span></h4><ul class="ea-list">${inn.map(({d,m})=>`<li>${av(m)}<span class="ds-pn"><b>${esc(nm(m))}</b>
+      <input class="dl-as" maxlength="120" value="${esc(d.assignment||"")}" placeholder="${esc(t("cf_deleg_assign_ph"))}" aria-label="${esc(t("cf_deleg_assign")+" : "+nm(m))}" onchange="cfDelegAssign('${k}','${sid(d.user_id)}',this)"></span>
+      <button class="btn danger xs" onclick="cfRemoveDelegate('${k}','${sid(d.user_id)}',this)">${t("cf_deleg_remove")}</button></li>`).join("")}</ul>`:q?"":`<p class="mute">${t("cf_deleg_none")}</p>`);
+}
+async function cfAddDelegate(id,uid,btn){
+  if(dsIsDemo(id)){const m=cfDelegPool(id).members.find(x=>x.id===uid);if(!m)return;
+    DSD.team.push({user_id:uid,name:cfName(m),assignment:"",is_head:false});DSD.pays.push({user_id:uid,payment_status:"due",amount_paid:null,pay_skip:[]});render(true);cfDelegList(id);return toast(t("t_ok"))}
   await withBusy(btn,async()=>{
-    const {error}=await sb.from("conference_delegates").insert({conference_id:id,user_id:uid,assignment:String(f.get("assignment")||"").trim()||null});
+    const {error}=await sb.from("conference_delegates").insert({conference_id:id,user_id:uid});
     if(error)return toast(errMsg(error));
-    await cfLoad();render(true);cfDelegates(id);toast(t("t_ok"));
+    await cfLoad();render(true);cfDelegList(id);toast(t("t_ok"));
   });
 }
+async function cfDelegAssign(id,uid,inp){
+  const v=inp.value.trim()||null;
+  if(dsIsDemo(id)){DSD.team.find(x=>x.user_id===uid).assignment=v||"";render(true);return toast(t("t_ok"))}
+  const {error}=await sb.from("conference_delegates").update({assignment:v}).eq("conference_id",id).eq("user_id",uid);
+  if(error)return toast(errMsg(error));
+  await cfLoad();render(true);toast(t("t_ok"));
+}
 async function cfRemoveDelegate(id,uid,btn){
-  if(!confirm(t("cf_confirm_rm",{n:cfName(D.members.find(x=>x.id===uid))})))return;
+  const m=cfDelegPool(id).members.find(x=>x.id===uid);
+  if(!confirm(t("cf_confirm_rm",{n:cfName(m)})))return;
+  if(dsIsDemo(id)){DSD.team=DSD.team.filter(x=>x.user_id!==uid);DSD.pays=DSD.pays.filter(x=>x.user_id!==uid);render(true);cfDelegList(id);return}
   await withBusy(btn,async()=>{
     const {error}=await sb.from("conference_delegates").delete().eq("conference_id",id).eq("user_id",uid);
     if(error)return toast(errMsg(error));
-    await cfLoad();render(true);cfDelegates(id);toast(t("t_ok"));
+    await cfLoad();render(true);cfDelegList(id);toast(t("t_ok"));
   });
 }
 function cfLogi(id){
@@ -5396,10 +5423,10 @@ function dsSpace(c,X){
 
   /* Délégation */
   const team=[...X.team].sort((a,b)=>(b.is_head?1:0)-(a.is_head?1:0)||String(a.name).localeCompare(String(b.name),"fr"));
-  const teamHTML=!team.length&&!X.ok.team&&!X.demo?"":`<section class="ds-card ds-team" id="ds-team-${cid}"><h2 class="ds-h">${agIco("users",20)}${t("ds_team")}${team.length?`<span class="ds-count">${esc(tn("ds_team_n",team.length))}</span>`:""}</h2>
+  const teamHTML=!team.length&&!X.ok.team&&!X.demo&&!bureau?"":`<section class="ds-card ds-team" id="ds-team-${cid}"><h2 class="ds-h">${agIco("users",20)}${t("ds_team")}${team.length?`<span class="ds-count">${esc(tn("ds_team_n",team.length))}</span>`:""}${bureau?`<button class="btn xs ds-h-act" onclick="cfDelegates('${cid}')">+ ${t("ds_team_add")}</button>`:""}</h2>
     ${team.length?`<ul class="ds-people">${team.map(m=>`<li${m.is_head?' class="head"':""}><span class="ds-av" aria-hidden="true">${esc(dsInit(m.name))}</span><span class="ds-pn"><b>${esc(m.name)}${m.user_id===X.uid?` <small>(${t("ds_you")})</small>`:""}</b>${m.assignment?`<small>${esc(T(m.assignment))}</small>`:""}</span>
       ${m.is_head?`<span class="ds-tag">${agIco("star",13,2)}${t("ds_head")}</span>`:""}
-      ${bureau&&(X.ok.cols||X.demo)?`<button class="ds-star${m.is_head?" on":""}" onclick="dsHead('${cid}','${sid(m.user_id)}',this)" aria-pressed="${m.is_head?"true":"false"}" aria-label="${esc((m.is_head?t("ds_unmake_head"):t("ds_make_head"))+" : "+m.name)}" title="${esc(m.is_head?t("ds_unmake_head"):t("ds_make_head"))}">${agIco("star",17,2)}</button>`:""}</li>`).join("")}</ul>`:`<p class="ds-empty">${t("ds_team_hidden")}</p>`}</section>`;
+      ${bureau&&(X.ok.cols||X.demo)?`<button class="ds-star${m.is_head?" on":""}" onclick="dsHead('${cid}','${sid(m.user_id)}',this)" aria-pressed="${m.is_head?"true":"false"}" aria-label="${esc((m.is_head?t("ds_unmake_head"):t("ds_make_head"))+" : "+m.name)}" title="${esc(m.is_head?t("ds_unmake_head"):t("ds_make_head"))}">${agIco("star",17,2)}</button>`:""}</li>`).join("")}</ul>`:`<p class="ds-empty">${t(bureau?"cf_deleg_none":"ds_team_hidden")}</p>`}</section>`;
 
   /* Questions : un fil par délégué·e, partagé avec le Bureau et le head delegate */
   const askHTML=(X.ok.msg||X.demo)?(lead?dsInbox(X):dsThreadCard(X)):"";
