@@ -2219,6 +2219,9 @@ body.intro-open{overflow:hidden}
 .px-way p{margin:10px 0 22px;font-size:15px;line-height:1.55;color:#4a4a6a;flex:1}
 .px-way.hl p{color:rgba(255,255,255,.8)}
 .px-way .btn{align-self:flex-start}
+/* Blocs bleu nuit : voile clair qui monte depuis le bas quand ils se retirent (comme l'accueil) */
+.px-why::after,.hx-hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(var(--sout,0)*13%),rgba(250,250,254,.85) calc(var(--sout,0)*43%),rgba(250,250,254,0) calc(var(--sout,0)*95%))}
+@media(prefers-reduced-motion:reduce){.px-why::after,.hx-hero::after{display:none}}
 /* Héritage : appel final plein écran */
 .hi2 .jn,.px .jn{margin-top:clamp(56px,8vw,96px)}
 .hx-hero .px-h1{font-size:clamp(48px,8.5vw,112px)}
@@ -8429,7 +8432,9 @@ function pxAfter(){
   let i=0;PX_T=setInterval(()=>{if(!imgs[0].isConnected){clearInterval(PX_T);return}imgs[i].classList.remove("on");i=(i+1)%imgs.length;imgs[i].classList.add("on")},5200);
 }
 {const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
-FX_SEL.push([".hi2>.jn",".jn-in"]);
+/* Même glissement que l'accueil : chaque bloc monte en douceur à l'arrivée, puis pâlit et remonte en partant */
+FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-in"],[".px>#px-ways",null],
+  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"]);
 
 
 /* Accueil : la vidéo descend et s'efface au défilement (variable --hs, de 0 à 1) */
