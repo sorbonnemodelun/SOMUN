@@ -2147,6 +2147,89 @@ body.intro-open{overflow:hidden}
 @keyframes introScroll{0%{transform:none;opacity:1}100%{transform:translateY(16px);opacity:0}}
 @media(max-width:560px){.intro-hs{gap:14px 22px}.intro-hs li{min-width:0;flex:1 1 40%}.intro-acts{width:100%;flex-direction:column}.intro-acts .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.intro,.intro *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+/* ===== Partenaires et Héritage : en-tête immersif, logos qui défilent, raisons de soutenir, appel final ===== */
+.px-hero,.hx-hero{position:relative;overflow:hidden;border-radius:30px;margin:6px 0 0;min-height:min(68vh,620px);display:flex;align-items:flex-end;color:#fff;background:linear-gradient(160deg,#00008E 0%,#020259 70%);isolation:isolate}
+.px-hero::before,.hx-hero::before{content:"";position:absolute;inset:auto -12% -45% auto;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(235,192,0,.32),transparent 64%);z-index:-1;animation:pxGlow 9s ease-in-out infinite alternate}
+@keyframes pxGlow{to{transform:translate(-60px,-40px) scale(1.12)}}
+.px-hero-bg,.hx-hero-bg{position:absolute;inset:0;z-index:-2}
+.px-hero-bg img,.hx-hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1.6s ease,transform 7s linear}
+.px-hero-bg img.on,.hx-hero-bg img.on{opacity:.42;transform:scale(1)}
+.px-hero-bg::after,.hx-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,.25) 0%,rgba(2,2,89,.72) 55%,#020259 100%)}
+.px-hero-in,.hx-hero-in{position:relative;padding:clamp(28px,5vw,64px);width:100%;max-width:980px}
+.px-hero .h2-kick,.hx-hero .h2-kick{color:var(--or)}
+.px-h1{margin:14px 0 0;font:900 clamp(44px,7.4vw,96px)/1.02 var(--f-marque);letter-spacing:-.015em;color:#fff}
+.px-h1 em{font-style:normal;color:var(--or)}
+.px-sub{margin:18px 0 0;max-width:56ch;font:400 clamp(16px,1.6vw,19px)/1.6 var(--f-texte);color:rgba(255,255,255,.84)}
+.px-acts{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.px-hero .pbg-tools,.px-hero .px-staff{margin-top:18px}
+.px-hero .px-staff{display:flex;gap:8px;flex-wrap:wrap}
+.hx-stats{list-style:none;margin:30px 0 0;padding:0;display:flex;gap:clamp(18px,4vw,48px);flex-wrap:wrap}
+.hx-stats li{display:flex;flex-direction:column;gap:2px}
+.hx-stats b{font:900 clamp(30px,4vw,46px)/1 var(--f-marque);color:#fff}
+.hx-stats span{font-size:13px;color:rgba(255,255,255,.7);letter-spacing:.02em}
+/* Bandeau de logos qui défile sans fin */
+.px-marq{margin:40px calc(50% - 50vw) 0;padding:22px 0;background:#fff;border-block:1px solid rgba(2,2,89,.08);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.px-track{display:flex;gap:64px;width:max-content;animation:pxMarq var(--pxd,30s) linear infinite}
+.px-marq:hover .px-track{animation-play-state:paused}
+.px-track span{height:64px;display:flex;align-items:center;flex:none}
+.px-track img{max-height:64px;max-width:150px;object-fit:contain;filter:grayscale(1) opacity(.7);transition:filter .3s}
+.px-track span:hover img{filter:none}
+.px-track b{font:800 20px/1 var(--f-marque);color:var(--marine);opacity:.6;white-space:nowrap}
+@keyframes pxMarq{to{transform:translateX(-50%)}}
+/* En-têtes de section */
+.px-sec{margin-top:clamp(56px,8vw,96px)}
+.px-sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.px-h2{margin:10px 0 0;font:900 clamp(30px,4.4vw,52px)/1.08 var(--f-marque);color:var(--marine);letter-spacing:-.01em}
+.px-h2{display:block}.px-h2::before,.px .px-way h3::before{display:none}
+.px-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 26px}
+.px-top{font-size:clamp(36px,5.6vw,68px)}
+.px-why-h{margin-top:12px;display:block}.px-why-h::before{display:none}
+.px-why-t{margin:14px 0 0;font:800 clamp(20px,2.4vw,28px)/1.25 var(--f-marque);color:#fff}
+.px-lead{margin:10px 0 0;max-width:60ch;color:var(--mute,#5a5a7a);font-size:16px;line-height:1.6}
+/* Cartes partenaires : relief au survol */
+.px-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.px-grid .pcard{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.px-grid .pcard:hover,.px-grid .pcard:focus-visible{transform:translateY(-6px);box-shadow:0 22px 44px -18px rgba(2,2,89,.35);border-color:rgba(235,192,0,.7)}
+.px-grid .pcard:hover .pcard-more{color:var(--bleu)}
+/* Pourquoi nous soutenir : bloc bleu nuit */
+.px-why{margin:clamp(56px,8vw,96px) calc(50% - 50vw) 0;background:linear-gradient(170deg,#00008E 10%,#020259 80%);color:#fff;position:relative;overflow:hidden}
+.px-why::before{content:"";position:absolute;left:-180px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(235,192,0,.2),transparent 65%)}
+.px-why-in{position:relative;width:min(1140px,90vw);margin:0 auto;padding:clamp(60px,8vw,110px) 0}
+.px-why .px-h2{color:#fff}
+.px-why .px-lead{color:rgba(255,255,255,.78)}
+.px-nums{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.px-nums li{padding:20px 22px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.px-nums b{display:block;font:900 clamp(34px,4vw,48px)/1 var(--f-marque);color:var(--or)}
+.px-nums span{display:block;margin-top:8px;font-size:14px;color:rgba(255,255,255,.78)}
+.px-ben{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.px-ben li{padding:24px;border-radius:22px;background:#fff;color:var(--marine);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.px-ben li:hover{transform:translateY(-4px)}
+.px-ben i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--or);color:var(--marine);margin-bottom:14px}
+.px-ben h3{margin:0;font:800 19px/1.25 var(--f-marque)}
+.px-ben p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:#4a4a6a}
+/* Trois façons de soutenir */
+.px-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.px-way{position:relative;display:flex;flex-direction:column;padding:28px;border-radius:26px;background:#fff;border:1px solid rgba(2,2,89,.1);overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.px-way:hover{transform:translateY(-6px);box-shadow:0 26px 50px -22px rgba(2,2,89,.4)}
+.px-way.hl{background:linear-gradient(160deg,#00008E,#020259);color:#fff;border-color:transparent}
+.px-way .px-n{font:900 64px/1 var(--f-marque);color:rgba(2,2,89,.08);position:absolute;right:18px;top:10px}
+.px-way.hl .px-n{color:rgba(255,255,255,.1)}
+.px-way h3{margin:0;font:800 22px/1.2 var(--f-marque);color:inherit}
+.px-way.hl h3{color:#fff}
+.px-way p{margin:10px 0 22px;font-size:15px;line-height:1.55;color:#4a4a6a;flex:1}
+.px-way.hl p{color:rgba(255,255,255,.8)}
+.px-way .btn{align-self:flex-start}
+/* Héritage : appel final plein écran */
+.hi2 .jn,.px .jn{margin-top:clamp(56px,8vw,96px)}
+.hx-hero .px-h1{font-size:clamp(48px,8.5vw,112px)}
+@media(max-width:640px){
+  .px-hero,.hx-hero{border-radius:22px;min-height:72svh}
+  .px-track{gap:40px}.px-track img{max-height:48px;max-width:110px}.px-track span{height:48px}
+  .px-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .px-nums{grid-template-columns:repeat(3,1fr);gap:8px}.px-nums li{padding:14px 12px;border-radius:16px}.px-nums b{font-size:26px}.px-nums span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.px-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.px-track [aria-hidden]{display:none}.px-hero::before,.hx-hero::before{animation:none}.px-hero-bg img,.hx-hero-bg img{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2937,10 +3020,10 @@ function render(keep,instantThumb){
   const cur0=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeu":route;
   const cur=!adh&&cur0==="conferences"?"activites":cur0;
   /* Menu ordinateur : 5 entrées, dont 2 groupes qui ouvrent un sous-menu */
-  const gcur=navGroupOf(cur)||cur;
-  const NG=navGroups();
+  const gcur=adh?(navGroupOf(cur)||cur):cur;
+  const NG=adh?navGroups():{};
   const nav=[["accueil",t("home")],["activites",t("activities")],
-    ...(adh?[["conferences",t("cf_nav")]]:[["partenaires",t("partners")],["histoire",t("hist_nav")]]),
+    ...(adh?[["conferences",t("cf_nav")]]:[["partenaires",t("partners")],["histoire",t("hist_nav")],["bureau",t("bureau")]]),
     ...Object.keys(NG).map(g=>[g,t(NG[g].l)+" \u25BE",null,`navMenu('${g}',this)`])];
   tabsBuild("dnav",nav,gcur,{pill:"nav-pill",ink:true,hover:true,label:lang==="fr"?"Menu principal":"Main menu"});
   navMenuSync();
@@ -3758,7 +3841,7 @@ let FX_RAF=0;
 function fxScroll(){
   if(FX_RAF)return;
   FX_RAF=requestAnimationFrame(function step(){
-    FX_RAF=0;if(route!=="accueil")return;
+    FX_RAF=0;if(route!=="accueil"&&route!=="partenaires"&&route!=="histoire")return;
     const calm=reduceMotionGlobe(),vh=innerHeight;let moving=false;
     FX_SEL.forEach(([sel,inner])=>{
       const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
@@ -8217,6 +8300,137 @@ function hiOnScroll(){
 }
 window.addEventListener("scroll",hiOnScroll,{passive:true});
 window.addEventListener("resize",hiOnScroll,{passive:true});
+/* ===== Partenaires et Héritage, nouvelle version : en-tête immersif, logos qui défilent, raisons de soutenir, appel final ===== */
+Object.assign(I18N.fr,{
+ px_kick:"Ils nous font confiance",px_t:"Grandir <em>ensemble</em>",px_sub:"Institutions, maisons d'édition, associations et entreprises : nos partenaires accompagnent 200 étudiants engagés dans la diplomatie, à Paris et partout en Europe.",
+ px_become:"Devenir partenaire",px_give:"Faire un don",px_add:"Ajouter un partenaire",
+ px_list_k:"Nos partenaires",px_list_t:"Ceux qui font avancer SOMUN",
+ px_why_k:"Pourquoi nous soutenir",px_why_t:"Un investissement dans les diplomates de demain",px_why_l:"Soutenir SOMUN, c'est donner à des étudiants les moyens de représenter la Sorbonne dans les plus grandes conférences, et associer votre nom à un projet exigeant, international et utile.",
+ px_b1:"Visibilité",px_b1t:"Votre logo sur notre site, nos réseaux, nos supports de conférence et auprès d'un public étudiant très qualifié.",
+ px_b2:"Talents",px_b2t:"Rencontrez des étudiants en droit, science politique et relations internationales, à l'aise à l'oral et en anglais.",
+ px_b3:"Engagement",px_b3t:"Un partenariat concret pour l'éducation, le débat et la coopération internationale, qui a du sens pour vos équipes.",
+ px_ways_k:"Agir maintenant",px_ways_t:"Trois façons de nous soutenir",
+ px_w1:"Devenir partenaire",px_w1t:"Recevez notre plaquette et construisons ensemble un partenariat sur mesure.",px_w1b:"Nous écrire",
+ px_w2:"Faire un don",px_w2t:"Chaque don aide un étudiant à partir en conférence internationale. Paiement sécurisé sur HelloAsso.",px_w2b:"Donner sur HelloAsso",
+ px_w3:"Adhérer",px_w3t:"Étudiant ? Rejoins l'association : trainings, conférences, réseau. Tout commence ici.",px_w3b:"Adhérer à SOMUN",
+ px_w3m:"Faire connaître SOMUN",px_w3mt:"Déjà adhérent ? Parle de nous autour de toi et à ton entreprise : c'est ainsi que naissent nos meilleurs partenariats.",px_w3mb:"Partager le site",
+ hx_kick:"Depuis {y}",hx_sub:"Des premières simulations à la scène internationale : l'histoire de SOMUN, écrite année après année par ses membres.",
+ hx_seasons:"années racontées",hx_go:"Parcourir l'histoire",
+ hx_jn_k:"Année {s}",hx_jn_t:"Le prochain chapitre, c'est toi.",hx_jn_tx:"Chaque année, de nouveaux membres écrivent la suite. Rejoins-les, ou aide-nous à aller plus loin.",hx_support:"Soutenir SOMUN",hx_jn_tx_m:"Tu fais partie de cette histoire. Aide-nous à l'écrire encore plus grande en faisant connaître SOMUN.",
+ px_copied:"Lien copié."
+});
+Object.assign(I18N.en,{
+ px_kick:"They trust us",px_t:"Growing <em>together</em>",px_sub:"Institutions, publishers, associations and companies: our partners support 200 students committed to diplomacy, in Paris and across Europe.",
+ px_become:"Become a partner",px_give:"Make a donation",px_add:"Add a partner",
+ px_list_k:"Our partners",px_list_t:"The people who move SOMUN forward",
+ px_why_k:"Why support us",px_why_t:"An investment in tomorrow's diplomats",px_why_l:"Supporting SOMUN gives students the means to represent the Sorbonne at major conferences, and links your name to a demanding, international and meaningful project.",
+ px_b1:"Visibility",px_b1t:"Your logo on our website, social media and conference materials, in front of a highly qualified student audience.",
+ px_b2:"Talent",px_b2t:"Meet law, political science and international relations students who are confident speakers in English.",
+ px_b3:"Impact",px_b3t:"A concrete partnership for education, debate and international cooperation that means something to your teams.",
+ px_ways_k:"Act now",px_ways_t:"Three ways to support us",
+ px_w1:"Become a partner",px_w1t:"Get our partnership deck and let's build a tailored partnership together.",px_w1b:"Write to us",
+ px_w2:"Make a donation",px_w2t:"Every donation helps a student attend an international conference. Secure payment on HelloAsso.",px_w2b:"Donate on HelloAsso",
+ px_w3:"Join",px_w3t:"Student? Join the association: trainings, conferences, network. It all starts here.",px_w3b:"Join SOMUN",
+ px_w3m:"Spread the word",px_w3mt:"Already a member? Tell people and your company about us: that's how our best partnerships begin.",px_w3mb:"Share the website",
+ hx_kick:"Since {y}",hx_sub:"From our first simulations to the international stage: the story of SOMUN, written year after year by its members.",
+ hx_seasons:"years told",hx_go:"Explore our story",
+ hx_jn_k:"Year {s}",hx_jn_t:"The next chapter is you.",hx_jn_tx:"Every year, new members write what comes next. Join them, or help us go further.",hx_support:"Support SOMUN",hx_jn_tx_m:"You are part of this story. Help us make it even bigger by spreading the word about SOMUN.",
+ px_copied:"Link copied."
+});
+Object.assign(AGI,{
+ px_eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ px_users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/>',
+ px_heart:'<path d="M12 20s-7.5-4.6-9.3-9.3C1.5 7.4 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.3 0 5.5 2.9 4.3 6.2C19.5 15.4 12 20 12 20z"/>'
+});
+/* Lien de don : réglage site_settings « don_url », sinon la page HelloAsso de l'association */
+const DON_URL="https://www.helloasso.com/associations/sorbonne-model-united-nations-somun/formulaires/1";
+const donUrl=()=>safeUrl(cfg("don_url"))||DON_URL;
+const pxScroll=id=>`href="#${id}" onclick="event.preventDefault();const el=document.getElementById('${id}');if(el)el.scrollIntoView({behavior:reduceMotionGlobe()?'auto':'smooth',block:'start'})"`;
+function pxHeroBg(urls){
+  const u=urls.filter(Boolean).slice(0,5);if(!u.length)return "";
+  return `<div class="px-hero-bg" aria-hidden="true">${u.map((x,i)=>`<img src="${esc(x)}" alt=""${i?' loading="lazy"':""} class="${i?"":"on"}">`).join("")}</div>`;
+}
+function pxShare(){
+  const url="https://somun.fr/";
+  if(navigator.share)navigator.share({title:"SOMUN",url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast(t("px_copied")));
+}
+function vPartenaires(){
+  if(D.loading)return loadingBox();
+  const contact=cfg("contact_email")||DEFAULT_CONTACT,edit=canEditPartners(),don=donUrl(),member=isAdhNow();
+  const mail=contact?`mailto:${esc(contact)}?subject=${encodeURIComponent("Partenariat SOMUN")}`:"";
+  const list=[...D.partners].sort((a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0)||String(a.name||"").localeCompare(String(b.name||""),"fr",{sensitivity:"base"}));
+  const head=`<div class="px-head"><div><p class="h2-kick dark"><span></span>${t("px_kick")}</p><h1 class="px-h2 px-top">${t("px_list_t")}</h1><p class="px-lead">${esc(t("px_sub"))}</p>${pbgTools("partenaires")}</div>
+    ${edit?`<button class="btn" onclick="editPartner()">+ ${t("px_add")}</button>`:""}</div>`;
+  const chip=p=>{const logo=safeAsset(p.logo_url);return `<span title="${esc(p.name)}">${logo?`<img src="${esc(logo)}" alt="${esc(p.name)}" loading="lazy">`:`<b>${esc(p.name)}</b>`}</span>`};
+  const marq=list.length>=2?`<div class="px-marq" aria-label="${esc(t("px_list_k"))}"><div class="px-track" style="--pxd:${Math.max(18,list.length*7)}s">${list.map(chip).join("")}${list.map(chip).join("").replace(/<span /g,'<span aria-hidden="true" ')}${list.length<5?(list.map(chip).join("")+list.map(chip).join("")).replace(/<span (?!aria)/g,'<span aria-hidden="true" '):""}</div></div>`:"";
+  const grid=list.length?`<div class="px-grid partners">${list.map(p=>{
+    const logo=safeAsset(p.logo_url);
+    return `<button type="button" class="pcard reveal" onclick="openPartner(${idArg(p.id)})" aria-label="${esc(p.name)}">
+      <span class="pcard-logo">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" decoding="sync" onerror="this.parentNode.innerHTML='<span class=&quot;pcard-init&quot;>${partnerInit(p)}</span>'">`:`<span class="pcard-init">${partnerInit(p)}</span>`}</span>
+      <span class="pcard-name">${esc(protectProperNames(p.name))}</span>
+      <span class="pcard-more">${t("p_more")} →</span>
+    </button>`;}).join("")}</div>`:`<div class="card empty">${t("part_empty")}</div>`;
+  const nums=hsList().filter(x=>x&&String(x.v||"").trim()).map(x=>{const m=hsNum(x.v);return `<li><b class="hs-v"${m?` data-n="${esc(m[2])}" data-pre="${esc(m[1])}" data-suf="${esc(m[3])}"`:""}>${esc(lang==="en"?String(x.v).replace(/ à /," to "):x.v)}</b><span>${esc(T(x.l))}</span></li>`}).join("");
+  const ben=[["px_eye","px_b1"],["px_users","px_b2"],["px_heart","px_b3"]].map(([i,k])=>`<li class="reveal"><i>${agIco(i,22,2)}</i><h3>${t(k)}</h3><p>${esc(t(k+"t"))}</p></li>`).join("");
+  const why=`<section class="px-why"><div class="px-why-in">
+    <p class="h2-kick"><span></span>${t("px_why_k")}</p><h2 class="px-h1 px-why-h">${t("px_t")}</h2><p class="px-why-t">${t("px_why_t")}</p><p class="px-lead">${esc(t("px_why_l"))}</p>
+    <div class="px-acts"><a class="btn gold" ${pxScroll("px-ways")}>${t("px_become")}</a>${don?`<a class="btn ghost-dark" href="${esc(don)}" target="_blank" rel="noopener noreferrer">${t("px_give")} ↗</a>`:""}</div>
+    ${nums?`<ul class="px-nums">${nums}</ul>`:""}<ul class="px-ben">${ben}</ul></div></section>`;
+  const w3=member
+    ?`<div class="px-way reveal"><span class="px-n" aria-hidden="true">03</span><h3>${t("px_w3m")}</h3><p>${esc(t("px_w3mt"))}</p><button class="btn ghost" onclick="pxShare()">${t("px_w3mb")}</button></div>`
+    :`<div class="px-way reveal"><span class="px-n" aria-hidden="true">03</span><h3>${t("px_w3")}</h3><p>${esc(t("px_w3t"))}</p><button class="btn gold" onclick="go('adherer')">${t("px_w3b")}</button></div>`;
+  const ways=`<section class="px-sec" id="px-ways"><div class="px-sec-h"><div><p class="h2-kick dark"><span></span>${t("px_ways_k")}</p><h2 class="px-h2">${t("px_ways_t")}</h2></div></div>
+    <div class="px-ways">
+     <div class="px-way hl reveal"><span class="px-n" aria-hidden="true">01</span><h3>${t("px_w1")}</h3><p>${esc(t("px_w1t"))}</p>${mail?`<a class="btn gold" href="${mail}">${t("px_w1b")}</a>`:""}</div>
+     ${don?`<div class="px-way reveal"><span class="px-n" aria-hidden="true">02</span><h3>${t("px_w2")}</h3><p>${esc(t("px_w2t"))}</p><a class="btn" href="${esc(don)}" target="_blank" rel="noopener noreferrer">${t("px_w2b")} ↗</a></div>`:""}
+     ${w3}
+    </div></section>`;
+  return `<div class="v3 v3-page px">${head}${grid}${why}${ways}</div>`;
+}
+/* Héritage : en-tête avec les photos des chapitres en fondu, frise inchangée, appel final */
+function vHistoire(){
+  if(D.loading)return loadingBox();
+  const can=canEditHistory()&&!XT.histMissing,list=hiSorted();
+  const years=list.map(c=>Number((String(c.period||"").match(/\d{4}/)||[0])[0])).filter(Boolean);
+  const y0=years.length?Math.min(...years):2021;
+  const photos=[];list.forEach(c=>{const p=hiPhotos(c);if(p[0])photos.push(p[0])});
+  const tools=can&&list.length?`<div class="px-staff"><button class="btn ghost-dark sm" onclick="hiEdit()">+ ${t("hist_add")}</button></div>`:"";
+  const stats=`<ul class="hx-stats"><li><b class="hs-v" data-n="${list.length}" data-pre="" data-suf="">${list.length}</b><span>${t("hx_seasons")}</span></li>${hsList().filter(x=>x&&String(x.v||"").trim()).slice(0,2).map(x=>{const m=hsNum(x.v);return `<li><b class="hs-v"${m?` data-n="${esc(m[2])}" data-pre="${esc(m[1])}" data-suf="${esc(m[3])}"`:""}>${esc(lang==="en"?String(x.v).replace(/ à /," to "):x.v)}</b><span>${esc(T(x.l))}</span></li>`}).join("")}</ul>`;
+  const hero=`<section class="hx-hero">${pxHeroBg(photos).replace("px-hero-bg","hx-hero-bg")}<div class="hx-hero-in">
+    <p class="h2-kick"><span></span>${esc(t("hx_kick",{y:y0}))}</p>
+    <h1 class="px-h1">${t("hist_nav")}</h1>
+    <p class="px-sub">${esc(t("hx_sub"))}</p>
+    ${list.length?stats:""}
+    ${list.length?`<div class="px-acts"><a class="btn gold" ${pxScroll("hx-start")}>${t("hx_go")}</a></div>`:""}${tools}
+  </div></section>`;
+  const warn=XT.histMissing&&canEditHistory()?`<div class="cf-warn">${t("hist_missing")}</div>`:"";
+  const rail=list.length>1?`<nav class="hi-rail" aria-label="${esc(t("hist_rail"))}">${list.map(c=>`<a href="#hi-c-${sid(c.id)}" data-hi="${esc(sid(c.id))}" onclick="event.preventDefault();hiJump('${esc(sid(c.id))}')">${esc(hiShort(c.period))}</a>`).join("")}</nav>`:"";
+  let n=0;
+  const body=list.length?`<div id="hx-start" style="scroll-margin-top:90px"></div>${rail}<ol class="hi-tl">${list.map(c=>hiChapter(c,can,hiPhotos(c).length===1&&(n++%2===1))).join("")}</ol>`
+    :(XT.histMissing&&canEditHistory()?"":`<div class="tile hi-empty"><p>${t(can?"hist_none_edit":"hist_none")}</p>${can?`<button class="btn" onclick="hiEdit()">+ ${t("hist_add")}</button>`:""}</div>`);
+  const member=isAdhNow(),season=typeof agSeason==="function"?agSeason():"";
+  const jn=`<section class="jn" aria-labelledby="hx-jn-h"><div class="jn-in">
+    <p class="h2-kick"><span></span>${esc(t("hx_jn_k",{s:season}))}</p>
+    <h2 class="jn-h" id="hx-jn-h">${t("hx_jn_t")}</h2>
+    <p class="jn-tx">${esc(t(member?"hx_jn_tx_m":"hx_jn_tx"))}</p>
+    <div class="jn-acts">${member?`<button class="btn gold" onclick="pxShare()">${t("px_w3mb")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button>`}<button class="btn ghost-dark" onclick="go('partenaires')">${t("hx_support")}</button></div>
+  </div></section>`;
+  return `<div class="v3 v3-page hi-page hi2">${hero}${warn}${body}${jn}</div>`;
+}
+/* Photos de l'en-tête en fondu enchaîné, chiffres qui défilent, sections qui glissent */
+let PX_T=0;
+function pxAfter(){
+  clearInterval(PX_T);PX_T=0;
+  if(route!=="partenaires"&&route!=="histoire")return;
+  hsCount();fxScroll();
+  const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
+  if(imgs.length<2||reduceMotionGlobe())return;
+  let i=0;PX_T=setInterval(()=>{if(!imgs[0].isConnected){clearInterval(PX_T);return}imgs[i].classList.remove("on");i=(i+1)%imgs.length;imgs[i].classList.add("on")},5200);
+}
+{const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
+FX_SEL.push([".hi2>.jn",".jn-in"]);
+
 
 /* Accueil : la vidéo descend et s'efface au défilement (variable --hs, de 0 à 1) */
 let H2_RAF=0,H2_CUR=0;
@@ -8351,7 +8565,7 @@ Object.assign(TABICON,{
    Héritage et Partenaires, et les conférences sont rangées dans l'Agenda. */
 const isAdh=()=>hasPaid()||isStaff()||Object.values(D.myPoleRoles||{}).includes("lead");
 const ADH_ONLY=["ressources","jeu","quiz","diplomatie"];
-const NAV_PUB={grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"],["pole","👥","poles"]]}};
+const NAV_PUB={grp_asso:{l:"nav_asso",items:[["bureau","👔","bureau"]]}};
 const navGroups=()=>isAdh()?NAV_GROUPS:NAV_PUB;
 function vLocked(){
   return `<div class="v3 v3-page lock-page"><div class="card lock-card reveal">
