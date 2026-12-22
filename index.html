@@ -3257,15 +3257,15 @@ function openSheet(html,extraClass=""){
 }
 /* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
    puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout.
-   Rythme : texte et signature tiennent en 1 s, quelle que soit la longueur. */
+   Rythme : texte et signature tiennent en 2 s environ, quelle que soit la longueur. */
 let WRITE_RUN=0;
 function sheetWrite(sh){
   const run=++WRITE_RUN,body=sh.querySelector(".bio-modal .bio-text,.p-text");
   if(!body||reduceMotionGlobe())return;
-  let at=0;const parts=[];
+  let at=80;const parts=[];
   [sh.querySelector("h3"),body].forEach(el=>{
     const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
-    const len=n.data.length,ms=el===body?Math.min(370,Math.max(230,len*3)):Math.min(80,len*7),per=ms/len,box=document.createElement("span");
+    const len=n.data.length,ms=el===body?Math.min(900,Math.max(380,len*4)):Math.min(160,len*12),per=ms/len,box=document.createElement("span");
     let c=0;
     n.data.split(/(\s+)/).forEach(w=>{
       if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
@@ -3276,7 +3276,7 @@ function sheetWrite(sh){
   const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+90);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
@@ -3345,10 +3345,10 @@ function sigWrite(img,alive,done){
     const ink=document.createElement("canvas");ink.width=W;ink.height=H;const m=ink.getContext("2d");m.lineCap=m.lineJoin="round";
     /* rythme de la main : on ralentit dans les virages, et le stylo prend le temps d'aller d'un trait à l'autre */
     const flat=[],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-    S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1],w=p[i+1],l=flat[flat.length-1];let c=l?Math.min(60,14+far(v,l[0])*.25):0;
-      if(u){c=far(v,u);if(rec&&w){const a=c*far(w,v)||1;c*=1+.9*(1-((v[0]-u[0])*(w[0]-v[0])+(v[1]-u[1])*(w[1]-v[1]))/a)}}
+    S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1],l=flat[flat.length-1];let c=l?Math.min(60,14+far(v,l[0])*.25):0;
+      if(u){c=far(v,u);const k=rec?1:6,b=p[i-k],w=p[i+k];if(b&&w){const a=far(v,b)*far(w,v)||1;c*=1+.9*(1-((v[0]-b[0])*(w[0]-v[0])+(v[1]-b[1])*(w[1]-v[1]))/a)}}
       flat.push([v,u||null,(l?l[2]:0)+c])}));
-    const len=flat[flat.length-1][2],ms=380;let n=0,t0=0;
+    const len=flat[flat.length-1][2],ms=Math.min(900,Math.max(650,len*.6));let n=0,t0=0;
     const step=now=>{
       if(!alive())return done();if(!t0)t0=now;
       const x=Math.min(1,(now-t0)/ms),to=len*(x<.5?x*(.75+.5*x):1-(1-x)*(.75+.5*(1-x)));
