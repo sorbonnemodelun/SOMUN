@@ -225,6 +225,10 @@ a{color:var(--bleu);transition:color .2s var(--ease)}
 .bio-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,0) 44%,rgba(2,2,89,.22) 72%,rgba(255,255,255,.92) 96%,#ffffff 100%);pointer-events:none}
 .bio-body{position:relative;padding:0 22px 24px;margin-top:-18px}
 .bio-text{position:relative;text-align:left;background:rgba(242,243,250,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-left:4px solid var(--bleu);border-radius:16px;padding:15px 16px;margin:14px 0;white-space:pre-line;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.w-off{opacity:0}
+.w-pen{display:inline;border-left:2px solid var(--or);margin:0 -1px;opacity:0;box-shadow:0 0 9px 1px rgba(235,192,0,.75)}.w-pen.on{opacity:1}
+.bio-sign.w-sign{-webkit-clip-path:inset(-20% 100% -20% 0);clip-path:inset(-20% 100% -20% 0);transition:-webkit-clip-path 1.3s cubic-bezier(.45,0,.3,1),clip-path 1.3s cubic-bezier(.45,0,.3,1)}
+.bio-sign.w-sign.on{-webkit-clip-path:inset(-20% -5% -20% 0);clip-path:inset(-20% -5% -20% 0)}
 .bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .bio-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bio-socials{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;text-align:right}
@@ -3249,8 +3253,40 @@ function openSheet(html,extraClass=""){
   if(typeof upEnhance==="function")upEnhance(sh);
   $("#sheetbg").classList.add("open");
   document.body.style.overflow="hidden";
+  sheetWrite(sh);
+}
+/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent à l'ouverture, une plume dorée au bout ; la signature se trace à la fin.
+   Le texte encore à venir occupe déjà sa place (invisible) : rien ne bouge pendant l'écriture. Un toucher sur le texte l'affiche en entier. */
+let WRITE_RUN=0;
+function sheetWrite(sh){
+  const run=++WRITE_RUN,body=sh.querySelector(".bio-modal .bio-text,.p-text");
+  if(!body||reduceMotionGlobe())return;
+  const parts=[sh.querySelector("h3"),body].map(el=>{
+    const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return null;
+    const full=n.data,ch=Array.from(full),on=document.createElement("span"),pen=document.createElement("i"),off=document.createElement("span");
+    pen.className="w-pen";pen.setAttribute("aria-hidden","true");off.className="w-off";off.textContent=full;
+    n.replaceWith(on,pen,off);
+    return {el,on,pen,off,ch,full,ms:el===body?Math.min(5200,Math.max(900,ch.length*11)):Math.min(750,ch.length*38)};
+  }).filter(Boolean);
+  const sign=body.querySelector(".bio-sign");if(sign)sign.classList.add("w-sign");
+  const done=x=>{if(x.on.isConnected){x.on.replaceWith(document.createTextNode(x.full));x.pen.remove();x.off.remove()}};
+  const finish=()=>{parts.forEach(done);if(sign)sign.classList.add("on");body.removeEventListener("click",skip)};
+  const skip=()=>{if(run===WRITE_RUN)WRITE_RUN++;finish()};
+  body.addEventListener("click",skip);
+  let i=0,t0=0;
+  const step=now=>{
+    if(run!==WRITE_RUN||!body.isConnected)return;
+    const x=parts[i];if(!x)return finish();
+    if(!t0){t0=now;x.pen.classList.add("on")}
+    const k=Math.min(1,(now-t0)/x.ms),n=Math.round(x.ch.length*k);
+    x.on.textContent=x.ch.slice(0,n).join("");x.off.textContent=x.ch.slice(n).join("");
+    if(k===1){done(x);i++;t0=0}
+    requestAnimationFrame(step);
+  };
+  setTimeout(()=>requestAnimationFrame(step),260);
 }
 function closeSheet(){
+  WRITE_RUN++;
   $("#sheetbg").classList.remove("open");
   $("#sheet").className="sheet";
   taskModalId=null;
