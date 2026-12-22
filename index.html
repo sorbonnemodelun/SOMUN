@@ -225,6 +225,10 @@ a{color:var(--bleu);transition:color .2s var(--ease)}
 .bio-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,0) 44%,rgba(2,2,89,.22) 72%,rgba(255,255,255,.92) 96%,#ffffff 100%);pointer-events:none}
 .bio-body{position:relative;padding:0 22px 24px;margin-top:-18px}
 .bio-text{position:relative;text-align:left;background:rgba(242,243,250,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-left:4px solid var(--bleu);border-radius:16px;padding:15px 16px;margin:14px 0;white-space:pre-line;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.w-ink{-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;animation:wInk .3s linear both}
+@keyframes wInk{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.bio-sign{position:relative}.bio-sign.w-wait img{opacity:0}
+.bio-sign canvas{position:absolute;mix-blend-mode:multiply;transform:rotate(-2deg);transform-origin:right bottom}
 .bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .bio-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bio-socials{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;text-align:right}
@@ -3249,8 +3253,112 @@ function openSheet(html,extraClass=""){
   if(typeof upEnhance==="function")upEnhance(sh);
   $("#sheetbg").classList.add("open");
   document.body.style.overflow="hidden";
+  sheetWrite(sh);
+}
+/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
+   puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout. */
+let WRITE_RUN=0;
+function sheetWrite(sh){
+  const run=++WRITE_RUN,body=sh.querySelector(".bio-modal .bio-text,.p-text");
+  if(!body||reduceMotionGlobe())return;
+  let at=280;const parts=[];
+  [sh.querySelector("h3"),body].forEach(el=>{
+    const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
+    const len=n.data.length,ms=el===body?Math.min(6800,Math.max(1100,len*14)):Math.min(700,len*42),per=ms/len,box=document.createElement("span");
+    let c=0;
+    n.data.split(/(\s+)/).forEach(w=>{
+      if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
+      else if(w)box.append(w);
+      c+=w.length});
+    parts.push([box,n]);n.replaceWith(box);at+=ms;
+  });
+  const img=body.querySelector(".bio-sign img");let stop=img?sigHide(img):null,ended=false;
+  const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
+    if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+260);
+  body.addEventListener("click",onSkip);
+}
+function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
+/* Retrouve le geste : amincit l'encre jusqu'à une ligne, puis la suit comme un stylo (tout droit aux croisements, levé seulement quand le trait s'arrête).
+   Renvoie une liste de traits, chacun une suite de [x, y, demi-épaisseur]. */
+function sigStrokes(px,W,H){
+  const N=W*H,on=new Uint8Array(N);let any=0;
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(px[(y*W+x)*4+3]>70){on[y*W+x]=1;any++}
+  if(!any||any>N*.4)return [];
+  /* épaisseur : distance au bord */
+  const D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=on[i]?1e3:0;
+  for(let i=W+1;i<N-W-1;i++)if(on[i])D[i]=Math.min(D[i],D[i-1]+1,D[i-W]+1,D[i-W-1]+1.41,D[i-W+1]+1.41);
+  for(let i=N-W-2;i>W;i--)if(on[i])D[i]=Math.min(D[i],D[i+1]+1,D[i+W]+1,D[i+W+1]+1.41,D[i+W-1]+1.41);
+  /* amincissement (Zhang-Suen) */
+  const O=[-W,-W+1,1,W+1,W,W-1,-1,-W-1];let live=[];for(let i=0;i<N;i++)if(on[i])live.push(i);
+  for(let ch=true;ch;){ch=false;for(let ps=0;ps<2;ps++){const del=[];
+    for(const i of live){let b=0,a=0;for(let k=0;k<8;k++){const v=on[i+O[k]];b+=v;if(!v&&on[i+O[(k+1)%8]])a++}
+      if(b<2||b>6||a!==1)continue;const n=on[i-W],e=on[i+1],s=on[i+W],w=on[i-1];
+      if(ps?(n&&e&&w)||(n&&s&&w):(n&&e&&s)||(e&&s&&w))continue;del.push(i)}
+    if(del.length){ch=true;del.forEach(i=>on[i]=0);live=live.filter(i=>on[i])}}}
+  /* graphe : les croisements sont des nœuds, les morceaux de ligne entre eux des arêtes */
+  const X=i=>i%W,Y=i=>(i/W)|0,nb=i=>O.map(o=>i+o).filter(j=>on[j]),node=new Int32Array(N).fill(-1);let nn=0;
+  const isN=i=>{const v=O.map(o=>on[i+o]);let t=0;for(let k=0;k<8;k++)if(!v[k]&&v[(k+1)%8])t++;return t!==2};
+  const seed=live.filter(isN);
+  for(const i of seed){if(node[i]>=0)continue;const q=[i];node[i]=nn;while(q.length)for(const j of nb(q.pop()))if(node[j]<0&&isN(j)){node[j]=nn;q.push(j)}nn++}
+  const seen=new Uint8Array(N);let E=[];
+  const walk=(from,i)=>{const pts=[from,i];seen[i]=1;let c=i;for(;;){const n=nb(c).filter(j=>!pts.slice(-3).includes(j)&&(node[j]>=0?pts.length>2||j!==from&&node[j]!==node[from]:!seen[j]));
+    if(!n.length)return [pts,node[c]];const e=n.find(j=>node[j]>=0);if(e!=null){pts.push(e);return [pts,node[e]]}
+    c=n.sort((u,v)=>Math.hypot(X(u)-X(c),Y(u)-Y(c))-Math.hypot(X(v)-X(c),Y(v)-Y(c)))[0];seen[c]=1;pts.push(c)}};
+  for(const i of live)if(node[i]>=0)for(const j of nb(i))if(node[j]<0&&!seen[j]){const [pts,e]=walk(i,j);E.push({p:pts,a:node[i],b:e<0?nn++:e})}
+  for(const i of live)if(node[i]<0&&!seen[i]){const [pts]=walk(i,i);E.push({p:pts.slice(1),a:nn,b:nn++})}
+  /* un croisement un peu en biais donne deux nœuds voisins : on les fusionne */
+  const up=[...Array(nn).keys()],root=i=>{while(up[i]!==i)i=up[i];return i},cnt={};
+  E.forEach(e=>{cnt[e.a]=(cnt[e.a]||0)+1;cnt[e.b]=(cnt[e.b]||0)+1});
+  E=E.filter(e=>{const t=Math.max(7,D[e.p[0]]+D[e.p[e.p.length-1]]+3);if(e.p.length>t)return true;
+    if(cnt[e.a]>1&&cnt[e.b]>1){up[root(e.a)]=root(e.b);return false}return cnt[e.a]<2&&cnt[e.b]<2});
+  /* à chaque nœud, relier les deux branches qui se prolongent le mieux */
+  const at={};E.forEach((e,k)=>{e.n=[null,null];[e.a,e.b].forEach((n,z)=>{const q=z?e.p[Math.max(0,e.p.length-16)]:e.p[Math.min(e.p.length-1,15)],o=z?e.p[Math.max(0,e.p.length-3)]:e.p[Math.min(e.p.length-1,2)],dx=X(q)-X(o),dy=Y(q)-Y(o),l=Math.hypot(dx,dy)||1;(at[root(n)]=at[root(n)]||[]).push({k,z,dx:dx/l,dy:dy/l})})});
+  Object.values(at).forEach(L=>{const P=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)P.push([L[i].dx*L[j].dx+L[i].dy*L[j].dy,L[i],L[j]]);
+    P.sort((u,v)=>u[0]-v[0]).forEach(([c,u,v])=>{if(u.o||v.o||(c>-.35&&L.length>2))return;u.o=v.o=1;E[u.k].n[u.z]=[v.k,v.z];E[v.k].n[v.z]=[u.k,u.z]})});
+  /* gestes complets, dans l'ordre : le plus à gauche, puis toujours le plus proche */
+  const used=new Set(),chain=(k,z)=>{const r=[];while(k!=null&&!used.has(k)){used.add(k);r.push(...(z?[...E[k].p].reverse():E[k].p));const n=E[k].n[z?0:1];if(!n)break;[k,z]=n}return r},all=[];
+  E.forEach((e,k)=>[0,1].forEach(z=>{if(!used.has(k)&&!e.n[z])all.push(chain(k,z))}));
+  E.forEach((e,k)=>{if(!used.has(k))all.push(chain(k,0))});
+  const out=[];let c=null;
+  while(all.length){let bi=0,bz=0,bs=1e9;all.forEach((q,i)=>[q[0],q[q.length-1]].forEach((e,z)=>{const v=c==null?X(e)+Y(e)*.35-Math.min(60,q.length*.2):Math.hypot(X(e)-X(c),Y(e)-Y(c));if(v<bs){bs=v;bi=i;bz=z}}));
+    const q=all.splice(bi,1)[0];if(bz)q.reverse();c=q[q.length-1];out.push(q.map(i=>[X(i)+.5,Y(i)+.5,D[i]]))}
+  return out;
+}
+function sigWrite(img,alive,done){
+  const start=()=>{
+    if(!alive())return;
+    let g,src,S,W,H;
+    try{
+      const k=Math.min(1,560/img.naturalWidth);W=Math.round(img.naturalWidth*k)+8;H=Math.round(img.naturalHeight*k)+8;
+      src=document.createElement("canvas");src.width=W;src.height=H;const q=src.getContext("2d",{willReadFrequently:true});q.drawImage(img,4,4,W-8,H-8);
+      S=sigStrokes(q.getImageData(0,0,W,H).data,W,H);if(!S.length)return done();
+      const c=document.createElement("canvas");c.width=W;c.height=H;c.setAttribute("aria-hidden","true");
+      const rx=img.offsetWidth/(W-8),ry=img.offsetHeight/(H-8);
+      c.style.cssText=`left:${img.offsetLeft-4*rx}px;top:${img.offsetTop-4*ry}px;width:${W*rx}px;height:${H*ry}px`;
+      img.parentNode.appendChild(c);g=c.getContext("2d");
+    }catch(e){return done()}
+    const ink=document.createElement("canvas");ink.width=W;ink.height=H;const m=ink.getContext("2d");m.lineCap=m.lineJoin="round";
+    const flat=[];S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1];flat.push([v,i?u:null,(flat.length?flat[flat.length-1][2]:0)+(i?Math.hypot(v[0]-u[0],v[1]-u[1]):14)])}));
+    const len=flat[flat.length-1][2],ms=Math.min(3600,Math.max(1500,len*1.5));let n=0,t0=0;
+    const step=now=>{
+      if(!alive())return done();if(!t0)t0=now;
+      const x=Math.min(1,(now-t0)/ms),to=len*(x<.5?x*(.75+.5*x):1-(1-x)*(.75+.5*(1-x)));
+      while(n<flat.length&&(flat[n][2]<=to||x===1)){const [v,u]=flat[n++];m.lineWidth=v[2]*2+3;m.beginPath();m.moveTo(...(u||v).slice(0,2));m.lineTo(v[0]+.01,v[1]);m.stroke()}
+      g.globalCompositeOperation="copy";g.drawImage(ink,0,0);g.globalCompositeOperation="source-in";g.drawImage(src,0,0);
+      x<1?requestAnimationFrame(step):done();
+    };
+    requestAnimationFrame(step);
+  };
+  const ready=()=>{
+    if(!("IntersectionObserver" in window))return start();
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{threshold:.6});io.observe(img.parentNode);
+  };
+  img.loading="eager";
+  img.complete&&img.naturalWidth?ready():img.addEventListener("load",ready,{once:true});
 }
 function closeSheet(){
+  WRITE_RUN++;
   $("#sheetbg").classList.remove("open");
   $("#sheet").className="sheet";
   taskModalId=null;
@@ -6492,7 +6600,7 @@ function boardBioPhoto(m){
 const sigOf=m=>m?safeAsset(m.signature_url):null;
 function sigShow(m){
   const s=sigOf(m);if(!s)return "";
-  return `<span class="bio-sign"><img src="${esc(s)}" alt="${esc(t("sig_alt",{n:m.name||""}))}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="bio-sign-name">${esc(protectProperNames(m.name||""))}</span></span>`;
+  return `<span class="bio-sign"><img crossorigin="anonymous" src="${esc(s)}" alt="${esc(t("sig_alt",{n:m.name||""}))}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><span class="bio-sign-name">${esc(protectProperNames(m.name||""))}</span></span>`;
 }
 function sigField(m){
   const cur=sigOf(m)||"";
