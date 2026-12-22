@@ -2303,6 +2303,85 @@ body.intro-open{overflow:hidden}
 .bx-l>i{flex:none;font:400 22px/1 var(--f-texte);color:var(--bleu);margin-right:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
 main:has(.bx){padding-bottom:0}
+/* ===== New York, objectif 2028 : photo plein écran, les douze places dans l'hémicycle, appel final ===== */
+.ny{background:var(--marine);margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)}
+.ny .bx-hero{background:linear-gradient(170deg,#00008E 0%,#020259 75%)}
+.ny .bx-hero-bg img{animation:none;object-position:50% 50%}
+.ny-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:70% 60%}
+.ny.landed .ny-ph{animation:none}
+.ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 26%,rgba(2,2,60,0) 48%,rgba(2,2,89,.7) 78%,var(--marine) 100%)}
+.ny .bx-h1{font-size:clamp(64px,min(12vw,23svh),210px);line-height:.88;letter-spacing:-.035em;text-shadow:0 6px 60px rgba(2,2,40,.45)}
+.ny .bx-h1 em{display:block;margin-top:.22em;font-size:.4em;line-height:1;letter-spacing:-.015em}
+.ny .bx-hero-in{align-items:flex-end}
+.ny-back{margin:0 0 18px}
+.ny-cd{text-align:right;color:#fff}
+.ny-cd b{display:block;white-space:nowrap;font:900 clamp(46px,6vw,92px)/.95 var(--f-marque);letter-spacing:-.02em}
+.ny-cd span{display:block;margin-top:8px;font:500 15px/1.4 var(--f-texte);color:rgba(255,255,255,.82)}
+.ny .pbg-tools{flex-basis:100%}
+.ny-sec{position:relative;color:#fff;min-height:100svh;box-sizing:border-box;display:flex;align-items:center;padding:calc(var(--hdr-h,72px) + 24px) 0 60px}
+.ny-in{position:relative;width:var(--bxw);margin:0 calc(50% - var(--bxw)/2)}
+.ny-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,90px);align-items:center}
+.ny .bx-h2{color:#fff}
+.ny .bx-h2 em{font-style:normal;display:inline-block;color:var(--or)}
+.ny-lead{margin:20px 0 0;max-width:46ch;font:400 clamp(16.5px,1.4vw,20px)/1.6 var(--f-texte);color:rgba(255,255,255,.84)}
+.ny-hemi svg{display:block;width:100%;height:auto;overflow:visible}
+.ny-hemi .s{fill:rgba(255,255,255,.17)}
+.ny-hemi .g{fill:var(--or);opacity:0;transform-box:fill-box;transform-origin:center}
+.ny-hemi.in .g{animation:nySeat .7s cubic-bezier(.2,.8,.2,1) calc(.7s + var(--i)*.11s) both}
+.ny-hemi.now .g{animation:none;opacity:1}
+@keyframes nySeat{from{opacity:0;transform:scale(3.2);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.ny-hemi p{margin:14px 0 0;text-align:center;font:500 14.5px/1.4 var(--f-texte);color:rgba(255,255,255,.72)}
+.ny-facts{list-style:none;margin:clamp(30px,6vh,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.4vw,56px);position:relative}
+.ny-facts li{border-top:1px solid rgba(255,255,255,.22);padding-top:18px}
+.ny-facts b{display:block;font:900 clamp(25px,2.5vw,38px)/1.1 var(--f-marque);letter-spacing:-.015em}
+.ny-facts span{display:block;margin-top:10px;max-width:40ch;font:400 15.5px/1.55 var(--f-texte);color:rgba(255,255,255,.78)}
+.ny .jn{margin-top:0;background:var(--marine)}
+.ny .jn::before{content:none}
+.ny-end{position:absolute;inset:0}
+.ny-end img{width:100%;height:100%;object-fit:cover}
+.ny-end::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--marine) 0%,rgba(2,2,89,.62) 32%,rgba(2,2,89,.7) 65%,rgba(2,2,60,.9) 100%)}
+.ny .jn-h{text-shadow:0 4px 50px rgba(2,2,40,.6)}
+.ny .jn-tx{color:rgba(255,255,255,.92)}
+.ny-back.btn{background:rgba(2,2,60,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ny-rt{position:relative;color:#fff;min-height:100svh;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;padding:var(--hdr-h,72px) 0 clamp(40px,7vh,72px);margin-inline:calc(50% - 50vw)}
+.ny-map{flex:1;min-height:clamp(270px,46svh,560px);position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 16%,#000 74%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 16%,#000 74%,transparent);mask-composite:intersect}
+.ny-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ny .mp-sph{fill:none;stroke:none}
+.ny .mp-land{fill:rgba(120,130,255,.2);stroke:rgba(170,180,255,.32);stroke-width:.3}
+.ny-map .c{fill:rgba(255,255,255,.75)}
+.ny-map path[class^=r]{fill:none;stroke-linecap:round}
+.ny-map .r0{stroke:rgba(255,255,255,.2);stroke-width:.4;stroke-dasharray:1.4 2.2}
+.ny-map .r1{stroke:var(--or);stroke-width:1.1;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.ny-map .d{fill:var(--or)}.ny-map .h{fill:rgba(235,192,0,.28);transform-box:fill-box;transform-origin:center}
+.ny-map text{fill:#fff;font-family:var(--f-marque);font-weight:900;letter-spacing:-.01em}
+.ny-map text.y{fill:var(--or);font-family:var(--f-texte);font-weight:600;letter-spacing:0}
+.ny-map .n{opacity:0}
+.ny-map.in .r1{animation:nyDraw 2.6s cubic-bezier(.6,0,.2,1) .8s both}
+.ny-map.in .n{animation:nyLand .9s ease 3s both}
+.ny-map.in .h{animation:nyHalo 2.8s ease-out 3.2s infinite}
+@keyframes nyDraw{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes nyLand{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@keyframes nyHalo{from{transform:scale(.5);opacity:1}to{transform:scale(2.6);opacity:0}}
+.ny-map.now .r1{animation:none;stroke-dashoffset:0;opacity:1}.ny-map.now .n{animation:none;opacity:1}
+.ny-rt .ny-in{margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:end}
+.ny-nums{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:clamp(16px,2vw,32px);position:relative}
+.ny-nums b{display:block;font:900 clamp(38px,4.2vw,66px)/1 var(--f-marque);letter-spacing:-.02em;color:var(--or);white-space:nowrap}
+.ny-nums span{display:block;margin-top:10px;font:500 15px/1.45 var(--f-texte);color:rgba(255,255,255,.82)}
+.mp-goal{margin-top:10px}
+@media(max-width:859px),(orientation:portrait){
+  .ny-nums{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px}.ny-nums b{font-size:clamp(28px,7.6vw,56px)}.ny-nums span{font-size:13.5px}
+  .ny-rt{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .ny-map{min-height:34svh}
+  .ny-top,.ny-facts,.ny-rt .ny-in{grid-template-columns:minmax(0,1fr)}
+  .ny-facts{gap:22px}
+  .ny .bx-h1{font-size:clamp(64px,20.5vw,190px)}
+  .ny-cd{text-align:left;display:flex;align-items:baseline;gap:14px}
+  .ny-cd span{margin:0}
+  .ny .bx-hero-bg{inset:-1px 0 auto;height:68%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+  .ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 24%)}
+}
+@media(min-width:600px) and (max-width:859px),(min-width:600px) and (orientation:portrait){.ny-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.ny-lead{max-width:58ch}}
+@media(prefers-reduced-motion:reduce){.ny-ph,.ny-hemi.in .g,.ny-map.in :is(.r1,.n,.h){animation:none}.ny-hemi .g,.ny-map .n{opacity:1}.ny-map .r1{opacity:1;stroke-dashoffset:0}}
 /* Chaque bloc occupe l'écran entier : portraits sous le menu, respos juste au-dessus du pied de page (--foot-h est mesuré) */
 @media(min-width:860px){.bx-row{height:max(440px,calc(100svh - var(--hdr-h,72px) - 48px))}}
 .bx .ld-sec{min-height:calc(100svh - var(--foot-h,96px));box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hdr-h,72px) + 28px) 0 clamp(26px,4vh,46px);scroll-margin-top:0}
@@ -3155,7 +3234,7 @@ function render(keep,instantThumb){
   const initial=((S.profile&&S.profile.prenom)||(S.user&&S.user.email)||"?")[0];
   const joinBtn=hasPaid()?"":`<button class="btn gold sm nav-join" onclick="go('adherer')">${esc(t("join"))}</button>`;
   $("#auth").innerHTML=joinBtn+(S.user||NF_DEMO?nfBell():"")+(S.user?`<button class="avatar${S.profile&&safeAsset(S.profile.avatar_url)?" has-img":""}" onclick="navMenu('me',this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t("account"))}">${myAvatarInner(initial)}</button>`:`<button class="btn sm" onclick="go('login')">${t("login")}</button>`);
-  const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeux:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire};
+  const V={event:vEvent,accueil:vAccueil,activites:vActivites,ressources:vRessources,jeux:vJeux,quiz:vQuiz,diplomatie:vDiplomatie,adherer:vAdherer,bureau:vBureau,admin:vAdmin,account:vAccount,login:vAuth,pole:vPole,partenaires:vPartenaires,actus:vActus,reset:vReset,mentions:vMentions,conferences:vConferences,histoire:vHistoire,[NY_ROUTE]:vNewYork};
   const animCls=keep||VT_RUN?"":(navDir==="left"?"anim-left":"anim-right");
   const appEl=$("#app");
   let ghost=null;
@@ -3918,9 +3997,17 @@ function mapPtsSVG(){
 }
 function mapInfo(){
   const L=mapList(),c=L[MAP_SEL];
-  if(!c){const eu=L.filter(inEU).length,n=L.filter(x=>!x.g).length;return `<p class="mp-hint">${esc(t("mp_hint",{n,e:eu}))}</p>`}
+  if(!c){const eu=L.filter(inEU).length,n=L.filter(x=>!x.g).length,g=L.findIndex(goalPage);return `<p class="mp-hint">${esc(t("mp_hint",{n,e:eu}))}</p>${g>=0?`<p class="mp-card mp-goal"><b>${esc(L[g].n)}</b><span class="mp-tag">${t("mp_goal")}${L[g].c?" "+esc(L[g].c):""}</span>${goalBtn(g)}</p>`:""}`}
   const E=mapEvents(c);
-  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c&&E.length<2?`<span>${esc(c.c)}</span>`:""}${E.map(e=>`<a class="btn sm" href="#event-${sid(e.id)}" onclick="event.preventDefault();mapFly(${MAP_SEL},${idArg(e.id)})">${E.length>1?esc(T(e.title)):t("cf_see")}</a>`).join("")}</p>`;
+  return `<p class="mp-card"><b>${esc(c.n)}</b>${c.g?`<span class="mp-tag">${t("mp_goal")}${c.c?" "+esc(c.c):""}</span>`:c.c&&E.length<2?`<span>${esc(c.c)}</span>`:""}${E.map(e=>`<a class="btn sm" href="#event-${sid(e.id)}" onclick="event.preventDefault();mapFly(${MAP_SEL},${idArg(e.id)})">${E.length>1?esc(T(e.title)):t("cf_see")}</a>`).join("")}${goalPage(c)?goalBtn(MAP_SEL):""}</p>`;
+}
+/* Un objectif n'a pas de fiche de conférence : New York a sa propre page */
+const goalPage=c=>c&&c.g&&cityKey(c.n)==="new york"?NY_ROUTE:null;
+const goalBtn=i=>`<a class="btn sm" href="#${NY_ROUTE}" onclick="event.preventDefault();goalOpen(${i})">${t("ny_see")}</a>`;
+/* Depuis la vue Europe, la carte recule d'abord jusqu'au monde, puis plonge sur la ville */
+async function goalOpen(i){
+  if(MAP_VB[2]<MAP_W*.6){MAP_SEL=i;mapZoom(0,true);if(!reduceMotionGlobe())await new Promise(r=>setTimeout(r,950));if(route!=="accueil"||MAP_SEL!==i)return}
+  mapFly(i,NY_ROUTE);
 }
 function mapHTML(){
   mapLoad();
@@ -3965,7 +4052,7 @@ function mapPick(i){
   if(inEU(c)&&!eu)return mapZoom(1,true);
   if(!inEU(c)&&eu)return mapZoom(0,true);
   mapRedraw();
-  if(!c.g)mapOpen(i);
+  if(goalPage(c))mapFly(i,NY_ROUTE);else if(!c.g)mapOpen(i);
 }
 /* Ville touchée : le point le plus proche du doigt (les points sont petits et parfois voisins), ou le nom touché ; -1 si rien à moins de 30 px */
 function mapNear(ev){
@@ -3982,7 +4069,7 @@ function mapTap(ev){
 }
 /* Dès que le doigt se pose, la photo de la conférence commence à charger */
 function mapWarm(ev){
-  const c=mapList()[mapIdx(mapNear(ev))],e=c&&mapEvents(c)[0],u=e&&safeUrl(e.image_url);
+  const c=mapList()[mapIdx(mapNear(ev))],e=c&&mapEvents(c)[0],u=goalPage(c)?nyPhoto():e&&safeUrl(e.image_url);
   if(u)new Image().src=u;
 }
 /* Fiches des conférences d'une ville : celles à venir, sinon la plus récente */
@@ -4005,18 +4092,18 @@ async function mapOpen(i){
    puis se pose à sa place dans la fiche pendant que le reste de la page apparaît */
 async function mapFly(i,id){
   if(MAP_FLY)return;
-  const c=mapList()[i],e=(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e)return;
-  const from=MAP_VB.slice(),open=dive=>{openEvent(id);MAP_FROM={id:String(id),vb:from,dive,i};render(true)};
+  const c=mapList()[i],goal=Boolean(goalPage(c))&&id===NY_ROUTE,e=goal?null:(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e&&!goal)return;
+  const from=MAP_VB.slice(),open=dive=>{if(goal)go(NY_ROUTE);else openEvent(id);MAP_FROM={id:String(id),vb:from,dive,i};render(true)};
   const box=svg&&svg.getBoundingClientRect(),m=svg&&svg.getScreenCTM();
   if(!c||!m||reduceMotionGlobe()||!svg.animate)return open(null);
   MAP_FLY=true;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),wait(ms)]);
   const [cx,cy]=mapProj(c.lng,c.lat),x=m.a*cx+m.e,y=m.d*cy+m.f,W=innerWidth,H=innerHeight;
   const Z=.16,to=[cx-(cx-from[0])*Z,cy-(cy-from[1])*Z,from[2]*Z,from[3]*Z]; /* le point touché reste sous le doigt */
-  const img=safeUrl(e.image_url),cf=CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
+  const img=goal?nyPhoto():safeUrl(e.image_url),cf=!goal&&CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
   const ov=document.createElement("div");ov.className="fly";ov.setAttribute("aria-hidden","true");
   ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}" alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
-   <div class="fly-tx"><span>${esc(T(c.n))}</span><b>${esc(T(e.title))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}</div>`;
+   <div class="fly-tx">${goal?`<span>${esc(t("mp_goal"))} 2028</span><b>${esc(T(c.n))}</b>`:`<span>${esc(T(c.n))}</span><b>${esc(T(e.title))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}`}</div>`;
   const inn=ov.querySelector(".fly-in"),ring=ov.querySelector(".fly-ring"),tx=[...ov.querySelector(".fly-tx").children],im=ov.querySelector("img");
   const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+4;
   inn.style.clipPath=`circle(0px at ${x}px ${y}px)`;
@@ -4036,14 +4123,18 @@ async function mapFly(i,id){
     MAP_RUN++;MAP_VB=from;
     if(route!=="accueil")return; /* retour ou autre page pendant l'effet */
     open(to);
-    const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(".ev3-main .ev3-img"),pim=pic&&(pic.tagName==="IMG"?pic:pic.querySelector("img"));
+    const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(goal?".ny-ph":".ev3-main .ev3-img"),pim=pic&&(pic.tagName==="IMG"?pic:pic.querySelector("img"));
     if(pim){pim.loading="eager";await soon(pim.decode(),800)}
     const b=pic&&pic.isConnected&&pic.getBoundingClientRect(),o={duration:850,easing:"cubic-bezier(.7,0,.15,1)",fill:"forwards"};
     ov.style.zIndex=19; /* le menu réapparaît en fondu par-dessus la photo */
     document.querySelectorAll("header,.tabbar").forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:600,delay:150,easing:"ease",fill:"backwards"}));
     tx.forEach(q=>q.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)"}],{duration:320,easing:"ease",fill:"forwards"}));
     [...view.querySelectorAll(".ev3>.ev3-back,.ev3>.ev3-head,.ev3>.ev3-staff,.ev3-main>:not(.ev3-img),.ev3-panel,.ev3>.ev3-more")].forEach((q,n)=>q.animate([{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)"}],{duration:750,delay:280+n*110,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
-    if(im&&b&&b.height>40&&b.top<innerHeight-60){
+    if(goal){ /* même photo : elle prend la hauteur de celle de la page, le voile se dissipe et la page apparaît sur place */
+      if(b)inn.animate([{height:innerHeight+"px"},{height:b.height+"px"}],Object.assign({},o,{duration:600}));
+      ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
+      await soon(ov.animate([{opacity:1},{opacity:0}],{duration:800,delay:b&&b.height<innerHeight-60?480:120,easing:"ease",fill:"forwards"}).finished,1500);
+    }else if(im&&b&&b.height>40&&b.top<innerHeight-60){
       ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
       await soon(inn.animate([{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"},{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:"24px"}],o).finished,1300);
     }else await soon(inn.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(18px)"}],o).finished,1300);
@@ -4090,6 +4181,102 @@ async function mapAuto(city,conf){
     L.push({n:String(city).trim(),lat:ll[0],lng:ll[1],c:conf||""});await cfgSave("carte_villes",L);
   }catch(e){}
 }
+
+/* --- New York, objectif 2028 : page à part (pas une conférence de l'année), ouverte depuis la carte ---
+   Photo : réglage site_settings « ny_photo » (JSON [adresse#pos]), sinon la photo fournie avec le site. */
+const NY_ROUTE="new-york",NY_DEF="new-york-2028.jpg#pos=80,100",NY_START="2028-03-26"; /* NMUN New York 2028, session de mars : du 26 au 30 */
+ROUTES.push(NY_ROUTE);ROUTE_RANK[NY_ROUTE]=1.9;
+const bxRoute=()=>route==="bureau"||route===NY_ROUTE; /* pages qui partagent les apparitions du Bureau */
+Object.assign(I18N.fr,{
+ ny_see:"Découvrir l'objectif",ny_h:"New&nbsp;York <em>Objectif 2028</em>",
+ ny_s:"Envoyer douze étudiants de la Sorbonne à NMUN, jusqu'au siège de l'ONU.",
+ ny_cd:"avant le départ",
+ ny_rt:"De Paris <em>à New&nbsp;York</em>",ny_rl:"New York ne s'improvise pas. Chaque semaine, nos membres s'entraînent à Paris, puis défendent les couleurs de la Sorbonne dans les conférences d'Europe. L'étape suivante est de l'autre côté de l'Atlantique.",
+ ny_t:"Douze places. <em>Une délégation.</em>",
+ ny_l:"En mars 2028, nous voulons emmener douze étudiants à NMUN, National Model United Nations. Cinq jours pour défendre la position d'un pays, dans la ville où siègent les Nations unies.",
+ ny_hemi:"En doré, notre délégation de douze étudiants.",
+ ny_f1:"26 au 30 mars 2028",ny_f1t:"La session de mars de NMUN New York. Les débats se tiennent au New York Hilton Midtown, en plein Manhattan.",
+ ny_f2:"Le siège de l'ONU",ny_f2t:"La cérémonie de clôture de NMUN est prévue dans la salle de l'Assemblée générale, sous réserve de l'accord de l'ONU.",
+ ny_f3:"Plus de 120 pays",ny_f3t:"NMUN rassemble des milliers d'étudiants du monde entier.",
+ ny_jt:"Et si c'était toi ?",ny_jx:"Rejoins SOMUN, entraîne-toi avec nous et pars en conférence. Entreprise, institution ou ancien membre : aidez-nous à faire partir ces douze étudiants.",
+ ny_jtm:"En route pour New York.",ny_jxm:"L'objectif se prépare dès maintenant. Parle du projet autour de toi : chaque soutien nous rapproche de New York.",
+ ny_sup:"Soutenir le projet",ny_conf:"Voir nos conférences",
+ ny_photo:"Photo de la page",ny_change:"Changer la photo",ny_reset:"Photo d'origine",ny_reset_q:"Remettre la photo d'origine ?",ny_v_desk:"Sur ordinateur",ny_v_mob:"Sur téléphone"
+});
+Object.assign(I18N.en,{
+ ny_see:"Discover the goal",ny_h:"New&nbsp;York <em>Goal 2028</em>",
+ ny_s:"Sending twelve Sorbonne students to NMUN, all the way to UN Headquarters.",
+ ny_cd:"until we leave",
+ ny_rt:"From Paris <em>to New&nbsp;York</em>",ny_rl:"You don't improvise New York. Every week our members train in Paris, then represent the Sorbonne at conferences across Europe. The next step is on the other side of the Atlantic.",
+ ny_t:"Twelve seats. <em>One delegation.</em>",
+ ny_l:"In March 2028, we want to take twelve students to NMUN, National Model United Nations. Five days defending a country's position, in the city that is home to the United Nations.",
+ ny_hemi:"In gold, our delegation of twelve students.",
+ ny_f1:"26 to 30 March 2028",ny_f1t:"The March session of NMUN New York. Debates take place at the New York Hilton Midtown, in the heart of Manhattan.",
+ ny_f2:"UN Headquarters",ny_f2t:"The NMUN closing ceremony is planned in the General Assembly Hall, subject to UN approval.",
+ ny_f3:"Over 120 countries",ny_f3t:"NMUN brings together thousands of students from around the world.",
+ ny_jt:"What if it were you?",ny_jx:"Join SOMUN, train with us and travel to conferences. Company, institution or former member: help us send these twelve students.",
+ ny_jtm:"New York, here we come.",ny_jxm:"The work starts now. Tell people about the project: every bit of support brings us closer to New York.",
+ ny_sup:"Support the project",ny_conf:"See our conferences",
+ ny_photo:"Page photo",ny_change:"Change photo",ny_reset:"Original photo",ny_reset_q:"Restore the original photo?",ny_v_desk:"On a computer",ny_v_mob:"On a phone"
+});
+const nyPhoto=()=>safeAsset(phURL(jsonCfg("ny_photo",[])[0]))||NY_DEF;
+/* Hémicycle vu de dessus : douze places dorées, côte à côte au centre du troisième rang */
+function nyHemi(){
+  let s="";
+  for(let k=0;k<7;k++){
+    const R=170+k*48,n=2*Math.round((Math.PI*R/31+1)/2),g0=n/2-6;
+    for(let j=0;j<n;j++){
+      const a=Math.PI*(1-j/(n-1)),x=(500+R*Math.cos(a)).toFixed(1),y=(470-R*Math.sin(a)).toFixed(1),g=k===2&&j>=g0&&j<g0+12;
+      s+=`<circle class="${g?"g":"s"}" cx="${x}" cy="${y}" r="${g?12:7.5}"${g?` style="--i:${j-g0}"`:""}/>`;
+    }
+  }
+  return `<svg viewBox="0 0 1000 485" aria-hidden="true">${s}</svg>`;
+}
+/* La route : nos villes d'Europe, puis un trait doré qui se trace de Paris à New York */
+function nyRoute(){
+  mapLoad();
+  const tall=innerWidth<860||innerHeight>innerWidth,m=tall?40:18,k=innerWidth<720?9.6:tall?6.4:4.8,[px,py]=mapProj(2.3522,48.8566),[nx,ny]=mapProj(-74.006,40.7128),f=v=>v.toFixed(1),L=t("mp_goal");
+  const pts=mapList().filter(c=>!c.g&&isFinite(c.lat)&&isFinite(c.lng)).map(c=>{const [x,y]=mapProj(c.lng,c.lat);return `<circle class="c" cx="${f(x)}" cy="${f(y)}" r="${f(k*.2)}"/>`}).join("");
+  const d=`M${f(px)} ${f(py)}Q${f((px+nx)/2)} ${f(Math.min(py,ny)-62)} ${f(nx)} ${f(ny)}`,mk=(c,x,y,n,a,s)=>`<g class="${c}"><circle class="h" cx="${f(x)}" cy="${f(y)}" r="${f(k*.9)}"/><circle class="d" cx="${f(x)}" cy="${f(y)}" r="${f(k*.36)}"/><text x="${f(x)}" y="${f(y+k*2)}" text-anchor="${a}" font-size="${k}">${n}</text>${s?`<text class="y" x="${f(x)}" y="${f(y+k*3.15)}" text-anchor="${a}" font-size="${f(k*.74)}">${esc(s)}</text>`:""}</g>`;
+  return `<svg viewBox="${f(nx-m)} ${f(Math.min(py,ny)-44)} ${f(px-nx+2*m)} 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="mpBase"${MAP_LAND?' data-ok="1"':""}>${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>${pts}<path class="r0" d="${d}"/><path class="r1" d="${d}" pathLength="1"/>${mk("p",px,py,"Paris","middle")}${mk("n",nx,ny,"New York","middle",L+" 2028")}</svg>`;
+}
+function vNewYork(){
+  if(D.loading)return loadingBox();
+  const nums=hsList().filter(x=>x&&String(x.v||"").trim()).map(x=>`<li class="em"><b>${esc(lang==="en"?String(x.v).replace(/ à /," to "):x.v)}</b><span>${esc(String(T(x.l)).replace(/(\d)-(\d)/g,"$1\u2011$2"))}</span></li>`).join("");
+  const u=nyPhoto(),staff=isStaff(),member=isAdhNow(),d=daysTo(NY_START),map=MAP_FROM&&MAP_FROM.id===NY_ROUTE;
+  const back=`<a class="btn ghost-dark sm ny-back em" href="#accueil" onclick="event.preventDefault();${map?"history.back()":"go('accueil')"}">${agIco("left",16)} ${t(map?"mp_back":"home")}</a>`;
+  const tools=staff?`<div class="pbg-tools staff-only">${agIco("image",16)}<span>${t("ny_photo")}</span><input type="hidden" name="ny_photo" value="${esc(u)}" oninput="nySave(this.value)"><button type="button" class="btn ghost xs" onclick="cropOpen(this.previousElementSibling)">${agIco("crop",14)} ${t("crop_btn")}</button><button type="button" class="btn ghost xs" id="nyBtn" onclick="$('#nyFile').click()">${agIco("plus",14)} ${t("ny_change")}</button>${upBase(u)!==upBase(NY_DEF)?`<button type="button" class="btn ghost xs" onclick="nyReset()">${t("ny_reset")}</button>`:""}<input type="file" id="nyFile" accept="${UP_TYPES.join(",")}" hidden onchange="nyUpload(this)"><span class="up-msg" id="nyMsg" role="status" aria-live="polite"></span></div>`:"";
+  return `<div class="v3 bx ny${map?" landed":""}">
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph"><img src="${esc(u)}" alt="" onerror="this.remove()"></div></div>
+   <div class="bx-hero-in"><div>${back}<h1 class="bx-h1 em">${t("ny_h")}</h1><p class="bx-sub em">${esc(t("ny_s"))}</p></div>
+    ${d>0?`<p class="ny-cd em"><b>${lang==="fr"?"J":"D"}-${d}</b><span>${esc(t("ny_cd"))}</span></p>`:""}${tools}</div></section>
+  <section class="ny-sec"><div class="ny-in">
+   <div class="ny-top"><div><h2 class="bx-h2 em">${t("ny_t")}</h2><p class="ny-lead em">${esc(t("ny_l"))}</p></div>
+    <div class="ny-hemi em">${nyHemi()}<p>${esc(t("ny_hemi"))}</p></div></div>
+   <ul class="ny-facts">${[1,2,3].map(i=>`<li class="em"><b>${esc(t("ny_f"+i))}</b><span>${esc(t("ny_f"+i+"t"))}</span></li>`).join("")}</ul>
+  </div></section>
+  <section class="ny-rt"><div class="ny-map em">${nyRoute()}</div><div class="ny-in ny-rt-in"><div><h2 class="bx-h2 em">${t("ny_rt")}</h2><p class="ny-lead em">${esc(t("ny_rl"))}</p></div>${nums?`<ul class="ny-nums">${nums}</ul>`:""}</div></section>
+  <section class="jn" aria-labelledby="ny-jn-h"><div class="ny-end" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="jn-in">
+   <h2 class="jn-h" id="ny-jn-h">${t(member?"ny_jtm":"ny_jt")}</h2><p class="jn-tx">${esc(t(member?"ny_jxm":"ny_jx"))}</p>
+   <div class="jn-acts">${member?`<button class="btn gold" onclick="go('partenaires')">${t("ny_sup")}</button><button class="btn ghost-dark" onclick="go('conferences')">${t("ny_conf")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button><button class="btn ghost-dark" onclick="go('partenaires')">${t("ny_sup")}</button>`}</div>
+  </div></section></div>`;
+}
+/* Photo modifiable par le Bureau : remplacer, recadrer, revenir à celle d'origine */
+async function nySave(val){
+  if(!isStaff())return;
+  const old=upBase(nyPhoto()),err=await cfgSave("ny_photo",val?[val]:[]);if(err){toast(errMsg(err));return err}
+  if(old!==upBase(val||NY_DEF))upRemove([old],"site/new-york/");
+  render(true);toast(t("t_ok"));
+}
+async function nyUpload(inp){
+  const f=(inp.files||[])[0];inp.value="";if(!f||!isStaff())return;
+  const msg=$("#nyMsg"),btn=$("#nyBtn");if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
+  try{const u=await upImage(f,"site/new-york",2600);if(await nySave(u))upRemove([u],"site/new-york/")}
+  catch(e){const m=$("#nyMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
+  finally{const b=$("#nyBtn"),m=$("#nyMsg");if(b)b.disabled=false;if(m&&!m.classList.contains("err"))m.textContent=""}
+}
+function nyReset(){if(confirm(t("ny_reset_q")))nySave("")}
+
 
 /* --- Bloc final --- */
 function joinHTML(){
@@ -4178,7 +4365,7 @@ let FX_RAF=0;
 function fxScroll(){
   if(FX_RAF)return;
   FX_RAF=requestAnimationFrame(function step(){
-    FX_RAF=0;if(route!=="accueil"&&route!=="partenaires"&&route!=="histoire"&&route!=="bureau")return;
+    FX_RAF=0;if(route!=="accueil"&&route!=="partenaires"&&route!=="histoire"&&!bxRoute())return;
     const calm=reduceMotionGlobe(),vh=innerHeight;let moving=false;
     FX_SEL.forEach(([sel,inner])=>{
       const el=document.querySelector("#app>.view:not(.view-ghost) "+sel);if(!el)return;
@@ -4187,7 +4374,7 @@ function fxScroll(){
       const ein=Math.max(0,Math.min(1,(vh-r.top)/(vh*.55)));
       /* Partenaires et Héritage : un bloc ne s'efface qu'une fois presque entièrement lu (son bas passe au-dessus du milieu de l'écran) */
       /* Bureau : même départ que l'accueil pour les blocs d'un écran ; plus haut (mobile), on attend qu'ils soient lus */
-      const asHome=route==="accueil"||(route==="bureau"&&el.nextElementSibling&&r.height<vh*1.4);
+      const asHome=route==="accueil"||(bxRoute()&&el.nextElementSibling&&r.height<vh*1.4);
       const eout=asHome?Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))):el.nextElementSibling?Math.max(0,Math.min(1,(vh*.4-r.bottom)/(vh*.4))):0;
       const fresh=el.dataset.fx!=="1";el.dataset.fx="1";
       let ci=fresh||calm?ein:Number(el.style.getPropertyValue("--sin")),co=fresh||calm?eout:Number(el.style.getPropertyValue("--sout"));
@@ -4881,7 +5068,8 @@ const CROP_VIEWS={
   photo_url:[["crop_v_round",1,true],["crop_v_bio",.85,false]],
   bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]],
   avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]],
-  accueil_photo:[["ph_v_tile",1.5,false],["ph_v_big",1.1,false]]
+  accueil_photo:[["ph_v_tile",1.5,false],["ph_v_big",1.1,false]],
+  ny_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.5,false]]
 };
 function posApply(img){
   if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
@@ -8831,7 +9019,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=route==="bureau"&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON;BX_ON=Boolean(bx);if(bx){sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON===route;BX_ON=bx?route:"";if(bx){if(route==="bureau")sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -8841,12 +9029,12 @@ function pxAfter(){
 {const _ha=homeAfter;homeAfter=function(){_ha();pxAfter()}}
 /* Même glissement que l'accueil : chaque bloc monte en douceur à l'arrivée, puis pâlit et remonte en partant */
 FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-in"],[".px>#px-ways",null],
-  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.bx-hero",".bx-hero-in"],[".bx>.bx-team",".bx-in"],[".bx>.ld-sec",".bx-lin"]);
+  [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.bx-hero",".bx-hero-in"],[".bx>.bx-team",".bx-in"],[".bx>.ld-sec",".bx-lin"],[".ny>.ny-sec",".ny-in"],[".ny>.ny-rt",".ny-rt-in"],[".ny>.jn",".jn-in"]);
 /* Bureau : un élément apparaît quand il est bien entré dans l'écran, avec un léger décalage de gauche à droite ; il se réefface une fois ressorti par le bas.
    Après une simple mise à jour de la page (données rafraîchies), ce qui est à l'écran reste affiché sans rejouer l'apparition. */
-let BX_ON=false;
+let BX_ON="";
 function bxEmerge(instant){
-  if(route!=="bureau")return;
+  if(!bxRoute())return;
   const vh=innerHeight,W=innerWidth||1,all=[...document.querySelectorAll("#app>.view:not(.view-ghost) .bx .em")];
   const pos=all.map(e=>{const b=(e.offsetParent||document.body).getBoundingClientRect();return [b.top+e.offsetTop,b.left+e.offsetLeft]});
   let n=0;
@@ -8862,7 +9050,7 @@ function bxEmerge(instant){
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
 function bxSync(){
-  const e=route==="bureau"?document.querySelector("#app>.view:not(.view-ghost) .bx-team"):null;
+  const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":".ny")):null;
   document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90));
   const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
 }
