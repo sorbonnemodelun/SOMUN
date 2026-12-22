@@ -3256,15 +3256,16 @@ function openSheet(html,extraClass=""){
   sheetWrite(sh);
 }
 /* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
-   puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout. */
+   puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout.
+   Rythme : texte et signature tiennent en moins de 3 s, quelle que soit la longueur. */
 let WRITE_RUN=0;
 function sheetWrite(sh){
   const run=++WRITE_RUN,body=sh.querySelector(".bio-modal .bio-text,.p-text");
   if(!body||reduceMotionGlobe())return;
-  let at=280;const parts=[];
+  let at=60;const parts=[];
   [sh.querySelector("h3"),body].forEach(el=>{
     const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
-    const len=n.data.length,ms=el===body?Math.min(6800,Math.max(1100,len*14)):Math.min(700,len*42),per=ms/len,box=document.createElement("span");
+    const len=n.data.length,ms=el===body?Math.min(1100,Math.max(450,len*7)):Math.min(170,len*14),per=ms/len,box=document.createElement("span");
     let c=0;
     n.data.split(/(\s+)/).forEach(w=>{
       if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
@@ -3272,10 +3273,10 @@ function sheetWrite(sh){
       c+=w.length});
     parts.push([box,n]);n.replaceWith(box);at+=ms;
   });
-  const img=body.querySelector(".bio-sign img");let stop=img?sigHide(img):null,ended=false;
+  const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+260);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+60);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
@@ -3320,6 +3321,7 @@ function sigStrokes(px,W,H){
   const used=new Set(),chain=(k,z)=>{const r=[];while(k!=null&&!used.has(k)){used.add(k);r.push(...(z?[...E[k].p].reverse():E[k].p));const n=E[k].n[z?0:1];if(!n)break;[k,z]=n}return r},all=[];
   E.forEach((e,k)=>[0,1].forEach(z=>{if(!used.has(k)&&!e.n[z])all.push(chain(k,z))}));
   E.forEach((e,k)=>{if(!used.has(k))all.push(chain(k,0))});
+  if(all.length>60){const big=all.filter(q=>q.length>5);if(big.length)all.splice(0,all.length,...big)} /* grains d'une photo de papier */
   const out=[];let c=null;
   while(all.length){let bi=0,bz=0,bs=1e9;all.forEach((q,i)=>[q[0],q[q.length-1]].forEach((e,z)=>{const v=c==null?X(e)+Y(e)*.35-Math.min(60,q.length*.2):Math.hypot(X(e)-X(c),Y(e)-Y(c));if(v<bs){bs=v;bi=i;bz=z}}));
     const q=all.splice(bi,1)[0];if(bz)q.reverse();c=q[q.length-1];out.push(q.map(i=>[X(i)+.5,Y(i)+.5,D[i]]))}
@@ -3328,19 +3330,25 @@ function sigStrokes(px,W,H){
 function sigWrite(img,alive,done){
   const start=()=>{
     if(!alive())return;
-    let g,src,S,W,H;
+    let g,src,S,W,H;const rec=(img.getAttribute("src")||"").match(TRAIT_RE);
     try{
       const k=Math.min(1,560/img.naturalWidth);W=Math.round(img.naturalWidth*k)+8;H=Math.round(img.naturalHeight*k)+8;
       src=document.createElement("canvas");src.width=W;src.height=H;const q=src.getContext("2d",{willReadFrequently:true});q.drawImage(img,4,4,W-8,H-8);
-      S=sigStrokes(q.getImageData(0,0,W,H).data,W,H);if(!S.length)return done();
+      if(rec){const [e,...L]=rec[1].split("-"),n=v=>parseInt(v,36)/1295,hw=n(e)*(W-8)/2;S=L.map(o=>o.match(/.{4}/g).map(v=>[4+n(v.slice(0,2))*(W-8),4+n(v.slice(2))*(H-8),hw]))}
+      else S=sigStrokes(q.getImageData(0,0,W,H).data,W,H);
+      if(!S.length){S=[[]];for(let x=0;x<=W;x+=4)S[0].push([x,H/2,H])} /* encre trop dense pour isoler un trait (photo sombre) : balayage de gauche à droite */
       const c=document.createElement("canvas");c.width=W;c.height=H;c.setAttribute("aria-hidden","true");
       const rx=img.offsetWidth/(W-8),ry=img.offsetHeight/(H-8);
       c.style.cssText=`left:${img.offsetLeft-4*rx}px;top:${img.offsetTop-4*ry}px;width:${W*rx}px;height:${H*ry}px`;
       img.parentNode.appendChild(c);g=c.getContext("2d");
     }catch(e){return done()}
     const ink=document.createElement("canvas");ink.width=W;ink.height=H;const m=ink.getContext("2d");m.lineCap=m.lineJoin="round";
-    const flat=[];S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1];flat.push([v,i?u:null,(flat.length?flat[flat.length-1][2]:0)+(i?Math.hypot(v[0]-u[0],v[1]-u[1]):14)])}));
-    const len=flat[flat.length-1][2],ms=Math.min(3600,Math.max(1500,len*1.5));let n=0,t0=0;
+    /* rythme de la main : on ralentit dans les virages, et le stylo prend le temps d'aller d'un trait à l'autre */
+    const flat=[],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    S.forEach(p=>p.forEach((v,i)=>{const u=p[i-1],w=p[i+1],l=flat[flat.length-1];let c=l?Math.min(60,14+far(v,l[0])*.25):0;
+      if(u){c=far(v,u);if(rec&&w){const a=c*far(w,v)||1;c*=1+.9*(1-((v[0]-u[0])*(w[0]-v[0])+(v[1]-u[1])*(w[1]-v[1]))/a)}}
+      flat.push([v,u||null,(l?l[2]:0)+c])}));
+    const len=flat[flat.length-1][2],ms=rec?850:Math.min(850,Math.max(600,len*.5));let n=0,t0=0;
     const step=now=>{
       if(!alive())return done();if(!t0)t0=now;
       const x=Math.min(1,(now-t0)/ms),to=len*(x<.5?x*(.75+.5*x):1-(1-x)*(.75+.5*(1-x)));
@@ -6617,7 +6625,7 @@ function sigInit(root){
   const box=root&&root.querySelector("[data-sig-field]");if(!box||box.dataset.ready)return;
   box.dataset.ready="1";
   const wrap=box.querySelector(".sig-pad-wrap"),cv=box.querySelector(".sig-pad"),ph=box.querySelector(".sig-ph"),msg=box.querySelector(".up-msg"),file=box.querySelector("input[type=file]");
-  const st={dirty:false,ink:false,pts:[],down:false};box._sig=st;
+  const st={dirty:false,ink:false,pts:[],down:false,rec:[]};box._sig=st; /* rec : le geste réel, trait par trait, en fractions de la zone (null si image importée) */
   const g=cv.getContext("2d");
   const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(3,window.devicePixelRatio||1);if(!r.width)return;
     const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width===w&&cv.height===h)return;
@@ -6629,8 +6637,9 @@ function sigInit(root){
     ph.hidden=true;wrap.classList.add("has-ink");
   };
   const pos=ev=>{const r=cv.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top,t:ev.timeStamp||Date.now()}};
+  const keep=p=>{const r=cv.getBoundingClientRect();if(st.rec&&st.rec.length)st.rec[st.rec.length-1].push([p.x/r.width,p.y/r.height])};
   cv.addEventListener("pointerdown",ev=>{ev.preventDefault();fit();startNew();st.down=true;st.pts=[pos(ev)];try{cv.setPointerCapture(ev.pointerId)}catch(e){}
-    const p=st.pts[0];g.fillStyle=`rgb(${SIG_INK})`;g.beginPath();g.arc(p.x,p.y,1.3,0,Math.PI*2);g.fill();st.ink=true});
+    const p=st.pts[0];g.fillStyle=`rgb(${SIG_INK})`;g.beginPath();g.arc(p.x,p.y,1.3,0,Math.PI*2);g.fill();st.ink=true;if(st.rec)st.rec.push([]);keep(p)});
   cv.addEventListener("pointermove",ev=>{if(!st.down)return;ev.preventDefault();
     const list=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];
     list.forEach(e2=>{const p=pos(e2),q=st.pts[st.pts.length-1];if(!q)return;
@@ -6638,12 +6647,12 @@ function sigInit(root){
       const v=dist/Math.max(1,p.t-q.t),w=Math.max(1.2,Math.min(3.4,3.4-v*1.1));
       const r=st.pts.length>1?st.pts[st.pts.length-2]:q,m1={x:(r.x+q.x)/2,y:(r.y+q.y)/2},m2={x:(q.x+p.x)/2,y:(q.y+p.y)/2};
       g.strokeStyle=`rgb(${SIG_INK})`;g.lineCap="round";g.lineJoin="round";g.lineWidth=st.lw?st.lw*.6+w*.4:w;st.lw=g.lineWidth;
-      g.beginPath();g.moveTo(m1.x,m1.y);g.quadraticCurveTo(q.x,q.y,m2.x,m2.y);g.stroke();st.pts.push(p);st.ink=true});
+      g.beginPath();g.moveTo(m1.x,m1.y);g.quadraticCurveTo(q.x,q.y,m2.x,m2.y);g.stroke();st.pts.push(p);keep(p);st.ink=true});
   });
   const up=()=>{st.down=false;st.pts=[];st.lw=0};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("lostpointercapture",up);
   box.querySelector('[data-sig="clear"]').onclick=()=>{fit();g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();
-    const c=box.querySelector(".sig-cur");if(c)c.remove();st.dirty=true;st.ink=false;ph.hidden=false;wrap.classList.remove("has-ink");msg.className="up-msg";msg.textContent=t("sig_cleared")};
+    const c=box.querySelector(".sig-cur");if(c)c.remove();st.dirty=true;st.ink=false;st.rec=[];ph.hidden=false;wrap.classList.remove("has-ink");msg.className="up-msg";msg.textContent=t("sig_cleared")};
   box.querySelector('[data-sig="file"]').onclick=()=>file.click();
   file.onchange=async()=>{
     const f=file.files&&file.files[0];file.value="";if(!f)return;
@@ -6658,7 +6667,7 @@ function sigInit(root){
       tg.putImageData(id,0,0);
       const r=cv.getBoundingClientRect(),pad=14,sc=Math.min((r.width-2*pad)/tc.width,(r.height-2*pad)/tc.height);
       g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();
-      startNew();g.drawImage(tc,(r.width-tc.width*sc)/2,(r.height-tc.height*sc)/2,tc.width*sc,tc.height*sc);st.ink=true;
+      startNew();g.drawImage(tc,(r.width-tc.width*sc)/2,(r.height-tc.height*sc)/2,tc.width*sc,tc.height*sc);st.ink=true;st.rec=null;
       msg.className="up-msg ok";msg.textContent=t("sig_imported");
     }catch(e){msg.className="up-msg err";msg.textContent=t("up_e_type")}
   };
@@ -6672,7 +6681,19 @@ function sigBlob(cv){
   const p=Math.round(Math.max(w,h)*.02),cw=x1-x0+1+2*p,ch=y1-y0+1+2*p,k=Math.min(1,260/ch),o=document.createElement("canvas");
   o.width=Math.max(1,Math.round(cw*k));o.height=Math.max(1,Math.round(ch*k));
   const og=o.getContext("2d");og.imageSmoothingQuality="high";og.drawImage(cv,x0-p,y0-p,cw,ch,0,0,o.width,o.height);
-  return new Promise(ok=>o.toBlob(ok,"image/png"));
+  return new Promise(ok=>o.toBlob(b=>{if(b)b.crop=[x0-p,y0-p,cw,ch];ok(b)},"image/png"));
+}
+/* Le geste voyage dans l'adresse de l'image, après « #trait= » : épaisseur, puis un groupe par trait (x,y en base 36 sur 2 signes, 0 à 1295).
+   Seul l'ordre du tracé est gardé, pas la vitesse. Rien à changer dans la base. */
+const TRAIT_RE=/#trait=([0-9a-z]{2}(?:-(?:[0-9a-z]{4})+)+)$/;
+function sigTrait(rec,cv,crop){
+  if(!rec||!rec.length||!crop)return "";
+  const [x0,y0,cw,ch]=crop,q=v=>Math.round(Math.max(0,Math.min(1,v))*1295).toString(36).padStart(2,"0"),d=cv.width/(cv.getBoundingClientRect().width||cv.width);
+  for(let gap=.006;gap<.2;gap*=1.4){
+    const L=rec.map(p=>{const o=[];p.forEach(([a,b],i)=>{const v=[(a*cv.width-x0)/cw,(b*cv.height-y0)/ch],u=o[o.length-1];if(!u||i===p.length-1||Math.hypot(v[0]-u[0],(v[1]-u[1])*ch/cw)>gap)o.push(v)});return o}).filter(o=>o.length);
+    if(L.reduce((n,o)=>n+o.length,0)<=700)return "#trait="+[q(3.4*d/cw),...L.map(o=>o.map(v=>q(v[0])+q(v[1])).join(""))].join("-");
+  }
+  return "";
 }
 /* À l'enregistrement : {changed:false} si on n'a pas touché à la signature, sinon {changed:true,url} (url null = retirée) */
 async function sigCommit(form){
@@ -6681,7 +6702,7 @@ async function sigCommit(form){
   if(!st.ink)return {changed:true,url:null};
   const b=await sigBlob(box.querySelector(".sig-pad"));if(!b)return {changed:true,url:null};
   const url=await upImage(new File([b],"signature.png",{type:"image/png"}),`signatures/${S.user.id}`,1600);
-  return {changed:true,url,fresh:true};
+  return {changed:true,url:url&&upBase(url)+sigTrait(st.rec,box.querySelector(".sig-pad"),b.crop),fresh:true};
 }
 const sigErr=e=>/signature_url/i.test(String((e&&e.message)||""))?t("sig_sql"):null;
 function handleImgError(img){
