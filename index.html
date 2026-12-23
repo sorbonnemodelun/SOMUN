@@ -2076,6 +2076,9 @@ body.on-home main:has(.jn){padding-bottom:0}
 .jn{margin-bottom:-1px}
 /* Inversion : « Pourquoi nous rejoindre » en bleu nuit pleine largeur, la carte en clair */
 .pil{margin:72px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+/* Accueil : les blocs bleu nuit se fondent dans la page, sans bord net */
+.pil{--mt:150px;--mb:150px;margin-top:0;padding:170px 0 170px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 150px,#000 calc(100% - 150px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 150px,#000 calc(100% - 150px),transparent 100%)}
+.home2 .jn{--mt:160px;margin-top:0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
 .pil-in{width:min(1180px,92vw);margin:0 auto;position:relative}
 .pil .pil-lead{max-width:70ch;color:rgba(255,255,255,.8);display:grid;gap:10px}
 .pil .pil-lead p{margin:0}.pil .pil-lead b{color:var(--or);font-weight:700}
@@ -2265,8 +2268,9 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .px-why::after,.hx-hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(var(--sout,0)*13%),rgba(250,250,254,.85) calc(var(--sout,0)*43%),rgba(250,250,254,0) calc(var(--sout,0)*95%))}
 @media(prefers-reduced-motion:reduce){.px-why::after,.hx-hero::after{display:none}}
 /* Pas de ligne nette entre le fond clair et les blocs bleu nuit : les bords se fondent */
-.px-why,.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%)}
-.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
+/* --mt et --mb : hauteur du fondu en haut et en bas du bloc, lue aussi par edgeSync() */
+.px-why,.hi2>.jn{--mt:160px;--mb:160px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%)}
+.hi2>.jn{--mb:0px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
 .px-why-in{padding-top:clamp(110px,12vw,150px);padding-bottom:clamp(110px,12vw,150px)}
 .hi2>.jn .jn-in{padding-top:150px}
 .hi2 .hi-rail{transition:opacity .35s,transform .35s}.hi2 .hi-rail.gone{opacity:0;transform:translateY(-10px);pointer-events:none}
@@ -2309,7 +2313,7 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .bx-h1 em{font-style:normal;color:var(--or)}
 .bx-sub{margin:16px 0 0;max-width:48ch;font:400 clamp(16px,1.5vw,19px)/1.55 var(--f-texte);color:rgba(255,255,255,.86)}
 .bx-acts{display:flex;gap:10px;flex-wrap:wrap}
-.bx-team{padding:calc(var(--hdr-h,72px) + 20px) 0 clamp(150px,20vh,200px);margin-top:-1px;scroll-margin-top:0;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent)}
+.bx-team{padding:calc(var(--hdr-h,72px) + 20px) 0 clamp(150px,20vh,200px);margin-top:-1px;scroll-margin-top:0;--mb:130px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent)}
 .bx-in{width:var(--bxw);margin:0 auto}
 /* Portraits : la colonne survolée s'élargit */
 .bx-row{display:flex;gap:12px;height:clamp(440px,70svh,720px)}
@@ -2427,7 +2431,7 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 .cfx .bx-hero .h2-kick{text-shadow:0 1px 10px rgba(2,2,60,.9),0 0 3px rgba(2,2,60,.7)}
 .cfx :is(.cf-me-h,.ds-h){font-family:var(--f-marque);letter-spacing:-.015em}
 .cx-none{margin:0;padding:22vh 0;text-align:center;font:500 19px/1.5 var(--f-texte);color:rgba(255,255,255,.82)}
-.cfx.last .bx-team{-webkit-mask-image:none;mask-image:none;padding-bottom:clamp(28px,5vh,52px)}
+.cfx.last .bx-team{--mb:0px;-webkit-mask-image:none;mask-image:none;padding-bottom:clamp(28px,5vh,52px)}
 .cx-sec{width:var(--bxw);margin:0 calc(50% - var(--bxw)/2);padding:clamp(20px,4vh,46px) 0;scroll-margin-top:var(--hdr-h,72px);box-sizing:border-box}
 .cx-sec:last-child{padding-bottom:clamp(60px,9vh,100px)}
 .cx-sec .bx-h2{font-size:clamp(30px,4vw,54px);margin-bottom:clamp(18px,3vh,30px)}
@@ -9779,8 +9783,10 @@ function edgeSync(){
   cancelAnimationFrame(EDGE_RQ);EDGE_RQ=requestAnimationFrame(()=>{
     const v=document.querySelector("#app>.view:not(.view-ghost)"),w=document.documentElement.clientWidth,top=document.documentElement.getBoundingClientRect().top;
     const L=(v?[...v.querySelectorAll(EDGE_SEL)]:[]).concat($("#foot")||[]).map(e=>{
-      const r=e.getBoundingClientRect(),c=getComputedStyle(e).backgroundColor;
-      return {a:Math.floor(r.top-top),b:Math.ceil(r.bottom-top),wide:r.width>=w-2,c:/^rgb\(/.test(c)?c:"var(--marine)"};
+      const r=e.getBoundingClientRect(),cs=getComputedStyle(e),c=cs.backgroundColor,px=k=>parseFloat(cs.getPropertyValue(k))||0;
+      /* Un bloc sans fond (la carte en clair) n'a rien à prolonger ; là où un bloc se fond (--mt, --mb), la page doit rester visible */
+      if(c==="rgba(0, 0, 0, 0)"&&cs.backgroundImage==="none")return {wide:false};
+      return {a:Math.floor(r.top-top+px("--mt")),b:Math.ceil(r.bottom-top-px("--mb")),wide:r.width>=w-2,c:/^rgb\(/.test(c)?c:"var(--marine)"};
     }).filter(x=>x.wide&&x.b>x.a).sort((x,y)=>x.a-y.a);
     let y=0;const st=[];
     L.forEach(x=>{const a=Math.max(x.a,y);if(x.b<=a)return;st.push(`transparent ${y}px ${a}px`,`${x.c} ${a}px ${x.b}px`);y=x.b});
