@@ -228,8 +228,10 @@ a{color:var(--tx2);transition:color .2s var(--ease)}
 .bio-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,138,0) 44%,rgba(23,23,138,.3) 72%,rgba(23,23,138,.92) 96%,var(--carte) 100%);pointer-events:none}
 .bio-body{position:relative;padding:0 22px 24px;margin-top:-18px}
 .bio-text{position:relative;text-align:left;padding:0 6px;margin:20px 0 14px;white-space:pre-line;font-size:15px;line-height:1.65;color:var(--ink)}
-.w-ink{animation:wInk .38s cubic-bezier(.3,.6,.3,1) both}
-@keyframes wInk{from{opacity:0;filter:blur(5px)}60%{filter:blur(1px)}to{opacity:1;filter:blur(0)}}
+/* Encre : seulement la couleur et l'ombre du texte. Avec opacity et filter, Safari créait un calque par mot et en laissait certains à moitié effacés */
+.w-ink{--wc:236,237,252;animation:wInk .42s linear both}
+h3 .w-ink{--wc:201,204,255}
+@keyframes wInk{from{color:rgba(var(--wc),0);text-shadow:0 0 9px rgba(var(--wc),0)}45%{color:rgba(var(--wc),.12);text-shadow:0 0 6px rgba(var(--wc),.6)}to{color:rgba(var(--wc),1);text-shadow:0 0 0 rgba(var(--wc),0)}}
 .bio-sign{position:relative}.bio-sign.w-wait img{opacity:0}
 .bio-sign canvas{position:absolute;mix-blend-mode:multiply;transform:rotate(-2deg);transform-origin:right bottom}
 .bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:26px;padding:0 6px}
@@ -3639,7 +3641,7 @@ function sheetWrite(sh){
   const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+400);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+440);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
@@ -9104,7 +9106,7 @@ function auBad(ev){const f=ev.target.closest(".au-form");if(!f)return;f.classLis
 /* Carrousel de la page de connexion : ses propres photos (réglage connexion_photos, Administration > Organisation), en fondu toutes les 7 s.
    S'il est vidé, celles de l'accueil servent en attendant. Toucher un trait choisit la photo et arrête le défilement. */
 /* Photos de départ, tant que le Bureau n'a rien enregistré */
-const AU_DEF=["delegation-groupe.jpg#pos=50,0","delegation-arrivee.jpg#pos=50,24"];
+const AU_DEF=["delegation-groupe-2.jpg#pos=50,45","delegation-arrivee.jpg#pos=50,24"];
 const auList=()=>jsonCfg("connexion_photos",AU_DEF);
 const auPhotos=()=>auList().map((x,i)=>({u:safeAsset(phURL(x)),i})).filter(x=>x.u);
 const AU_MAX=8;
