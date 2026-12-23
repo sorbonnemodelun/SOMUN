@@ -2014,7 +2014,7 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 #mpSvg{touch-action:manipulation}
 .mp-card .btn{text-decoration:none}
 @media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
-/* Carte -> conférence : la photo éclôt depuis la ville, puis se pose dans la fiche (mapFly) */
+/* Carte -> conférence : la photo éclôt depuis la ville et devient l'ouverture de la page (mapFly) */
 .fly{position:fixed;inset:0;z-index:190;overflow:hidden;touch-action:none;color:#fff}
 .fly-in{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,#00008E 0%,#020259 70%)}
 .fly-ph,.fly-sh{position:absolute;inset:0}
@@ -2378,6 +2378,34 @@ main:has(.bx){padding-bottom:0}
 .ny-nums b{display:block;font:900 clamp(38px,4.2vw,66px)/1 var(--f-marque);letter-spacing:-.02em;color:var(--or);white-space:nowrap}
 .ny-nums span{display:block;margin-top:10px;font:500 15px/1.45 var(--f-texte);color:rgba(255,255,255,.82)}
 .mp-goal{margin-top:10px}
+/* Fiche d'une conférence : la page New York, avec les infos de la conférence */
+.cn .bx-hero-bg img{object-position:50% 50%}
+.cn .bx-h1{font-size:min(clamp(64px,min(12vw,23svh),210px),calc(var(--bxw)/(var(--l,8)*.68)))!important;overflow-wrap:anywhere}
+.cn .ny-back+.bx-h1{margin-top:0}
+.cn .bx-hero .ev3-staff{margin:0;flex-basis:100%}
+.cn-sel{margin:16px 0 0}
+.cn .ny-rt .bx-h2 em{display:block}
+.cn .ny-top.solo{grid-template-columns:minmax(0,1fr)}
+.cn .ny-lead{white-space:pre-line}
+.cn .ny-facts a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#fff;font-weight:600}
+@media(min-width:860px) and (orientation:landscape){.cn .ny-facts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.cn .ny-facts.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cn .mp-land{stroke-width:calc(var(--u,1)*.25)}
+.cn .ny-map .r0{stroke-width:calc(var(--u,1)*.4);stroke-dasharray:calc(var(--u,1)*1.4) calc(var(--u,1)*2)}
+.cn .ny-map .r1{stroke-width:calc(var(--u,1)*1)}
+.cn-sec{position:relative;color:#fff;padding:clamp(30px,6vh,70px) 0}
+.cn-tile{color:var(--ink);display:flex;flex-direction:column;gap:30px;padding:clamp(22px,3vw,38px)}
+.cn .ev3-more{margin-top:0}.cn .ev3-more>.agh{color:#fff}
+.cn .jn-h{text-wrap:balance;font-size:clamp(42px,7vw,96px)}
+.cn-st{margin-top:24px;padding:14px 18px 16px;border-radius:22px;border:2px dashed rgba(235,192,0,.75);background:rgba(2,2,60,.55);max-width:100%;box-sizing:border-box}
+.cn-st>span{display:block;margin-bottom:10px;font:600 14px var(--f-texte);color:rgba(255,255,255,.85)}
+.cn-st>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.cn-st button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 14.5px var(--f-texte);cursor:pointer}
+.cn-st button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--marine)}
+.cn-st button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cn-st p{margin:12px auto 0;max-width:46ch;font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
+.cn-reg{margin-top:4px;display:flex;flex-direction:column;align-items:center}
+.cn-reg .ev3-line{max-width:52ch;margin-top:16px;font-size:18px;line-height:1.6;color:rgba(255,255,255,.92)}
+.cn-reg .ev3-status{text-align:left}
 @media(max-width:859px),(orientation:portrait){
   .ny-nums{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px}.ny-nums b{font-size:clamp(28px,7.6vw,56px)}.ny-nums span{font-size:13.5px}
   .ny-rt{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
@@ -3279,7 +3307,7 @@ window.addEventListener("resize",()=>moveNavThumb(true),{passive:true});
 let LAST_VIEW={route:null,html:null};
 function render(keep,instantThumb){
   document.documentElement.lang=lang;
-  document.body.classList.toggle("pg3",Boolean(configured)&&["accueil","activites","event","conferences","histoire"].includes(route));
+  document.body.classList.toggle("pg3",Boolean(configured)&&["accueil","activites","event","conferences","histoire"].includes(route)&&!cfPage());
   document.body.classList.toggle("on-home",Boolean(configured)&&route==="accueil");
   editModeSync();
   {const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdr-h",hd.offsetHeight+"px")}
@@ -3290,7 +3318,7 @@ function render(keep,instantThumb){
   if(ig)fl.push(`<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
   if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
-  const evCf=route==="event"&&evSel!=null&&(D.events||[]).some(e=>String(e.id)===String(evSel)&&e.conference_id!=null);
+  const evCf=cfPage();
   const adh=isAdh();
   const cur0=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeux":route;
   const cur=!adh&&cur0==="conferences"?"activites":cur0;
@@ -4167,8 +4195,8 @@ async function mapOpen(i){
   mapRedraw();
   const E=mapEvents(c);if(E.length===1)mapFly(i,E[0].id); /* plusieurs conférences dans la ville : on choisit sous la carte */
 }
-/* Ville -> conférence : la carte plonge sur la ville, la photo éclôt depuis le point jusqu'à remplir l'écran,
-   puis se pose à sa place dans la fiche pendant que le reste de la page apparaît */
+/* Ville -> conférence ou New York : la carte plonge sur la ville, la photo éclôt depuis le point jusqu'à remplir l'écran,
+   puis le voile se dissipe : c'est la même photo, en grand, qui ouvre la page */
 async function mapFly(i,id){
   if(MAP_FLY)return;
   const c=mapList()[i],goal=Boolean(goalPage(c))&&id===NY_ROUTE,e=goal?null:(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e&&!goal)return;
@@ -4182,7 +4210,7 @@ async function mapFly(i,id){
   const img=goal?nyPhoto():safeUrl(e.image_url),cf=!goal&&CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
   const ov=document.createElement("div");ov.className="fly";ov.setAttribute("aria-hidden","true");
   ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}" alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
-   <div class="fly-tx">${goal?`<span>${esc(t("mp_goal"))} 2028</span><b>${esc(T(c.n))}</b>`:`<span>${esc(T(c.n))}</span><b>${esc(T(e.title))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}`}</div>`;
+   <div class="fly-tx">${goal?`<span>${esc(t("mp_goal"))} 2028</span><b>${esc(T(c.n))}</b>`:`<span>${esc(T(e.title))}</span><b>${esc(T(c.n))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}`}</div>`;
   const inn=ov.querySelector(".fly-in"),ring=ov.querySelector(".fly-ring"),tx=[...ov.querySelector(".fly-tx").children],im=ov.querySelector("img");
   const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+4;
   inn.style.clipPath=`circle(0px at ${x}px ${y}px)`;
@@ -4202,20 +4230,16 @@ async function mapFly(i,id){
     MAP_RUN++;MAP_VB=from;
     if(route!=="accueil")return; /* retour ou autre page pendant l'effet */
     open(to);
-    const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(goal?".ny-ph":".ev3-main .ev3-img"),pim=pic&&(pic.tagName==="IMG"?pic:pic.querySelector("img"));
+    const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(".ny-ph"),pim=pic&&pic.querySelector("img");
     if(pim){pim.loading="eager";await soon(pim.decode(),800)}
     const b=pic&&pic.isConnected&&pic.getBoundingClientRect(),o={duration:850,easing:"cubic-bezier(.7,0,.15,1)",fill:"forwards"};
     ov.style.zIndex=19; /* le menu réapparaît en fondu par-dessus la photo */
     document.querySelectorAll("header,.tabbar").forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:600,delay:150,easing:"ease",fill:"backwards"}));
     tx.forEach(q=>q.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)"}],{duration:320,easing:"ease",fill:"forwards"}));
-    [...view.querySelectorAll(".ev3>.ev3-back,.ev3>.ev3-head,.ev3>.ev3-staff,.ev3-main>:not(.ev3-img),.ev3-panel,.ev3>.ev3-more")].forEach((q,n)=>q.animate([{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)"}],{duration:750,delay:280+n*110,easing:"cubic-bezier(.2,.7,.2,1)",fill:"backwards"}));
-    if(goal){ /* même photo : elle prend la hauteur de celle de la page, le voile se dissipe et la page apparaît sur place */
+    if(pic){ /* même photo : elle prend la hauteur de celle de la page, le voile se dissipe et la page apparaît sur place */
       if(b)inn.animate([{height:innerHeight+"px"},{height:b.height+"px"}],Object.assign({},o,{duration:600}));
       ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
       await soon(ov.animate([{opacity:1},{opacity:0}],{duration:800,delay:b&&b.height<innerHeight-60?480:120,easing:"ease",fill:"forwards"}).finished,1500);
-    }else if(im&&b&&b.height>40&&b.top<innerHeight-60){
-      ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
-      await soon(inn.animate([{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"},{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:"24px"}],o).finished,1300);
     }else await soon(inn.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(18px)"}],o).finished,1300);
   }catch(err){console.error(err);if(route==="accueil"){MAP_VB=from;open(to)}}
   finally{ov.remove();MAP_FLY=false}
@@ -4265,7 +4289,8 @@ async function mapAuto(city,conf){
    Photo : réglage site_settings « ny_photo » (JSON [adresse#pos]), sinon la photo fournie avec le site. */
 const NY_ROUTE="new-york",NY_DEF="new-york-2028.jpg#pos=80,100",NY_START="2028-03-26"; /* NMUN New York 2028, session de mars : du 26 au 30 */
 ROUTES.push(NY_ROUTE);ROUTE_RANK[NY_ROUTE]=1.9;
-const bxRoute=()=>route==="bureau"||route===NY_ROUTE; /* pages qui partagent les apparitions du Bureau */
+const cfPage=()=>route==="event"&&evSel!=null&&(D.events||[]).some(e=>String(e.id)===String(evSel)&&e.conference_id!=null); /* fiche d'une conférence */
+const bxRoute=()=>route==="bureau"||route===NY_ROUTE||cfPage(); /* pages qui partagent les apparitions du Bureau */
 Object.assign(I18N.fr,{
  ny_see:"Découvrir l'objectif",ny_h:"New&nbsp;York <em>Objectif 2028</em>",
  ny_s:"Envoyer douze étudiants de la Sorbonne à NMUN, jusqu'au siège de l'ONU.",
@@ -4299,17 +4324,17 @@ Object.assign(I18N.en,{
  ny_photo:"Page photo",ny_change:"Change photo",ny_reset:"Original photo",ny_reset_q:"Restore the original photo?",ny_v_desk:"On a computer",ny_v_mob:"On a phone"
 });
 const nyPhoto=()=>pgPhoto("ny_photo");
-/* Hémicycle vu de dessus : douze places dorées, côte à côte au centre du troisième rang */
-function nyHemi(){
-  let s="";
+/* Hémicycle vu de dessus : les places de la délégation en doré, côte à côte au centre du troisième rang ;
+   au-delà de 24, elles forment un quartier sur toute la profondeur */
+function nyHemi(n=12){
+  const P=[];
   for(let k=0;k<7;k++){
-    const R=170+k*48,n=2*Math.round((Math.PI*R/31+1)/2),g0=n/2-6;
-    for(let j=0;j<n;j++){
-      const a=Math.PI*(1-j/(n-1)),x=(500+R*Math.cos(a)).toFixed(1),y=(470-R*Math.sin(a)).toFixed(1),g=k===2&&j>=g0&&j<g0+12;
-      s+=`<circle class="${g?"g":"s"}" cx="${x}" cy="${y}" r="${g?12:7.5}"${g?` style="--i:${j-g0}"`:""}/>`;
-    }
+    const R=170+k*48,m=2*Math.round((Math.PI*R/31+1)/2),g0=m/2-Math.floor(n/2);
+    for(let j=0;j<m;j++){const a=Math.PI*(1-j/(m-1));P.push({a,x:(500+R*Math.cos(a)).toFixed(1),y:(470-R*Math.sin(a)).toFixed(1),g:n<=24&&k===2&&j>=g0&&j<g0+n})}
   }
-  return `<svg viewBox="0 0 1000 485" aria-hidden="true">${s}</svg>`;
+  if(n>24)P.slice().sort((p,q)=>Math.abs(p.a-Math.PI/2)-Math.abs(q.a-Math.PI/2)).slice(0,n).forEach(p=>{p.g=true});
+  const G=P.filter(p=>p.g).sort((p,q)=>q.a-p.a),v=Math.min(1,16/G.length);G.forEach((p,i)=>{p.i=+(i*v).toFixed(2)});
+  return `<svg viewBox="0 0 1000 485" aria-hidden="true">${P.map(p=>`<circle class="${p.g?"g":"s"}" cx="${p.x}" cy="${p.y}" r="${p.g?12:7.5}"${p.g?` style="--i:${p.i}"`:""}/>`).join("")}</svg>`;
 }
 /* La route : nos villes d'Europe, puis un trait doré qui se trace de Paris à New York */
 function nyRoute(){
@@ -4835,12 +4860,137 @@ function vEvent(){
     return `<a class="ev3-tile" ${agGo(x)} style="${agTC(x.type)}"><span class="ag-when"><small>${esc(p.wd)}</small><span class="ag-day${p.rng?" rng":""}">${esc(p.day)}</span><small>${esc(p.mon)}</small></span><span class="ev3-tt"><span class="ag-chip">${esc(agTypeName(x.type))}</span><b>${esc(T(x.title))}</b><span>${esc(s2==="confirmed"?t("ag_confirmed"):s2==="pending"?t("pending"):x.conference_id?t("ag_on_sel"):l>0?agCap(tn("ag_free",l)):t("full"))}</span></span></a>`;
   }).join("")}</div></section>`:"";
 
+  if(e.conference_id!=null)return vConf(e,{st,past,docs,status,stepsHTML,info,acts,ics,moreHTML,staff});
   return `<div class="v3 v3-page ev3">${back}${ES_DEMO&&ES_TYPES.includes(e.type)?esDemoBar(e):""}${head}${staff}
    ${esSpace(e)}
    <div class="ev3-cols">${mainInner?`<div class="ev3-main">${mainInner}</div>`:""}${panel}</div>
    ${(isStaff()||canEditSG)&&!e.conference_id?registrantsBlock(e):""}
    ${moreHTML}
   </div>`;
+}
+
+/* --- Fiche d'une conférence : même format que la page New York (photo plein écran, délégation, route, appel final) --- */
+Object.assign(I18N.fr,{
+ cn_cd:"avant la conférence",cn_t:"{n} places. <em>Une délégation.</em>",cn_t0:"<em>Une délégation.</em>",
+ cn_l:"SOMUN prépare une délégation pour {n}. Les places sont attribuées sur sélection, parmi les adhérents.",cn_lp:"{n} est terminée.",
+ cn_hemi:"En doré, nos {n} places.",cn_mem:"Réservé aux adhérents.",
+ cn_rt:"De Paris <em>à {v}</em>",cn_rt0:"À domicile, <em>à {v}</em>",
+ cn_rl:"Chaque semaine, nos membres s'entraînent à Paris, puis défendent les couleurs de la Sorbonne en conférence.",
+ cn_km:"à vol d'oiseau depuis Paris",cn_days:"de conférence",cn_day1:"jour",cn_dayn:"jours",
+ cn_st:"Inscriptions",cn_st_soon:"Pas encore ouvertes",cn_st_open:"En cours",cn_st_closed:"Closes",
+ cn_h_soon:"Inscriptions bientôt ouvertes",cn_h_open:"Inscriptions en cours",cn_h_closed:"Inscriptions closes",cn_h_past:"Conférence terminée",
+ cn_x_soon:"Les inscriptions pour {n} ne sont pas encore ouvertes. Elles seront réservées aux adhérents.",
+ cn_x_closed:"Les inscriptions pour {n} sont closes.",
+ cn_f_soon:"Inscriptions pas encore ouvertes",cn_nolink:"Aucun formulaire d'inscription pour l'instant : ajoute son lien avec « Modifier », en haut de la page."
+});
+Object.assign(I18N.en,{
+ cn_cd:"until the conference",cn_t:"{n} seats. <em>One delegation.</em>",cn_t0:"<em>One delegation.</em>",
+ cn_l:"SOMUN is preparing a delegation for {n}. Seats are awarded by selection, among our members.",cn_lp:"{n} is over.",
+ cn_hemi:"In gold, our {n} seats.",cn_mem:"Members only.",
+ cn_rt:"From Paris <em>to {v}</em>",cn_rt0:"At home, <em>in {v}</em>",
+ cn_rl:"Every week our members train in Paris, then represent the Sorbonne at conferences.",
+ cn_km:"from Paris as the crow flies",cn_days:"of conference",cn_day1:"day",cn_dayn:"days",
+ cn_st:"Sign-ups",cn_st_soon:"Not open yet",cn_st_open:"Open",cn_st_closed:"Closed",
+ cn_h_soon:"Sign-ups opening soon",cn_h_open:"Sign-ups are open",cn_h_closed:"Sign-ups are closed",cn_h_past:"Conference over",
+ cn_x_soon:"Sign-ups for {n} are not open yet. They will be for members only.",
+ cn_x_closed:"Sign-ups for {n} are closed.",
+ cn_f_soon:"Sign-ups not open yet",cn_nolink:"No sign-up form yet: add its link with “Edit”, at the top of the page."
+});
+/* Statut des inscriptions d'une conférence : « soon » (pas encore ouvertes), « open » (en cours) ou « closed » (closes).
+   Le Bureau le choisit en mode édition (réglage site_settings « cf_inscriptions » : [{c:conférence, s:statut, d:jour du choix}]).
+   Sans choix : closes après la date limite, en cours s'il y a un formulaire, sinon pas encore ouvertes.
+   Une date limite qui passe après le choix ferme les inscriptions toute seule. */
+const CF_ST=["soon","open","closed"];
+function cfStatus(c){
+  const x=jsonCfg("cf_inscriptions",[]).find(q=>q&&String(q.c)===String(c.id)&&CF_ST.includes(q.s)),dl=cfDay(c.application_deadline);
+  if(dl&&dl<todayStr()&&!(x&&x.d>dl))return "closed";
+  return x?x.s:cfUrl(c.application_url)||c.has_application||dl?"open":"soon";
+}
+/* Une ligne courte : « Inscriptions jusqu'au 31 décembre », « Inscriptions closes »… */
+function cfStatusTxt(c){
+  const st=cfStatus(c),dl=cfDay(c.application_deadline);
+  return st==="closed"?t("cf_closed"):st==="soon"?t("cn_f_soon"):dl&&dl>=todayStr()?t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}):t("cn_h_open");
+}
+async function cfStatusSet(id,st,btn){
+  if(!isStaff()||!CF_ST.includes(st))return;
+  await withBusy(btn,async()=>{
+    /* On repart du réglage enregistré : un autre membre du Bureau a pu en changer un entre-temps */
+    const r=await sb.from("site_settings").select("value").eq("key","cf_inscriptions").maybeSingle();
+    if(r.error)return toast(errMsg(r.error));
+    if(r.data)D.settings.cf_inscriptions=r.data.value;
+    const err=await cfgSave("cf_inscriptions",jsonCfg("cf_inscriptions",[]).filter(q=>q&&String(q.c)!==String(id)).concat({c:String(id),s:st,d:todayStr()}));
+    if(err)return toast(errMsg(err));
+    render(true);toast(t("t_ok"));
+  });
+}
+/* Coordonnées d'une ville : la carte de l'accueil d'abord, sinon les villes connues du site */
+function cityLL(city){
+  const k=cityKey(city);if(!k)return null;
+  const m=mapList().find(x=>cityKey(x.n)===k&&isFinite(x.lat)&&isFinite(x.lng));
+  return m?[Number(m.lat),Number(m.lng)]:CITY_LL[k]||null;
+}
+const PARIS_LL=CITY_LL.paris;
+function kmBetween(a,b){
+  const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;
+  return 12742*Math.asin(Math.sqrt(h));
+}
+/* Carte resserrée sur le trajet : tout est proportionnel à la hauteur montrée (u), pour rester lisible de Reims à Lisbonne */
+function cnRoute(ll,name,home){
+  mapLoad();
+  const tall=innerWidth<860||innerHeight>innerWidth,[px,py]=mapProj(PARIS_LL[1],PARIS_LL[0]),[qx,qy]=mapProj(ll[1],ll[0]),dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy);
+  const u=Math.max(Math.abs(dy)*2.2,Math.abs(dx)*(tall?1.5:.8),tall?18:24),w=u*(tall?1.2:2.4),k=u*(tall?.075:.062),f=v=>v.toFixed(2),cx=(px+qx)/2,cy=(py+qy)/2;
+  const steep=Math.abs(dx)<Math.abs(dy)*.6,under=tall&&!steep&&!home; /* sur téléphone, les noms passent sous les points */
+  const mk=(c,x,y,n,side)=>`<g class="${c}"><circle class="h" cx="${f(x)}" cy="${f(y)}" r="${f(k*.9)}"/><circle class="d" cx="${f(x)}" cy="${f(y)}" r="${f(k*.34)}"/><text x="${f(under?x:x+side*k*.95)}" y="${f(y+k*(under?1.75:.35))}" text-anchor="${under?"middle":side<0?"end":"start"}" font-size="${f(k)}">${esc(n)}</text></g>`;
+  const pts=mapList().filter(c=>!c.g&&isFinite(c.lat)&&isFinite(c.lng)).map(c=>mapProj(c.lng,c.lat)).filter(([x,y])=>![[px,py],[qx,qy]].some(([a,b])=>under?Math.hypot(x-a,y-b)<k*2:Math.abs(y-b)<k*.8&&Math.abs(x-a)<k*(steep||home?4:1.2))).map(([x,y])=>`<circle class="c" cx="${f(x)}" cy="${f(y)}" r="${f(k*.17)}"/>`).join("");
+  /* Courbe : bombée vers le haut, ou vers l'ouest quand le trajet est presque vertical */
+  let nx=dy/(L||1),ny=-dx/(L||1);if(steep?nx>0:ny>0){nx=-nx;ny=-ny}
+  const d=`M${f(px)} ${f(py)}Q${f(cx+nx*L*.34)} ${f(cy+ny*L*.34)} ${f(qx)} ${f(qy)}`,s=steep?1:dx<0?-1:1;
+  return `<svg viewBox="${f(cx-w/2)} ${f(cy-u/2)} ${f(w)} ${f(u)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="--u:${f(u/100)}"><g id="mpBase"${MAP_LAND?' data-ok="1"':""}>${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>${pts}${home?mk("n",qx,qy,name,1):`<path class="r0" d="${d}"/><path class="r1" d="${d}" pathLength="1"/>${mk("p",px,py,"Paris",steep?1:-s)}${mk("n",qx,qy,name,s)}`}</svg>`;
+}
+/* x : ce que la fiche événement a déjà préparé (statut, documents, boutons, autres événements) */
+function vConf(e,x){
+  const c=cfFind(e.conference_id)||{id:e.conference_id,name:e.title,city:e.lieu,start_date:isoDay(e.date),end_date:agEnd(e),photos:[e.image_url]};
+  const map=MAP_FROM&&MAP_FROM.id===String(evSel),ok=agOk(e),past=x.past,ph=cfPhotosOf(c),u=ph[0]||safeUrl(e.image_url),name=T(c.name||e.title),city=T(c.city||e.lieu||""),v=city||name;
+  const s=ok?isoDay(e.date):"",f=ok?agEnd(e):"",multi=f>s,days=ok?Math.round((dd(f)-dd(s))/864e5)+1:0,left=ok?daysTo(s):0,h=hhmm(e.heure);
+  const my={month:"long",year:"numeric"},dates=!ok?t("cf_dates_tbd"):!multi?agF(s,{day:"numeric",...my}):s.slice(0,7)===f.slice(0,7)?`${dd(s).getDate()}–${agF(f,{day:"numeric",...my})}`:`${agF(s,{day:"numeric",month:"long"})} – ${agF(f,{day:"numeric",...my})}`;
+  const n=Number(c.seats)||0,ins=cfStatus(c),apply=cfUrl(c.application_url),site=cfUrl(c.website_url),locked=!apply&&c.has_application&&!cfSignupOk();
+  const back=map?`<a class="btn ghost-dark sm ny-back em" href="#accueil" onclick="event.preventDefault();history.back()">${agIco("left",16)} ${t("mp_back")}</a>`
+    :`<a class="btn ghost-dark sm ny-back em" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left",16)} ${t("activities")}</a>`;
+  const long1=Math.max(...v.split(/[\s-]+/).map(q=>q.length),1);
+  const maps=e.lieu?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.lieu)}`:"";
+  const facts=[[dates,ok?esc(agCap(multi?t("ag_from_to",{a:long(s),b:long(f)}):long(s))+(h?", "+(multi?t("ag_from",{h}):h):""))+".":""],
+    city?[city,maps?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${t("ag_map")}${agIco("ext",15)}</a>`:""]:null,
+    [t("ag_on_sel"),esc(t("cn_mem")+(past?"":" "+cfStatusTxt(c)+"."))],
+    c.cost?[T(c.cost),esc(t("cf_cost"))]:null].filter(Boolean);
+  const desc=c.description||e.description,rest=ph.slice(1),MAX=6;
+  const thumbs=rest.length?`<div class="cf-thumbs em">${rest.slice(0,MAX).map((q,k)=>`<button type="button" class="cf-th${k===MAX-1&&rest.length>MAX?" more":""}" onclick="cfLb(${idArg(c.id)},${k+1})" aria-label="${esc(t("cf_ph_open",{i:k+2,n:ph.length}))}"><img src="${esc(q)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">${k===MAX-1&&rest.length>MAX?`<span aria-hidden="true">+${rest.length-MAX+1}</span>`:""}</button>`).join("")}</div>`:"";
+  const ll=cityLL(c.city||e.lieu),km=ll?kmBetween(PARIS_LL,ll):0,home=km<25,kmR=km<100?Math.round(km):Math.round(km/10)*10;
+  const nums=[ll&&!home?[kmR.toLocaleString(loc())+" km",t("cn_km")]:null,days?[`${days} ${t(days>1?"cn_dayn":"cn_day1")}`,t("cn_days")]:null].filter(Boolean);
+  const inner=`${evTasksHTML(e)}${x.docs}`,sel=cfIsDelegate(c.id)&&!x.status?`<p class="cf-sel cn-sel">${agIco("check",14,2.8)}${t("cf_selected")}</p>`:"";
+  /* Boutons : ceux du statut d'inscription s'il y en a un, sinon formulaire (selon les droits), onglet Conférences, calendrier, site */
+  const canApply=!past&&ins==="open"&&(apply||locked),join=!past&&ins==="soon"&&!cfSignupOk(),main=canApply||join;
+  const info=past||x.st||ins==="open"?x.info:`<p class="ev3-line">${esc(t("cn_x_"+ins,{n:name}))}</p>`;
+  const pick=isStaff()&&!past?`<div class="cn-st staff-only"><span id="cn-st-l">${t("cn_st")}</span><div role="group" aria-labelledby="cn-st-l">${CF_ST.map(k=>`<button type="button" aria-pressed="${k===ins}" onclick="cfStatusSet(${idArg(c.id)},'${k}',this)">${t("cn_st_"+k)}</button>`).join("")}</div>${ins==="open"&&!apply?`<p>${t("cn_nolink")}</p>`:""}</div>`:"";
+  const acts=(x.st?x.acts:past?"":(canApply?(apply?`<a class="btn gold" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:`<button class="btn gold" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`):join?`<button class="btn gold" onclick="go('adherer')">${t("join")}</button>`:"")
+    +`<button class="btn ${main?"ghost-dark":"gold"}" onclick="go('conferences')">${t("ny_conf")}</button>${x.ics}`)
+    +(site?`<a class="btn ghost-dark" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
+  return `<div class="v3 bx ny cn${map?" landed":""}">
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph">${u?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:""}</div></div>
+   <div class="bx-hero-in"><div>${back}<h1 class="bx-h1 em" style="--l:${long1}">${esc(v)}${city?` <em>${esc(name)}</em>`:""}</h1><p class="bx-sub em">${esc(agTypeName(e.type)+", "+(ok?dates:dates.toLowerCase()))}</p>${sel}</div>
+    ${left>0?`<p class="ny-cd em"><b>${lang==="fr"?"J":"D"}-${left}</b><span>${esc(t("cn_cd"))}</span></p>`:""}${x.staff}</div></section>
+  <section class="ny-sec"><div class="ny-in">
+   <div class="ny-top${n?"":" solo"}"><div><h2 class="bx-h2 em">${t(n?"cn_t":"cn_t0",{n})}</h2><p class="ny-lead em">${esc(desc?T(desc):t(past?"cn_lp":"cn_l",{n:name}))}</p>${thumbs}</div>
+    ${n?`<div class="ny-hemi em">${nyHemi(n)}<p>${esc(t("cn_hemi",{n}))}</p></div>`:""}</div>
+   <ul class="ny-facts n${facts.length}">${facts.map(([b,q])=>`<li class="em"><b>${esc(b)}</b><span>${q}</span></li>`).join("")}</ul>
+  </div></section>
+  ${ll?`<section class="ny-rt"><div class="ny-map em">${cnRoute(ll,city,home)}</div><div class="ny-in ny-rt-in"><div><h2 class="bx-h2 em">${t(home?"cn_rt0":"cn_rt",{v:esc(city)})}</h2><p class="ny-lead em">${esc(t("cn_rl"))}</p></div><ul class="ny-nums">${nums.map(([b,q])=>`<li class="em"><b>${esc(b)}</b><span>${esc(q)}</span></li>`).join("")}</ul></div></section>`:""}
+  ${inner?`<section class="cn-sec"><div class="ny-in"><div class="tile cn-tile">${inner}</div></div></section>`:""}
+  ${x.moreHTML?`<section class="cn-sec"><div class="ny-in">${x.moreHTML}</div></section>`:""}
+  <section class="jn" aria-labelledby="cn-jn-h"><div class="ny-end" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="jn-in">
+   <h2 class="jn-h" id="cn-jn-h">${t("cn_h_"+(past?"past":ins))}</h2>
+   ${pick}<div class="cn-reg">${x.status}${x.stepsHTML}${info}</div>
+   <div class="jn-acts">${acts}</div>
+  </div></section></div>`;
 }
 
 /* --- Fenêtres d'inscription et de paiement --- */
@@ -5426,9 +5576,9 @@ function vConferences(){
 const cfEvOf=c=>(D.events||[]).find(e=>e.conference_id!=null&&String(e.conference_id)===String(c.id))||null;
 function cfCard(c,compact){
   const p=cfParts(c),id=idArg(c.id),me=cfIsDelegate(c.id),ph=cfPhotosOf(c),ev=cfEvOf(c);
-  const apply=cfUrl(c.application_url),site=cfUrl(c.website_url),dl=cfDay(c.application_deadline),closed=Boolean(dl)&&dl<todayStr();
+  const apply=cfUrl(c.application_url),site=cfUrl(c.website_url),closed=cfStatus(c)!=="open";
   const date=p?`<div class="ag-when"><span class="sr">${esc(p.long)}</span><small aria-hidden="true">${esc(p.wd)}</small><span class="ag-day${p.multi?" rng":""}" aria-hidden="true">${esc(p.day)}</span><small aria-hidden="true">${esc(p.mon)}</small></div>`:`<div class="ag-when"><small>${t("cf_dates_tbd")}</small></div>`;
-  const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",dl?`<span>${esc(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))}</span>`:""].join("");
+  const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",`<span>${esc(cfStatusTxt(c))}</span>`].join("");
   const locked=!apply&&c.has_application&&!closed&&!cfSignupOk();
   const acts=compact?"":(ev?`<button class="btn gold" onclick="openEvent(${idArg(ev.id)})">${t("cf_open")}</button>`:"")+(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
     (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"")+
@@ -9108,7 +9258,7 @@ Object.assign(I18N.fr,{
   cf_link_unread:"Le site ne peut pas lire les liens enregistrés (droits de lecture de Supabase) : lance le correctif SQL somun-correctifs.sql.",
   cf_link_lost:"Le lien n'a pas été gardé par la base de données. Lance le correctif SQL somun-correctifs.sql, puis enregistre à nouveau.",
   cf_link_saved_sql:"Enregistré. Le lien ne s'affichera qu'une fois le correctif SQL somun-correctifs.sql lancé dans Supabase.",
-  cf_link_closed:"Lien d'inscription masqué : la date limite est passée.",
+  cf_link_closed:"Lien d'inscription masqué : les inscriptions ne sont pas en cours.",
   pbg_none:"Pas de photo de fond",pbg_has:"Photo de fond",pbg_add:"Ajouter une photo",pbg_change:"Changer",pbg_remove:"Retirer",
   pbg_confirm:"Retirer la photo de fond de cette page ?",pbg_done:"Photo de fond enregistrée.",pbg_gone:"Photo de fond retirée."
 });
@@ -9117,7 +9267,7 @@ Object.assign(I18N.en,{
   cf_link_unread:"The site can't read saved links (Supabase read rules): run the somun-correctifs.sql fix.",
   cf_link_lost:"The database didn't keep the link. Run the somun-correctifs.sql fix, then save again.",
   cf_link_saved_sql:"Saved. The link will only show once the somun-correctifs.sql fix has been run in Supabase.",
-  cf_link_closed:"Sign-up link hidden: the deadline has passed.",
+  cf_link_closed:"Sign-up link hidden: sign-ups are not open.",
   pbg_none:"No background photo",pbg_has:"Background photo",pbg_add:"Add a photo",pbg_change:"Change",pbg_remove:"Remove",
   pbg_confirm:"Remove this page's background photo?",pbg_done:"Background photo saved.",pbg_gone:"Background photo removed."
 });
@@ -9381,7 +9531,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),again=BX_ON===route;BX_ON=bx?route:"";if(bx){if(route==="bureau")sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";if(bx){if(again)bx.classList.add("landed");if(route==="bureau")sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -9402,7 +9552,7 @@ function bxEmerge(instant){
   let n=0;
   all.forEach((e,i)=>{
     const [top,left]=pos[i],on=e.classList.contains("in");
-    if(!on&&top<vh*(e.closest(".bx-hero")?1.2:W<860?.9:.8)){
+    if(!on&&top<vh*(e.closest(".bx-hero")?1.2:W<860||e.closest(".ny-rt-in")?.9:.8)){
       const hero=e.closest(".bx-hero");
       e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*.55).toFixed(2)+"s");
       e.classList.toggle("now",Boolean(instant));e.classList.add("in");
