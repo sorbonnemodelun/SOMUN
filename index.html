@@ -228,8 +228,8 @@ a{color:var(--tx2);transition:color .2s var(--ease)}
 .bio-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,138,0) 44%,rgba(23,23,138,.3) 72%,rgba(23,23,138,.92) 96%,var(--carte) 100%);pointer-events:none}
 .bio-body{position:relative;padding:0 22px 24px;margin-top:-18px}
 .bio-text{position:relative;text-align:left;padding:0 6px;margin:20px 0 14px;white-space:pre-line;font-size:15px;line-height:1.65;color:var(--ink)}
-.w-ink{-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;animation:wInk .3s linear both}
-@keyframes wInk{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.w-ink{animation:wInk .38s cubic-bezier(.3,.6,.3,1) both}
+@keyframes wInk{from{opacity:0;filter:blur(5px)}60%{filter:blur(1px)}to{opacity:1;filter:blur(0)}}
 .bio-sign{position:relative}.bio-sign.w-wait img{opacity:0}
 .bio-sign canvas{position:absolute;mix-blend-mode:multiply;transform:rotate(-2deg);transform-origin:right bottom}
 .bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:26px;padding:0 6px}
@@ -3618,7 +3618,7 @@ function openSheet(html,extraClass=""){
   document.body.style.overflow="hidden";
   sheetWrite(sh);
 }
-/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
+/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent mot à mot, dans l'ordre de lecture ; chaque mot sort du bleu, flou puis net, comme de l'encre qui se pose ;
    puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout.
    Rythme : texte et signature tiennent en 2 s environ, quelle que soit la longueur. */
 let WRITE_RUN=0;
@@ -3628,10 +3628,10 @@ function sheetWrite(sh){
   let at=80;const parts=[];
   [sh.querySelector("h3"),body].forEach(el=>{
     const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
-    const len=n.data.length,ms=el===body?Math.min(900,Math.max(380,len*4)):Math.min(160,len*12),per=ms/len,box=document.createElement("span");
+    const len=n.data.length,ms=el===body?Math.min(760,Math.max(320,len*4)):Math.min(160,len*12),per=ms/len,box=document.createElement("span");
     let c=0;
     n.data.split(/(\s+)/).forEach(w=>{
-      if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
+      if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
       else if(w)box.append(w);
       c+=w.length});
     parts.push([box,n]);n.replaceWith(box);at+=ms;
@@ -3639,7 +3639,7 @@ function sheetWrite(sh){
   const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+90);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+400);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
