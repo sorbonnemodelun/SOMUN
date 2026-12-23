@@ -3088,11 +3088,18 @@ function go(r,replace){
   const newRank=rankOf(r);
   navDir=newRank<oldRank?"left":"right";
   closeSheet();navMenuClose();route=r;if(r!=="pole")poleSel=null;if(r!=="event")evSel=null;
-  syncHash(replace);vtRun(navDir,()=>render());
+  const seat=SUP_SEAT&&r==="partenaires";SUP_SEAT=false;
+  syncHash(replace);vtRun(navDir,()=>{render();if(seat)supportSeat()});if(seat)requestAnimationFrame(supportSeat);
   if(r==="pole"&&poleSel)loadTasks().then(()=>render(true));
   if(r==="event")loadRegistrants();
 }
 function openEvent(id){evSel=String(id);go("event")}
+/* « Soutenir » / « Devenir partenaire » : page Partenaires, directement au bloc « Grandir ensemble » */
+let SUP_SEAT=false;
+function supportSeat(){const b=route==="partenaires"&&document.querySelector("#app>.view:not(.view-ghost) .px-why");if(!b)return;
+  let y=0;for(let e=b;e;e=e.offsetParent)y+=e.offsetTop; /* position réelle, sans le glissement d'apparition */
+  window.scrollTo({top:y,left:0,behavior:"instant"})}
+function goSupport(){SUP_SEAT=true;go("partenaires")}
 window.addEventListener("popstate",()=>{
   if(!readHash())return;
   closeSheet();
@@ -3872,7 +3879,7 @@ const PIL=[["p_globe","conferences"],["p_train","activites"],["p_mic","activites
 function pilHTML(){
   return `<section class="pil" aria-labelledby="pil-h"><div class="pil-in">
    <div class="h2-head"><div><p class="h2-kick"><span></span>${t("pil_kick")}</p><h2 class="h2-h light" id="pil-h">${t("pil_t")}</h2>
-    <div class="pil-lead"><p><b>${t("pil_stu")}</b> ${t("pil_stu_tx")}</p><p><b>${t("pil_ent")}</b> ${t("pil_ent_tx")} <a href="#partenaires" onclick="event.preventDefault();go('partenaires')">${t("pil_ent_go")}</a></p></div></div></div>
+    <div class="pil-lead"><p><b>${t("pil_stu")}</b> ${t("pil_stu_tx")}</p><p><b>${t("pil_ent")}</b> ${t("pil_ent_tx")} <a href="#partenaires" onclick="event.preventDefault();goSupport()">${t("pil_ent_go")}</a></p></div></div></div>
    <ol class="pil-grid">${PIL.map(([ic,r],i)=>`<li class="reveal" style="transition-delay:${i*70}ms"><a class="pil-card" href="#${r}" onclick="event.preventDefault();go('${r}')">
      <span class="pil-n" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="pil-ico">${agIco(ic,26,1.7)}</span>
      <b>${t("pil_"+(i+1)+"t")}</b><span class="pil-tx">${t("pil_"+(i+1))}</span><span class="pil-go">${t("pil_more")}${agIco("chevr",15,2)}</span></a></li>`).join("")}</ol>
@@ -4255,7 +4262,7 @@ function vNewYork(){
   <section class="ny-rt"><div class="ny-map em">${nyRoute()}</div><div class="ny-in ny-rt-in"><div><h2 class="bx-h2 em">${t("ny_rt")}</h2><p class="ny-lead em">${esc(t("ny_rl"))}</p></div>${nums?`<ul class="ny-nums">${nums}</ul>`:""}</div></section>
   <section class="jn" aria-labelledby="ny-jn-h"><div class="ny-end" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()"></div><div class="jn-in">
    <h2 class="jn-h" id="ny-jn-h">${t(member?"ny_jtm":"ny_jt")}</h2><p class="jn-tx">${esc(t(member?"ny_jxm":"ny_jx"))}</p>
-   <div class="jn-acts">${member?`<button class="btn gold" onclick="go('partenaires')">${t("ny_sup")}</button><button class="btn ghost-dark" onclick="go('conferences')">${t("ny_conf")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button><button class="btn ghost-dark" onclick="go('partenaires')">${t("ny_sup")}</button>`}</div>
+   <div class="jn-acts">${member?`<button class="btn gold" onclick="goSupport()">${t("ny_sup")}</button><button class="btn ghost-dark" onclick="go('conferences')">${t("ny_conf")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button><button class="btn ghost-dark" onclick="goSupport()">${t("ny_sup")}</button>`}</div>
   </div></section></div>`;
 }
 /* Grande photo d'une page, modifiable par le Bureau : remplacer, recadrer, revenir à celle d'origine.
@@ -9042,7 +9049,7 @@ function vHistoire(){
     <p class="h2-kick"><span></span>${esc(t("hx_jn_k",{s:season}))}</p>
     <h2 class="jn-h" id="hx-jn-h">${t("hx_jn_t")}</h2>
     <p class="jn-tx">${esc(t(member?"hx_jn_tx_m":"hx_jn_tx"))}</p>
-    <div class="jn-acts">${member?`<button class="btn gold" onclick="pxShare()">${t("px_w3mb")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button>`}<button class="btn ghost-dark" onclick="go('partenaires')">${t("hx_support")}</button></div>
+    <div class="jn-acts">${member?`<button class="btn gold" onclick="pxShare()">${t("px_w3mb")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button>`}<button class="btn ghost-dark" onclick="goSupport()">${t("hx_support")}</button></div>
   </div></section>`;
   return `<div class="v3 v3-page hi-page hi2">${hero}${warn}${body}${jn}</div>`;
 }
