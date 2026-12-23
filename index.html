@@ -3002,7 +3002,10 @@ async function detectTaskTable(){
 async function loadTasks(){
   if(!poleSel)return;
   const tbl=await detectTaskTable();
-  const r=await sb.from(tbl).select("*").eq("pole_id",poleSel).order("created_at");
+  const pid=poleSel;
+  const [r,pp]=await Promise.all([sb.from(tbl).select("*").eq("pole_id",pid).order("created_at"),sb.rpc("somun_pole_people",{p_pole:pid})]);
+  // Toute l'équipe du pôle, même pour un simple membre (espace-poles.sql) ; sinon, repli sur D.memberPoles
+  if(pp.error)delete D.polePeople[pid];else D.polePeople[pid]=pp.data||[];
   if(!r.error){
     D.tasks=r.data||[];
     if(!D.members.length&&S.user){
@@ -7522,13 +7525,19 @@ function isTaskSoon(tk){
   const d=daysTo(tk.due_date);
   return d>=0&&d<=2;
 }
+D.polePeople=D.polePeople||{};
+function polePerson(uid){
+  return (D.polePeople[poleSel]||[]).find(x=>x.user_id===uid)||D.members.find(x=>x.id===uid);
+}
 function assigneeName(uid){
   if(!uid)return null;
-  const m=D.members.find(x=>x.id===uid);
+  const m=polePerson(uid);
   if(!m)return null;
   return protectProperNames(`${m.prenom||""} ${m.nom||""}`.trim()||m.email||"");
 }
 function poleTeamRoster(pid){
+  const ppl=D.polePeople[pid];
+  if(ppl)return ppl.filter(x=>x.role).map(x=>({user_id:x.user_id,role:x.role,member:x}));
   const list=D.memberPoles.filter(x=>String(x.pole_id)===String(pid));
   const byId=Object.fromEntries(D.members.map(m=>[m.id,m]));
   return list.map(pm=>({user_id:pm.user_id,role:pm.role,member:byId[pm.user_id]||{}}));
@@ -7653,11 +7662,11 @@ function poleLeadSection(p){
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">
         <span><b>${esc(protectProperNames(m.prenom))} ${esc(protectProperNames(m.nom))}</b> <span class="mute">${esc(m.email)}</span></span>
         <div style="display:flex;gap:6px;align-items:center">
-          <select style="width:auto;min-height:34px;padding:4px 10px;font-size:13px" onchange="setPoleRole(${pid},'${sid(pm.user_id)}',this.value)">
+          ${isStaff()?`<select style="width:auto;min-height:34px;padding:4px 10px;font-size:13px" onchange="setPoleRole(${pid},'${sid(pm.user_id)}',this.value)">
             <option value="member" ${pm.role!=="lead"?"selected":""}>${t("pole_member")}</option>
             <option value="lead" ${pm.role==="lead"?"selected":""}>${t("pole_lead")}</option>
-          </select>
-          <button class="btn danger sm" onclick="removeFromPole(${pid},'${sid(pm.user_id)}',this)">✕</button>
+          </select>`:`<span class="tag ${pm.role==="lead"?"paid":""}">${t(pm.role==="lead"?"pole_lead":"pole_member")}</span>`}
+          ${isStaff()||pm.role!=="lead"?`<button class="btn danger sm" onclick="removeFromPole(${pid},'${sid(pm.user_id)}',this)" aria-label="${esc(t("del"))}">✕</button>`:""}
         </div>
       </div>`;
     }).join("")||`<p class="mute" style="margin:0">${t("none_yet")}</p>`}
@@ -7763,12 +7772,12 @@ async function openTaskDetail(taskId){
 
   <h4 style="margin:20px 0 8px;color:var(--marine)">💬 ${t("comments_t")} (${comments.length})</h4>
   <div class="comment-box">${comments.length?comments.map(c=>{
-    const m=D.members.find(x=>x.id===c.user_id);
-    const author=m?protectProperNames(`${m.prenom||""} ${m.nom||""}`.trim()||m.email):((S.user&&c.user_id===S.user.id)?protectProperNames(`${S.profile?.prenom||""} ${S.profile?.nom||""}`.trim()||S.user.email):"Membre");
-    const canDelC=S.user&&(c.user_id===S.user.id||isStaff());
+    const m=polePerson(c.author_id);
+    const author=m?protectProperNames(`${m.prenom||""} ${m.nom||""}`.trim()||m.email):((S.user&&c.author_id===S.user.id)?protectProperNames(`${S.profile?.prenom||""} ${S.profile?.nom||""}`.trim()||S.user.email):"Membre");
+    const canDelC=S.user&&(c.author_id===S.user.id||isStaff());
     return `<div class="comment-item">
       <div class="c-head"><strong>${esc(author)}</strong><span>${new Date(c.created_at).toLocaleDateString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${canDelC?` · <button type="button" class="linkish" style="color:var(--rouge);font-size:11px" onclick="deleteTaskComment(${tid},${idArg(c.id)})">✕</button>`:""}</span></div>
-      <div>${esc(c.body)}</div>
+      <div>${esc(c.content)}</div>
     </div>`;
   }).join(""):`<div class="mute" style="font-size:13px">${t("no_comments")}</div>`}</div>
   <form onsubmit="postTaskComment(event,${tid})" style="display:flex;gap:6px;margin-top:8px">
@@ -7829,7 +7838,7 @@ async function postTaskComment(ev,tid){
   ev.preventDefault();
   if(!S.user)return;
   const f=new FormData(ev.target),body=String(f.get("body")||"").trim();if(!body)return;
-  const {error}=await sb.from("pole_task_comments").insert({task_id:tid,user_id:S.user.id,body});
+  const {error}=await sb.from("pole_task_comments").insert({task_id:tid,author_id:S.user.id,content:body});
   if(error)return toast(errMsg(error));
   await openTaskDetail(tid);
 }
@@ -7843,19 +7852,19 @@ async function addMemberToPole(pid,btn){
   await withBusy(btn,async()=>{
     const {error}=await sb.from("pole_members").insert({user_id:sel.value,pole_id:pid,role:"member"});
     if(error)return toast(errMsg(error));
-    await loadAdmin();render(true);toast(t("t_ok"));
+    await Promise.all([loadAdmin(),loadTasks()]);render(true);toast(t("t_ok"));
   });
 }
 async function setPoleRole(pid,uid,role){
   const {error}=await sb.from("pole_members").update({role}).eq("pole_id",pid).eq("user_id",uid);
   if(error)return toast(errMsg(error));
-  await loadAdmin();render(true);toast(t("t_ok"));
+  await Promise.all([loadAdmin(),loadTasks()]);render(true);toast(t("t_ok"));
 }
 async function removeFromPole(pid,uid,btn){
   await withBusy(btn,async()=>{
     const {error}=await sb.from("pole_members").delete().eq("pole_id",pid).eq("user_id",uid);
     if(error)return toast(errMsg(error));
-    await loadAdmin();render(true);toast(t("t_ok"));
+    await Promise.all([loadAdmin(),loadTasks()]);render(true);toast(t("t_ok"));
   });
 }
 
@@ -8443,7 +8452,7 @@ async function deleteAccount(ev){
     const {error}=await sb.rpc("delete_my_account");
     if(error)return toast(errMsg(error));
     await sb.auth.signOut({scope:"local"});
-    S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.tasks=[];
+    S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];
     closeSheet();toast(t("t_deleted"));go("accueil",true);
   });
 }
@@ -8520,7 +8529,7 @@ async function savePwd(ev){
 }
 async function logout(){
   await sb.auth.signOut({scope:"local"});
-  S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.tasks=[];
+  S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];
   toast(t("t_bye"));go("accueil",true);
 }
 
