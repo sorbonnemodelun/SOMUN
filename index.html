@@ -227,12 +227,12 @@ a{color:var(--tx2);transition:color .2s var(--ease)}
 .bio-hero-photo.focus-come{object-position:28% 22%;transform:scale(1.06);transform-origin:28% 22%}
 .bio-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,138,0) 44%,rgba(23,23,138,.3) 72%,rgba(23,23,138,.92) 96%,var(--carte) 100%);pointer-events:none}
 .bio-body{position:relative;padding:0 22px 24px;margin-top:-18px}
-.bio-text{position:relative;text-align:left;background:rgba(23,23,138,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-left:4px solid var(--bleu-b);border-radius:16px;padding:15px 16px;margin:14px 0;white-space:pre-line;font-size:14.5px;line-height:1.65;color:var(--ink)}
-.w-ink{-webkit-mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,transparent 60%) 100% 0/250% 100% no-repeat;animation:wInk .3s linear both}
-@keyframes wInk{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.bio-text{position:relative;text-align:left;padding:0 6px;margin:20px 0 14px;white-space:pre-line;font-size:15px;line-height:1.65;color:var(--ink)}
+.w-ink{animation:wInk .38s cubic-bezier(.3,.6,.3,1) both}
+@keyframes wInk{from{opacity:0;filter:blur(5px)}60%{filter:blur(1px)}to{opacity:1;filter:blur(0)}}
 .bio-sign{position:relative}.bio-sign.w-wait img{opacity:0}
 .bio-sign canvas{position:absolute;mix-blend-mode:multiply;transform:rotate(-2deg);transform-origin:right bottom}
-.bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.bio-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:26px;padding:0 6px}
 .bio-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bio-socials{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;text-align:right}
 .bio-socials-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--mute)}
@@ -399,9 +399,9 @@ body:has(main .au) footer::before,body:has(main .cfx:not(.last)) footer::before{
 footer.in :is(.f-grid,.f-end){opacity:1;transform:none}
 .f-clip{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 html.app footer{margin-bottom:calc(-82px - max(10px,env(safe-area-inset-bottom)));padding-bottom:calc(82px + max(10px,env(safe-area-inset-bottom)))}
-/* Logo incrusté dans le fond : lauriers dorés, coupole et globe ton sur ton. Un seul mouvement continu, jamais relancé pendant le défilement (sinon il saccade dans Safari) : il glisse depuis le bord droit sur mobile, il monte depuis le bas ailleurs */
+/* Logo incrusté dans le fond : lauriers dorés, coupole et globe ton sur ton. Un seul mouvement continu (classe .up, posée quand le pied de page est assez visible pour qu'on le voie arriver), jamais relancé pendant le défilement (sinon il saccade dans Safari) : il glisse depuis le bord droit sur mobile, il monte depuis le bas ailleurs */
 footer .f-logo{position:absolute;top:26px;right:-58px;width:248px;height:auto;transform:translate3d(var(--lx,85%),var(--ly,22%),0) rotate(var(--lr,24deg));transition:transform 1.15s cubic-bezier(.22,.8,.24,1);will-change:transform;pointer-events:none}
-footer.in .f-logo{transform:none}
+footer.up .f-logo{transform:none}
 .f-inner{max-width:1120px;margin:0 auto}
 .f-grid{display:grid;gap:38px;padding:136px 0 34px}
 footer h2{display:block;margin:0 0 12px;color:#fff;font-family:var(--f-titre);font-weight:700;font-size:32px;line-height:1.05;letter-spacing:-.5px}
@@ -3166,6 +3166,7 @@ async function loadPrivate(autoSync=true){
   if(isStaff()||Object.values(D.myPoleRoles).includes("lead"))await loadAdmin();
   else{D.members=[];D.memberPoles=[]}
   nfLoad();
+  if(isAdh()&&!QUIZ.length)memberJs("quiz").catch(()=>{}); /* prêt avant d'ouvrir « Se former » */
 }
 async function loadAdmin(){
   const [m,pm]=await Promise.all([
@@ -3279,7 +3280,27 @@ function vtRun(kind,fn){
   let tr;try{tr=document.startViewTransition(()=>{try{fn()}finally{VT_RUN=false}})}catch(e){VT_RUN=false;delete de.dataset.vt;fn();return}
   tr.finished.catch(()=>{}).finally(()=>{if(!VT_RUN)delete de.dataset.vt});
 }
-function go(r,replace){
+/* Quiz et simulation : leur contenu arrive de Supabase. On reste sur la page en cours le temps de le recevoir (1,2 s au plus),
+   au lieu d'afficher une page d'attente remplacée aussitôt, ce qui faisait clignoter l'écran. */
+const LEARN=["ressources","jeux","quiz","diplomatie"];
+let GO_RUN=0;
+function learnWait(r){
+  if(!S.user||!isAdh())return null;
+  const w=[];
+  if(["jeux","quiz"].includes(r)&&!QUIZ.length&&!QUIZ_ERR)w.push(memberJs("quiz"));
+  if(r==="quiz"&&D.lb===null)w.push(loadLeaderboard());
+  if(w.length)return Promise.all(w);
+  if(r==="diplomatie"&&!window.SIM)return memberJs("simulateur");
+  return null;
+}
+function go(r,replace,ready){
+  const run=++GO_RUN,wait=ready?null:learnWait(r);
+  if(wait){
+    closeSheet();navMenuClose();
+    const next=()=>{if(run===GO_RUN)go(r,replace,true)};
+    Promise.race([wait.catch(()=>{}),new Promise(z=>setTimeout(z,1200))]).then(next);
+    return;
+  }
   MAP_FROM=null;CF_FROM=null;
   const oldRank=rankOf(route);
   const newRank=rankOf(r);
@@ -3305,6 +3326,7 @@ function supportSeat(){const b=route==="partenaires"&&document.querySelector("#a
   window.scrollTo({top:y,left:0,behavior:"instant"})}
 function goSupport(){SUP_SEAT=true;go("partenaires")}
 window.addEventListener("popstate",ev=>{
+  GO_RUN++; /* annule une ouverture de page encore en attente */
   if(!readHash())return;
   closeSheet();
   if(route==="accueil"&&MAP_FROM)mapReturn();else if(route==="conferences"&&CF_FROM)cfReturn(ev.hasUAVisualTransition);else{MAP_FROM=null;CF_FROM=null;render()}
@@ -3582,7 +3604,8 @@ function keepRestore(root,kept){
   root.querySelectorAll(":scope>.view details").forEach(d=>{const k=d.className;n[k]=n[k]||0;const o=kept.det.get(k+"#"+n[k]++);if(o!==undefined)d.open=o});
 }
 function observe(keep){
-  if(keep||!("IntersectionObserver" in window)){document.querySelectorAll(".reveal").forEach(e=>e.classList.add("show"));return}
+  /* Pages « Se former » : la page glisse déjà en entier, ses cartes ne réapparaissent pas une seconde fois */
+  if(keep||LEARN.includes(route)||!("IntersectionObserver" in window)){document.querySelectorAll(".reveal").forEach(e=>e.classList.add("show"));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target)}}),{threshold:.08});
   document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 }
@@ -3595,7 +3618,7 @@ function openSheet(html,extraClass=""){
   document.body.style.overflow="hidden";
   sheetWrite(sh);
 }
-/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent d'un seul mouvement, l'encre coule de gauche à droite à vitesse constante ;
+/* Fiches (Bureau, respos, partenaires) : le nom puis le texte s'écrivent mot à mot, dans l'ordre de lecture ; chaque mot sort du bleu, flou puis net, comme de l'encre qui se pose ;
    puis la signature se trace en suivant son vrai trait. Le texte occupe déjà sa place : rien ne bouge. Un toucher sur le texte affiche tout.
    Rythme : texte et signature tiennent en 2 s environ, quelle que soit la longueur. */
 let WRITE_RUN=0;
@@ -3605,10 +3628,10 @@ function sheetWrite(sh){
   let at=80;const parts=[];
   [sh.querySelector("h3"),body].forEach(el=>{
     const n=el&&[...el.childNodes].find(x=>x.nodeType===3&&x.data.trim());if(!n)return;
-    const len=n.data.length,ms=el===body?Math.min(900,Math.max(380,len*4)):Math.min(160,len*12),per=ms/len,box=document.createElement("span");
+    const len=n.data.length,ms=el===body?Math.min(760,Math.max(320,len*4)):Math.min(160,len*12),per=ms/len,box=document.createElement("span");
     let c=0;
     n.data.split(/(\s+)/).forEach(w=>{
-      if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDuration=Math.round(per*(w.length+7))+"ms";i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
+      if(w.trim()){const i=document.createElement("span");i.className="w-ink";i.textContent=w;i.style.animationDelay=Math.round(at+per*c)+"ms";box.append(i)}
       else if(w)box.append(w);
       c+=w.length});
     parts.push([box,n]);n.replaceWith(box);at+=ms;
@@ -3616,7 +3639,7 @@ function sheetWrite(sh){
   const img=body.querySelector(".bio-sign img");if(img)img.loading="eager";let stop=img?sigHide(img):null,ended=false;
   const finish=skip=>{if(ended)return;ended=true;clearTimeout(tm);body.removeEventListener("click",onSkip);parts.forEach(([b,n])=>{if(b.isConnected)b.replaceWith(n)});
     if(img&&stop){if(skip)stop();else sigWrite(img,()=>run===WRITE_RUN&&img.isConnected,stop)}};
-  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+90);
+  const onSkip=()=>finish(true),tm=setTimeout(()=>{if(run===WRITE_RUN&&body.isConnected)finish(false)},at+400);
   body.addEventListener("click",onSkip);
 }
 function sigHide(img){const b=img.parentNode;b.classList.add("w-wait");return ()=>{b.classList.remove("w-wait");const c=b.querySelector("canvas");if(c)c.remove()}}
@@ -7782,6 +7805,8 @@ function loadSim(){
 }
 const backGames=()=>`<button class="chip" onclick="go('jeux')">${t("back_games")}</button>`;
 function vJeux(){
+  if(!window.SIM&&isAdh())memberJs("simulateur").catch(()=>{}); /* prêt avant de lancer la simulation */
+  if(D.lb===null&&configured&&isAdh())loadLeaderboard();
   const total=QUIZ.length,m=qzMastered(),saved=simSaved();
   return `<h1>${t("jeux_t")}</h1><p class="mute">${t("jeux_s")}</p>
   <div class="jeux">
@@ -9785,7 +9810,10 @@ const ft=$("#foot");
   /* Arrivée du pied de page : lancée une fois quand il paraît, remise à zéro quand il est ressorti de l'écran */
   if(ft&&ft.offsetHeight){
     const top=ft.getBoundingClientRect().top,tab=innerWidth<860?92:0;
-    if(top<innerHeight-tab-40)ft.classList.add("in");else if(top>=innerHeight)ft.classList.remove("in");
+    const seen=innerHeight-tab-top;
+    if(seen>40)ft.classList.add("in");else if(top>=innerHeight)ft.classList.remove("in","up");
+    /* Le logo part plus tard que les textes : lancé dès le bord, il avait fini de monter avant qu'on ait assez défilé pour le voir */
+    if(seen>Math.min(210,ft.offsetHeight*.5))ft.classList.add("up");
   }
   document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90)||Boolean(ft&&ft.offsetHeight&&ft.getBoundingClientRect().top<190));
 }
