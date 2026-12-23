@@ -9106,7 +9106,7 @@ function auBad(ev){const f=ev.target.closest(".au-form");if(!f)return;f.classLis
 /* Carrousel de la page de connexion : ses propres photos (réglage connexion_photos, Administration > Organisation), en fondu toutes les 7 s.
    S'il est vidé, celles de l'accueil servent en attendant. Toucher un trait choisit la photo et arrête le défilement. */
 /* Photos de départ, tant que le Bureau n'a rien enregistré */
-const AU_DEF=["delegation-groupe.jpg#pos=50,0","delegation-arrivee.jpg#pos=50,24"];
+const AU_DEF=["delegation-groupe-2.jpg#pos=50,45","delegation-arrivee.jpg#pos=50,24"];
 const auList=()=>jsonCfg("connexion_photos",AU_DEF);
 const auPhotos=()=>auList().map((x,i)=>({u:safeAsset(phURL(x)),i})).filter(x=>x.u);
 const AU_MAX=8;
