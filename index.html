@@ -2016,6 +2016,10 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 @media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
 /* Carte -> conférence : la photo éclôt depuis la ville et devient l'ouverture de la page (mapFly) */
 .fly{position:fixed;inset:0;z-index:190;overflow:hidden;touch-action:none;color:#fff}
+/* Colonne de la page Conférences qui devient la grande photo de la page (sous le menu, qui ne bouge pas) */
+.cf-fly{position:fixed;inset:0;z-index:19;overflow:hidden;touch-action:none}
+.cf-fly-bg{position:absolute;inset:0;background:var(--marine);opacity:0}
+.bx-p.cf-fly-p{position:absolute;margin:0;max-height:none;transition:none;will-change:left,top,width,height}
 .fly-in{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,#00008E 0%,#020259 70%)}
 .fly-ph,.fly-sh{position:absolute;inset:0}
 .fly-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -3218,6 +3222,7 @@ function readHash(){
 }
 /* Changement de page : le navigateur fige une image de l'ancienne page et la fond dans la nouvelle (View Transitions).
    Rien ne saute, ne clignote ni ne défile sous les yeux. Sans cette fonction (anciens navigateurs), l'ancien glissé reste. */
+let CF_FROM=null; /* conférence ouverte depuis sa colonne, pour y revenir : {id,y} */
 let VT_RUN=false,MAP_FLY=false,MAP_FROM=null; /* MAP_FROM : fiche ouverte depuis la carte, pour y revenir */
 const vtOk=()=>Boolean(document.startViewTransition)&&!reduceMotionGlobe()&&!$("#intro")&&!INTRO_LOGIN&&!document.hidden;
 function vtRun(kind,fn){
@@ -3228,7 +3233,7 @@ function vtRun(kind,fn){
   tr.finished.catch(()=>{}).finally(()=>{if(!VT_RUN)delete de.dataset.vt});
 }
 function go(r,replace){
-  MAP_FROM=null;
+  MAP_FROM=null;CF_FROM=null;
   const oldRank=rankOf(route);
   const newRank=rankOf(r);
   navDir=newRank<oldRank?"left":"right";
@@ -3245,10 +3250,10 @@ function supportSeat(){const b=route==="partenaires"&&document.querySelector("#a
   let y=0;for(let e=b;e;e=e.offsetParent)y+=e.offsetTop; /* position réelle, sans le glissement d'apparition */
   window.scrollTo({top:y,left:0,behavior:"instant"})}
 function goSupport(){SUP_SEAT=true;go("partenaires")}
-window.addEventListener("popstate",()=>{
+window.addEventListener("popstate",ev=>{
   if(!readHash())return;
   closeSheet();
-  if(route==="accueil"&&MAP_FROM)mapReturn();else{MAP_FROM=null;render()}
+  if(route==="accueil"&&MAP_FROM)mapReturn();else if(route==="conferences"&&CF_FROM)cfReturn(ev.hasUAVisualTransition);else{MAP_FROM=null;CF_FROM=null;render()}
   if(route==="pole"&&poleSel){D.tasks=[];loadTasks().then(()=>render(true))}
   if(route==="event")loadRegistrants();
 });
@@ -5005,6 +5010,7 @@ function vConf(e,x){
   const my={month:"long",year:"numeric"},dates=!ok?t("cf_dates_tbd"):!multi?agF(s,{day:"numeric",...my}):s.slice(0,7)===f.slice(0,7)?`${dd(s).getDate()}–${agF(f,{day:"numeric",...my})}`:`${agF(s,{day:"numeric",month:"long"})} – ${agF(f,{day:"numeric",...my})}`;
   const n=Number(c.seats)||0,ins=cfStatus(c),apply=cfUrl(c.application_url),site=cfUrl(c.website_url),locked=!apply&&c.has_application&&!cfSignupOk();
   const back=map?`<a class="btn ghost-dark sm ny-back em" href="#accueil" onclick="event.preventDefault();history.back()">${agIco("left",16)} ${t("mp_back")}</a>`
+    :CF_FROM&&CF_FROM.ev===String(evSel)?`<a class="btn ghost-dark sm ny-back em" href="#conferences" onclick="event.preventDefault();history.back()">${agIco("left",16)} ${t("cf_nav")}</a>`
     :`<a class="btn ghost-dark sm ny-back em" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left",16)} ${t("activities")}</a>`;
   const long1=Math.max(...v.split(/[\s-]+/).map(q=>q.length),1);
   const maps=e.lieu?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.lieu)}`:"";
@@ -5631,15 +5637,90 @@ function vConferences(){
 Object.assign(I18N.fr,{cx_k:"Année {s}",cx_t:"Nos <em>conférences</em>",cx_go:"Voir les conférences",cx_mine:"Mon espace délégation",cx_staff:"Gérer les conférences",cx_photo:"Photo de la page",cx_st_soon:"Bientôt ouvert"});
 Object.assign(I18N.en,{cx_k:"{s}",cx_t:"Our <em>conferences</em>",cx_go:"See the conferences",cx_mine:"My delegation space",cx_staff:"Manage conferences",cx_photo:"Page photo",cx_st_soon:"Opening soon"});
 /* Une conférence s'ouvre dans sa page ; sans date, elle n'en a pas : sa carte s'affiche dans une fenêtre */
-function cfOpen(id){
+function cfOpen(id,el){
   const c=cfFind(id),e=c&&cfEvOf(c);if(!c)return;
-  if(e)openEvent(e.id);else openSheet(cfCard(c,false));
+  if(!e)openSheet(cfCard(c,false));
+  else if(el&&el.querySelector("img")&&!reduceMotionGlobe()&&el.animate)cfFly(c,e,el);
+  else openEvent(e.id);
+}
+/* Colonne -> page : la colonne touchée s'agrandit jusqu'à devenir la grande photo de la page, sans passer par un écran vide.
+   Le calque est une copie exacte de la colonne ; retour : elle reprend sa place. */
+const CF_EASE="cubic-bezier(.6,0,.12,1)";
+/* « manual » : au retour, le navigateur ne fait pas défiler la page qu'on quitte ; c'est cfReturn qui retrouve la hauteur */
+const cfScrollMode=m=>{try{history.scrollRestoration=m}catch(e){}};
+const cfSettle=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+const cfBox=(b,rad)=>({left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:rad});
+function cfLayer(el,box,rad){
+  const ov=document.createElement("div"),k=el.cloneNode(true),cs=getComputedStyle(el);ov.className="cf-fly";ov.setAttribute("aria-hidden","true");
+  ov.innerHTML='<div class="cf-fly-bg"></div>';
+  k.className="bx-p cx-p cf-fly-p";k.removeAttribute("href");k.removeAttribute("onclick");k.tabIndex=-1;
+  ["--bxw","--n"].forEach(v=>{const x=cs.getPropertyValue(v);if(x)k.style.setProperty(v,x)});
+  Object.assign(k.style,cfBox(box,rad));ov.appendChild(k);
+  ov.addEventListener("wheel",v=>v.preventDefault(),{passive:false});
+  document.body.appendChild(ov);
+  return {ov,k,bg:ov.firstChild,tx:[...k.querySelectorAll(".bx-p-tx,.bx-go,.cx-sel")]};
+}
+/* Taille de la grande photo d'une page conférence sur cet écran */
+function cfHeroBox(){
+  const d=document.createElement("div");d.style.cssText="position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none";
+  d.innerHTML='<div class="v3 bx ny cn"><section class="bx-hero"><div class="bx-hero-bg"></div></section></div>';
+  $("#app").appendChild(d);const b=d.querySelector(".bx-hero-bg"),h=b.offsetHeight;d.remove();
+  return {left:0,top:0,width:document.documentElement.clientWidth,height:h||innerHeight};
+}
+async function cfFly(c,e,el){
+  if(MAP_FLY)return;
+  const y=scrollY,id=String(e.id),open=()=>{cfScrollMode("manual");openEvent(id);cfScrollMode("auto");CF_FROM={id:String(c.id),ev:id,y,node:L&&L.k.cloneNode(true)};render(true)};
+  MAP_FLY=true;let L=null;
+  try{
+    const from=el.getBoundingClientRect(),to=cfHeroBox(),rad=getComputedStyle(el).borderTopLeftRadius,o={duration:780,easing:CF_EASE,fill:"forwards"};
+    L=cfLayer(el,from,rad);
+    await cfSettle(L.k.querySelector("img").decode(),400);
+    L.bg.animate([{opacity:0},{opacity:1}],{duration:520,easing:"ease",fill:"forwards"});
+    L.tx.forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:240,easing:"ease",fill:"forwards"}));
+    await cfSettle(L.k.animate([cfBox(from,rad),cfBox(to,"0px")],o).finished,1300);
+    if(route!=="conferences")return; /* retour ou autre page pendant l'effet */
+    open();
+    const pic=document.querySelector("#app>.view:not(.view-ghost) .ny-ph"),im=pic&&pic.querySelector("img");
+    if(im){im.loading="eager";await cfSettle(im.decode(),900)}
+    const b=pic&&pic.isConnected&&pic.getBoundingClientRect();
+    if(b&&b.width&&Math.abs(b.height-to.height)>1)await cfSettle(L.k.animate([cfBox(to,"0px"),cfBox(b,"0px")],{duration:220,easing:"ease",fill:"forwards"}).finished,500);
+    await cfSettle(L.ov.animate([{opacity:1},{opacity:0}],{duration:620,easing:"ease",fill:"forwards"}).finished,1000);
+  }catch(err){console.error(err);if(route==="conferences")open()}
+  finally{if(L)L.ov.remove();MAP_FLY=false}
+}
+/* swipe : Safari a déjà animé le retour lui-même, on se contente de retrouver la colonne */
+async function cfReturn(swipe){
+  const f=CF_FROM;CF_FROM=null;MAP_FROM=null;cfScrollMode("auto");
+  const pic=document.querySelector("#app>.view:not(.view-ghost) .ny-ph"),b=pic&&pic.getBoundingClientRect();
+  const seat=()=>window.scrollTo({top:f.y,left:0,behavior:"instant"});
+  const show=()=>{render();seat();const v=document.querySelector("#app>.view:not(.view-ghost) .bx");if(v)v.classList.add("landed");bxEmerge(true)};
+  if(swipe||MAP_FLY||!f.node||!b||b.bottom<innerHeight*.35||reduceMotionGlobe()||!document.body.animate){
+    if(swipe){VT_RUN=true;try{show()}finally{VT_RUN=false}}else vtRun("fade",show);
+    requestAnimationFrame(seat);return;
+  }
+  MAP_FLY=true;let L=null;
+  try{
+    L=cfLayer(f.node,b,"0px");L.bg.style.opacity=1;L.tx.forEach(q=>q.style.opacity=0);
+    /* la page s'efface sous la photo, puis la photo rejoint sa colonne */
+    await cfSettle(L.ov.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease"}).finished,600);
+    if(route!=="conferences")return;
+    vtRun("fade",show);
+    const el=[...document.querySelectorAll("#app .cx-p")].find(q=>q.dataset.cf===f.id);if(!el||!el.querySelector("img"))return;
+    const to=el.getBoundingClientRect(),rad=getComputedStyle(el).borderTopLeftRadius,o={duration:700,easing:CF_EASE,fill:"both"};
+    el.style.visibility="hidden";
+    requestAnimationFrame(seat);
+    L.bg.animate([{opacity:1},{opacity:0}],{duration:520,easing:"ease",fill:"both"});
+    L.tx.forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:300,delay:430,easing:"ease",fill:"both"}));
+    await cfSettle(L.k.animate([cfBox(b,"0px"),cfBox(to,rad)],o).finished,1200);
+    el.style.visibility="";
+  }catch(err){console.error(err)}
+  finally{document.querySelectorAll("#app .cx-p").forEach(q=>q.style.visibility="");if(L)L.ov.remove();MAP_FLY=false}
 }
 /* Une colonne par conférence, comme les portraits du Bureau. Téléphone et tablette : m1 / t3 évitent un trou dans la grille */
 function cfCol(c,i,n){
   const p=cfParts(c),u=cfPhotosOf(c)[0],city=T(c.city||""),name=T(c.name||""),st=cfStatus(c);
   const cls=[n%2?(i===0?"m1 first":""):(n===2||i===0||i===n-1?"m1"+(i?"":" first"):""),n%3===2&&i<2||n%3===1&&n>1&&i<4?"t3":n===1?"t6":""].join(" ");
-  return `<a class="bx-p cx-p em ${cls}" ${cfEvOf(c)?`href="#event-${sid(cfEvOf(c).id)}"`:'href="#conferences"'} onclick="event.preventDefault();cfOpen(${idArg(c.id)})">
+  return `<a class="bx-p cx-p em ${cls}" ${cfEvOf(c)?`href="#event-${sid(cfEvOf(c).id)}"`:'href="#conferences"'} data-cf="${esc(String(c.id))}" onclick="event.preventDefault();cfOpen(${idArg(c.id)},this)">
     ${u?`<img src="${esc(u)}"${cfAt(u)} alt="" onerror="this.remove()">`:`<span class="bx-init">${esc((city||name||"?")[0])}</span>`}
     <span class="bx-go" aria-hidden="true">${agIco("chevr",19,2.2)}</span>${cfIsDelegate(c.id)?`<span class="cf-sel cx-sel">${agIco("check",13,2.8)}${t("cf_selected")}</span>`:""}
     <span class="bx-p-tx"><span class="bx-role">${esc(p?p.day+" "+p.mon:t("cf_dates_tbd"))}</span><span class="bx-fn">${esc(city||name)}</span>${city?` <span class="bx-ln">${esc(name)}</span>`:""}<span class="cx-st ${st}"><i></i>${esc(t(st==="soon"?"cx_st_soon":"cn_h_"+st))}</span></span></a>`;
@@ -9654,6 +9735,25 @@ function bxSync(){
   const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
 }
 window.addEventListener("scroll",bxSync,{passive:true});window.addEventListener("resize",bxSync,{passive:true});
+/* Safari sur iPad laisse un pixel découvert au bord droit : derrière chaque bloc sombre pleine largeur,
+   le fond de la page prend la même couleur, à la même hauteur, pour qu'aucun trait clair n'apparaisse. */
+const EDGE_SEL=".bx-hero,.bx-team,.ny,.cfx.last,.jn,.mp-sec,.pil,.px-why,#px-ways,.au";
+let EDGE_RQ=0,EDGE_V="";
+function edgeSync(){
+  cancelAnimationFrame(EDGE_RQ);EDGE_RQ=requestAnimationFrame(()=>{
+    const v=document.querySelector("#app>.view:not(.view-ghost)"),w=document.documentElement.clientWidth,top=document.documentElement.getBoundingClientRect().top;
+    const L=(v?[...v.querySelectorAll(EDGE_SEL)]:[]).concat($("#foot")||[]).map(e=>{
+      const r=e.getBoundingClientRect(),c=getComputedStyle(e).backgroundColor;
+      return {a:Math.floor(r.top-top),b:Math.ceil(r.bottom-top),wide:r.width>=w-2,c:/^rgb\(/.test(c)?c:"var(--marine)"};
+    }).filter(x=>x.wide&&x.b>x.a).sort((x,y)=>x.a-y.a);
+    let y=0;const st=[];
+    L.forEach(x=>{const a=Math.max(x.a,y);if(x.b<=a)return;st.push(`transparent ${y}px ${a}px`,`${x.c} ${a}px ${x.b}px`);y=x.b});
+    const g=st.length?`linear-gradient(${st.join(",")},transparent ${y}px)`:"";
+    if(g!==EDGE_V){EDGE_V=g;document.body.style.backgroundImage=g;document.body.style.backgroundRepeat=g?"repeat-x":""}
+  });
+}
+if("ResizeObserver" in window){const o=new ResizeObserver(edgeSync);o.observe(document.body);const m=document.querySelector("#app");if(m){o.observe(m);new MutationObserver(edgeSync).observe(m,{childList:true,subtree:true})}}
+window.addEventListener("resize",edgeSync,{passive:true});
 
 
 /* Accueil : la vidéo descend et s'efface au défilement (variable --hs, de 0 à 1) */
