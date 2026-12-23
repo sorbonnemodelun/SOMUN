@@ -2257,7 +2257,9 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .bx-hero,.bx-team{margin-inline:calc(50% - 50vw);color:#fff;background:var(--marine);position:relative}
 .bx-hero{margin-top:calc(-24px - var(--hdr-h,72px));height:max(600px,100svh);overflow:hidden;isolation:isolate;display:flex;align-items:flex-end}
 .bx-hero-bg{position:absolute;inset:-1px 0 0;z-index:-1;overflow:hidden}
-.bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 45%}
+.bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block}
+/* L'apparition est portée par le cadre : sur l'image, elle annulerait le zoom du recadrage */
+.bx-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 45%}
 @keyframes bxZoom{from{opacity:0;filter:blur(18px);transform:scale(1.12)}60%{filter:blur(0)}to{opacity:1;filter:blur(0);transform:none}}
 .bx-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 24%,rgba(2,2,89,.05) 42%,rgba(2,2,89,.78) 74%,var(--marine) 98%)}
 .bx-hero-in{width:var(--bxw);margin:0 auto;padding-bottom:clamp(40px,7vh,76px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}
@@ -2301,7 +2303,7 @@ main:has(.bx){padding-bottom:0}
 /* ===== New York, objectif 2028 : photo plein écran, les douze places dans l'hémicycle, appel final ===== */
 .ny{background:var(--marine);margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)}
 .ny .bx-hero{background:linear-gradient(170deg,#00008E 0%,#020259 75%)}
-.ny .bx-hero-bg img{animation:none;object-position:50% 50%}
+.ny .bx-hero-bg img{object-position:50% 50%}
 .ny-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:70% 60%}
 .ny.landed .ny-ph{animation:none}
 .ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 26%,rgba(2,2,60,0) 48%,rgba(2,2,89,.7) 78%,var(--marine) 100%)}
@@ -2312,7 +2314,7 @@ main:has(.bx){padding-bottom:0}
 .ny-cd{text-align:right;color:#fff}
 .ny-cd b{display:block;white-space:nowrap;font:900 clamp(46px,6vw,92px)/.95 var(--f-marque);letter-spacing:-.02em}
 .ny-cd span{display:block;margin-top:8px;font:500 15px/1.4 var(--f-texte);color:rgba(255,255,255,.82)}
-.ny .pbg-tools{flex-basis:100%}
+.bx-hero .pbg-tools{flex-basis:100%}
 .ny-sec{position:relative;color:#fff;min-height:100svh;box-sizing:border-box;display:flex;align-items:center;padding:calc(var(--hdr-h,72px) + 24px) 0 60px}
 .ny-in{position:relative;width:var(--bxw);margin:0 calc(50% - var(--bxw)/2)}
 .ny-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,90px);align-items:center}
@@ -2416,7 +2418,7 @@ body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-
 /* Tablette en portrait : deux portraits puis trois */
 @media(min-width:600px) and (max-width:859px){.bx-row{grid-template-columns:repeat(6,1fr)}.bx-p{grid-column:span 2;height:44vw}.bx-p.first,.bx-p.second{grid-column:span 3;height:62vw;max-height:none}}
 @media(max-width:640px){.bx-ls{grid-template-columns:1fr;gap:10px}.bx-l{padding:12px;border-radius:22px}.bx-av{width:78px;height:90px}}
-@media(prefers-reduced-motion:reduce){.bx-hero-bg img{animation:none}.bx-go{transition:none}}
+@media(prefers-reduced-motion:reduce){.bx-ph{animation:none}.bx-go{transition:none}}
 
 </style>
 </head>
@@ -2504,7 +2506,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  perks:["Accès à tous les trainings","Tarifs adhérents sur voyages et soirées","Espace membre et study guides","Vote à l'assemblée générale"],
  pay:"Payer sur HelloAsso",need_acc:"Se connecter pour adhérer",secure:"Paiement sécurisé par HelloAsso, versé directement sur le compte de l'association.",
  ha_sync:"Important : utilise sur HelloAsso le même e-mail que ton compte ({e}). Ton adhésion sera reconnue automatiquement.",ha_verified:"Adhésion validée ✓",ha_unverified:"Adhésion non encore reconnue",paid_until:"valable jusqu'au {d}",refresh_status:"Actualiser mon statut",ha_soon:"Le paiement de la cotisation en ligne est en cours de configuration.",
- bx_kick:"Bureau {s}",bx_t:"L'équipe <em>SOMUN</em>",bx_s:"Cinq étudiants de la Sorbonne font vivre l'association toute l'année. Touche un portrait pour lire son histoire.",bx_go:"Rencontrer le Bureau",
+ bx_kick:"Bureau {s}",bx_t:"L'équipe <em>SOMUN</em>",bx_s:"Cinq étudiants de la Sorbonne font vivre l'association toute l'année. Touche un portrait pour lire son histoire.",bx_go:"Rencontrer le Bureau",bx_photo:"Photo d'équipe",
  bureau_t:"Membres du Bureau",bureau_s:"L'équipe dirigeante de Sorbonne Model United Nations 2026-2027.",
  see_bio:"Voir photo & bio",no_bio:"Biographie à venir.",edit_bio_photo:"Modifier photo & bio",f_photo_url:"Photo (URL https ou nom de fichier)",f_bio_photo_url:"Photo de la fiche bio (URL https ou nom de fichier)",f_photo_file:"Ou importer une photo depuis l'appareil",f_bio_full:"Biographie",
  admin_t:"Administration",admin_s:"Gère les membres, les pôles et le contenu du site.",admin_only:"Accès réservé au Bureau.",
@@ -2588,7 +2590,7 @@ en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_title:"Countdown",edit_mode
  perks:["Access to all trainings","Member prices on trips and parties","Member area and study guides","Vote at the general assembly"],
  pay:"Pay on HelloAsso",need_acc:"Log in to join",secure:"Secure payment through HelloAsso, paid directly to the association's account.",
  ha_sync:"Important: use the same email on HelloAsso as your account ({e}). Your membership will be recognised automatically.",ha_verified:"Membership verified ✓",ha_unverified:"Membership not recognised yet",paid_until:"valid until {d}",refresh_status:"Refresh status",ha_soon:"Online membership payment is currently being set up.",
- bx_kick:"Board {s}",bx_t:"The <em>SOMUN</em> team",bx_s:"Five Sorbonne students keep the association running all year long. Tap a portrait to read their story.",bx_go:"Meet the Board",
+ bx_kick:"Board {s}",bx_t:"The <em>SOMUN</em> team",bx_s:"Five Sorbonne students keep the association running all year long. Tap a portrait to read their story.",bx_go:"Meet the Board",bx_photo:"Team photo",
  bureau_t:"Board members",bureau_s:"The executive team of Sorbonne Model United Nations 2026-2027.",
  see_bio:"View photo & bio",no_bio:"Biography coming soon.",edit_bio_photo:"Edit photo & bio",f_photo_url:"Photo (https URL or filename)",f_bio_photo_url:"Bio card photo (https URL or filename)",f_photo_file:"Or upload a photo from your device",f_bio_full:"Biography",
  admin_t:"Administration",admin_s:"Manage members, teams and site content.",admin_only:"Access reserved for the Board.",
@@ -4214,7 +4216,7 @@ Object.assign(I18N.en,{
  ny_sup:"Support the project",ny_conf:"See our conferences",
  ny_photo:"Page photo",ny_change:"Change photo",ny_reset:"Original photo",ny_reset_q:"Restore the original photo?",ny_v_desk:"On a computer",ny_v_mob:"On a phone"
 });
-const nyPhoto=()=>safeAsset(phURL(jsonCfg("ny_photo",[])[0]))||NY_DEF;
+const nyPhoto=()=>pgPhoto("ny_photo");
 /* Hémicycle vu de dessus : douze places dorées, côte à côte au centre du troisième rang */
 function nyHemi(){
   let s="";
@@ -4238,9 +4240,9 @@ function nyRoute(){
 function vNewYork(){
   if(D.loading)return loadingBox();
   const nums=hsList().filter(x=>x&&String(x.v||"").trim()).map(x=>`<li class="em"><b>${esc(lang==="en"?String(x.v).replace(/ à /," to "):x.v)}</b><span>${esc(String(T(x.l)).replace(/(\d)-(\d)/g,"$1\u2011$2"))}</span></li>`).join("");
-  const u=nyPhoto(),staff=isStaff(),member=isAdhNow(),d=daysTo(NY_START),map=MAP_FROM&&MAP_FROM.id===NY_ROUTE;
+  const u=nyPhoto(),member=isAdhNow(),d=daysTo(NY_START),map=MAP_FROM&&MAP_FROM.id===NY_ROUTE;
   const back=`<a class="btn ghost-dark sm ny-back em" href="#accueil" onclick="event.preventDefault();${map?"history.back()":"go('accueil')"}">${agIco("left",16)} ${t(map?"mp_back":"home")}</a>`;
-  const tools=staff?`<div class="pbg-tools staff-only">${agIco("image",16)}<span>${t("ny_photo")}</span><input type="hidden" name="ny_photo" value="${esc(u)}" oninput="nySave(this.value)"><button type="button" class="btn ghost xs" onclick="cropOpen(this.previousElementSibling)">${agIco("crop",14)} ${t("crop_btn")}</button><button type="button" class="btn ghost xs" id="nyBtn" onclick="$('#nyFile').click()">${agIco("plus",14)} ${t("ny_change")}</button>${upBase(u)!==upBase(NY_DEF)?`<button type="button" class="btn ghost xs" onclick="nyReset()">${t("ny_reset")}</button>`:""}<input type="file" id="nyFile" accept="${UP_TYPES.join(",")}" hidden onchange="nyUpload(this)"><span class="up-msg" id="nyMsg" role="status" aria-live="polite"></span></div>`:"";
+  const tools=pgPhotoTools("ny_photo");
   return `<div class="v3 bx ny${map?" landed":""}">
   <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph"><img src="${esc(u)}" alt="" onerror="this.remove()"></div></div>
    <div class="bx-hero-in"><div>${back}<h1 class="bx-h1 em">${t("ny_h")}</h1><p class="bx-sub em">${esc(t("ny_s"))}</p></div>
@@ -4256,21 +4258,32 @@ function vNewYork(){
    <div class="jn-acts">${member?`<button class="btn gold" onclick="go('partenaires')">${t("ny_sup")}</button><button class="btn ghost-dark" onclick="go('conferences')">${t("ny_conf")}</button>`:`<button class="btn gold" onclick="go('adherer')">${t("join")}</button><button class="btn ghost-dark" onclick="go('partenaires')">${t("ny_sup")}</button>`}</div>
   </div></section></div>`;
 }
-/* Photo modifiable par le Bureau : remplacer, recadrer, revenir à celle d'origine */
-async function nySave(val){
+/* Grande photo d'une page, modifiable par le Bureau : remplacer, recadrer, revenir à celle d'origine.
+   Réglage site_settings du même nom (JSON [adresse#pos]) ; sans réglage, la photo d'origine (def). */
+const PG_PHOTOS={
+  ny_photo:{def:NY_DEF,dir:"site/new-york",label:"ny_photo"},
+  bureau_photo:{def:BOARD_DEPOT+"photo_bureau.jpeg",dir:"site/bureau",label:"bx_photo",pos:"#pos=50,65"} /* pos : cadrage du CSS quand rien n'est réglé */
+};
+const pgPhoto=k=>safeAsset(phURL(jsonCfg(k,[])[0]))||PG_PHOTOS[k].def;
+function pgPhotoTools(k){
+  if(!isStaff())return "";
+  const c=PG_PHOTOS[k],u=pgPhoto(k);
+  return `<div class="pbg-tools staff-only">${agIco("image",16)}<span>${t(c.label)}</span><input type="hidden" name="${k}" value="${esc(posOf(u)?u:u+(c.pos||""))}" oninput="pgPhotoSave('${k}',posOf(this.value)?this.value:this.value+'#pos=50,50')"><button type="button" class="btn ghost xs" onclick="cropOpen(this.previousElementSibling)">${agIco("crop",14)} ${t("crop_btn")}</button><button type="button" class="btn ghost xs" id="pgBtn" onclick="$('#pgFile').click()">${agIco("plus",14)} ${t("ny_change")}</button>${u!==c.def?`<button type="button" class="btn ghost xs" onclick="pgPhotoReset('${k}')">${t("ny_reset")}</button>`:""}<input type="file" id="pgFile" accept="${UP_TYPES.join(",")}" hidden onchange="pgPhotoUpload('${k}',this)"><span class="up-msg" id="pgMsg" role="status" aria-live="polite"></span></div>`;
+}
+async function pgPhotoSave(k,val){
   if(!isStaff())return;
-  const old=upBase(nyPhoto()),err=await cfgSave("ny_photo",val?[val]:[]);if(err){toast(errMsg(err));return err}
-  if(old!==upBase(val||NY_DEF))upRemove([old],"site/new-york/");
+  const c=PG_PHOTOS[k],old=upBase(pgPhoto(k)),err=await cfgSave(k,val?[val]:[]);if(err){toast(errMsg(err));return err}
+  if(old!==upBase(val||c.def))upRemove([old],c.dir+"/");
   render(true);toast(t("t_ok"));
 }
-async function nyUpload(inp){
+async function pgPhotoUpload(k,inp){
   const f=(inp.files||[])[0];inp.value="";if(!f||!isStaff())return;
-  const msg=$("#nyMsg"),btn=$("#nyBtn");if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
-  try{const u=await upImage(f,"site/new-york",2600);if(await nySave(u))upRemove([u],"site/new-york/")}
-  catch(e){const m=$("#nyMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
-  finally{const b=$("#nyBtn"),m=$("#nyMsg");if(b)b.disabled=false;if(m&&!m.classList.contains("err"))m.textContent=""}
+  const dir=PG_PHOTOS[k].dir,msg=$("#pgMsg"),btn=$("#pgBtn");if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
+  try{const u=await upImage(f,dir,2600);if(await pgPhotoSave(k,u))upRemove([u],dir+"/")}
+  catch(e){const m=$("#pgMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
+  finally{const b=$("#pgBtn"),m=$("#pgMsg");if(b)b.disabled=false;if(m&&!m.classList.contains("err"))m.textContent=""}
 }
-function nyReset(){if(confirm(t("ny_reset_q")))nySave("")}
+function pgPhotoReset(k){if(confirm(t("ny_reset_q")))pgPhotoSave(k,"")}
 
 
 /* --- Bloc final --- */
@@ -5086,7 +5099,8 @@ const CROP_VIEWS={
   bio_photo_url:[["crop_v_bio",.85,false],["crop_v_bio_wide",1.15,false]],
   avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]],
   accueil_photo:[["ph_v_tile",1.5,false],["ph_v_big",1.1,false]],
-  ny_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.5,false]]
+  ny_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.5,false]],
+  bureau_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.72,false]]
 };
 function posApply(img){
   if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
@@ -7097,9 +7111,9 @@ function vBureau(){
     </button>`}).join("");
   const leads=typeof leadsShown==="function"&&leadsShown();
   return `<div class="v3 bx">
-  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><img src="${BOARD_DEPOT}photo_bureau.jpeg" alt=""></div>
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="bx-ph"><img src="${esc(pgPhoto("bureau_photo"))}" alt="" onerror="this.remove()"></div></div>
     <div class="bx-hero-in"><div><p class="h2-kick em"><span></span>${esc(t("bx_kick",{s:agSeason()}))}</p><h1 class="bx-h1 em">${t("bx_t")}</h1><p class="bx-sub em">${esc(t("bx_s"))}</p></div>
-    <div class="bx-acts em"><a class="btn gold" ${pxScroll("bureau-top")}>${t("bx_go")}</a>${leads?`<a class="btn ghost-dark" ${pxScroll("respos")}>${t("leads_t")}</a>`:""}</div></div></section>
+    <div class="bx-acts em"><a class="btn gold" ${pxScroll("bureau-top")}>${t("bx_go")}</a>${leads?`<a class="btn ghost-dark" ${pxScroll("respos")}>${t("leads_t")}</a>`:""}</div>${pgPhotoTools("bureau_photo")}</div></section>
   <section class="bx-team" id="bureau-top" aria-label="${esc(t("bureau_t"))}"><div class="bx-in"><div class="bx-row">${cards}</div></div></section>
   ${leads?leadsSection():""}</div>`;
 }
