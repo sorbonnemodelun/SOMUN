@@ -2267,14 +2267,14 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 @media(max-width:859px),(orientation:portrait){.px>#px-ways .px-ways{grid-template-columns:1fr;grid-auto-rows:1fr}.px>#px-ways .px-way{min-height:230px}.px>#px-ways .px-way p{max-width:52ch}.px>#px-ways .px-n{font-size:clamp(76px,15vw,150px);left:auto;right:22px;top:20px}}
 /* ===== Page Bureau : photo d'équipe plein écran, portraits en colonnes, puis les respos de pôles ===== */
 .bx{--bxw:min(1400px,93vw)}
-.bx-hero,.bx-team{margin-inline:calc(50% - 50vw);color:#fff;background:var(--marine);position:relative}
+.bx-hero,.bx-team{margin-inline:calc(50% - 50vw - 1px);color:#fff;background:var(--marine);position:relative}
 .bx-hero{margin-top:calc(-24px - var(--hdr-h,72px));height:max(600px,100svh);overflow:hidden;isolation:isolate;display:flex;align-items:flex-end}
 .bx-hero-bg{position:absolute;inset:-1px 0 0;z-index:-1;overflow:hidden}
 .bx-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 65%;display:block}
 /* L'apparition est portée par le cadre : sur l'image, elle annulerait le zoom du recadrage */
 .bx-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 45%}
 @keyframes bxZoom{from{opacity:0;filter:blur(18px);transform:scale(1.12)}60%{filter:blur(0)}to{opacity:1;filter:blur(0);transform:none}}
-.bx-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 24%,rgba(2,2,89,.05) 42%,rgba(2,2,89,.78) 74%,var(--marine) 98%)}
+.bx-hero::after{content:"";position:absolute;inset:0 0 -2px;z-index:-1;background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 24%,rgba(2,2,89,.05) 42%,rgba(2,2,89,.78) 74%,var(--marine) 98%)}
 .bx-hero-in{width:var(--bxw);margin:0 auto;padding-bottom:clamp(40px,7vh,76px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}
 .bx .bx-h1{display:block;margin:12px 0 0;font:900 clamp(50px,7.6vw,116px)/.98 var(--f-marque);letter-spacing:-.025em;color:#fff}
 .bx-h1::before,.bx .bx-h2::before{content:none!important}
@@ -2314,12 +2314,14 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 @media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
 main:has(.bx){padding-bottom:0}
 /* ===== New York, objectif 2028 : photo plein écran, les douze places dans l'hémicycle, appel final ===== */
-.ny{background:var(--marine);margin-inline:calc(50% - 50vw);padding-inline:calc(50vw - 50%)}
+.ny{background:var(--marine);margin-inline:calc(50% - 50vw - 1px);padding-inline:calc(50vw - 50% + 1px)}
+/* Pages entièrement bleu nuit : le fond du site l'est aussi, aucun liseré clair au bord de l'écran ni au rebond du défilement */
+body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 .ny .bx-hero{background:linear-gradient(170deg,#00008E 0%,#020259 75%)}
 .ny .bx-hero-bg img{object-position:50% 50%}
 .ny-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:70% 60%}
 .ny.landed .ny-ph{animation:none}
-.ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 26%,rgba(2,2,60,0) 48%,rgba(2,2,89,.7) 78%,var(--marine) 100%)}
+.ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 26%,rgba(2,2,60,0) 48%,rgba(2,2,89,.7) 78%,var(--marine) 98%)}
 .ny .bx-h1{font-size:clamp(64px,min(12vw,23svh),210px);line-height:.88;letter-spacing:-.035em;text-shadow:0 6px 60px rgba(2,2,40,.45)}
 .ny .bx-h1 em{display:block;margin-top:.22em;font-size:.4em;line-height:1;letter-spacing:-.015em}
 .ny .bx-hero-in{align-items:flex-end}
@@ -2378,6 +2380,35 @@ main:has(.bx){padding-bottom:0}
 .ny-nums b{display:block;font:900 clamp(38px,4.2vw,66px)/1 var(--f-marque);letter-spacing:-.02em;color:var(--or);white-space:nowrap}
 .ny-nums span{display:block;margin-top:10px;font:500 15px/1.45 var(--f-texte);color:rgba(255,255,255,.82)}
 .mp-goal{margin-top:10px}
+/* Page Conférences : même format que le Bureau, une colonne par conférence */
+.cx-p{text-decoration:none;display:block}
+.cx-p>img,.cx-p>.zf{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 50%;transform:none;z-index:-2;border-radius:0}
+.cx-p::after{background:linear-gradient(180deg,rgba(2,2,89,.12) 0%,rgba(2,2,89,0) 30%,rgba(2,2,89,.62) 66%,rgba(2,2,89,.97) 100%)}
+.cx-p .bx-fn{font-size:clamp(20px,calc(var(--bxw)/var(--n,5)*.128),40px)}
+.cx-p .bx-role{text-transform:none;letter-spacing:.01em;font-size:13.5px}
+.cx-st{display:flex;align-items:center;gap:7px;margin-top:12px;white-space:nowrap;font:500 clamp(11px,calc(var(--bxw)/var(--n,5)*.062),13.5px)/1.3 var(--f-texte);color:rgba(255,255,255,.9)}
+.cx-st i{flex:none;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
+.cx-st.open i{background:var(--or)}
+.cx-st.closed{color:rgba(255,255,255,.66)}.cx-st.closed i{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.cx-sel{position:absolute;left:14px;top:14px}
+@media(hover:hover) and (min-width:860px){.bx-p.cx-p:hover{flex-grow:1.4}.bx-p.cx-p:hover .bx-go{transform:none}}
+.bx-row.many{overflow-x:auto;scroll-snap-type:x proximity}.bx-row.many>.cx-p{flex:1 0 190px;scroll-snap-align:start}
+.cx-note{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;max-width:52ch;font:400 14.5px/1.5 var(--f-texte);color:rgba(255,255,255,.8)}
+.cx-note .agi{flex:none;margin-top:2px;color:var(--or)}
+.cfx .bx-hero .h2-kick{text-shadow:0 1px 10px rgba(2,2,60,.9),0 0 3px rgba(2,2,60,.7)}
+.cfx :is(.cf-me-h,.ds-h){font-family:var(--f-marque);letter-spacing:-.015em}
+.cx-none{margin:0;padding:22vh 0;text-align:center;font:500 19px/1.5 var(--f-texte);color:rgba(255,255,255,.82)}
+.cfx.last .bx-team{-webkit-mask-image:none;mask-image:none;padding-bottom:clamp(28px,5vh,52px)}
+.cx-sec{width:var(--bxw);margin:0 calc(50% - var(--bxw)/2);padding:clamp(20px,4vh,46px) 0;scroll-margin-top:var(--hdr-h,72px);box-sizing:border-box}
+.cx-sec:last-child{padding-bottom:clamp(60px,9vh,100px)}
+.cx-sec .bx-h2{font-size:clamp(30px,4vw,54px);margin-bottom:clamp(18px,3vh,30px)}
+.cx-sec .bx-ls{flex:none;grid-auto-rows:auto}
+.cx-adm{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cx-adm li{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px 18px;border-radius:22px;background:#fff;border:1px solid rgba(2,2,89,.09);color:var(--marine)}
+.cx-adm-t{flex:1 1 260px;min-width:0}
+.cx-adm-t b{display:block;font:800 19px/1.2 var(--f-marque)}
+.cx-adm-t span{display:block;margin-top:4px;font-size:14px;color:#4a4a6a}
+.cx-adm .cf-staff{margin:0;padding:6px;flex:0 1 auto}
 /* Fiche d'une conférence : la page New York, avec les infos de la conférence */
 .cn .bx-hero-bg img{object-position:50% 50%}
 .cn .bx-h1{font-size:min(clamp(64px,min(12vw,23svh),210px),calc(var(--bxw)/(var(--l,8)*.68)))!important;overflow-wrap:anywhere}
@@ -2394,7 +2425,13 @@ main:has(.bx){padding-bottom:0}
 .cn .ny-map .r1{stroke-width:calc(var(--u,1)*1)}
 .cn-sec{position:relative;color:#fff;padding:clamp(30px,6vh,70px) 0}
 .cn-tile{color:var(--ink);display:flex;flex-direction:column;gap:30px;padding:clamp(22px,3vw,38px)}
-.cn .ev3-more{margin-top:0}.cn .ev3-more>.agh{color:#fff}
+.cn .ev3-more{margin-top:0}.cn .ev3-more>.agh{color:#fff;font:900 clamp(28px,3.2vw,46px)/1.1 var(--f-marque);letter-spacing:-.02em}
+.cn .ev3-more>.agh::before{content:none}
+.cn .ev3-tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:26px;padding:22px}
+.cn .ev3-tile:hover{border-color:var(--or);box-shadow:none}
+.cn .ev3-tile :is(b,.ag-day){color:#fff;font-family:var(--f-marque);letter-spacing:-.015em}
+.cn .ev3-tile :is(.ag-when small,.ev3-tt>span:last-child){color:rgba(255,255,255,.74)}
+.cn .ev3-tile .ag-chip{background:none;padding:0;color:var(--or)}.cn .ev3-tile .ag-chip::before{content:none}
 .cn .jn-h{text-wrap:balance;font-size:clamp(42px,7vw,96px)}
 .cn-st{margin-top:24px;padding:14px 18px 16px;border-radius:22px;border:2px dashed rgba(235,192,0,.75);background:rgba(2,2,60,.55);max-width:100%;box-sizing:border-box}
 .cn-st>span{display:block;margin-bottom:10px;font:600 14px var(--f-texte);color:rgba(255,255,255,.85)}
@@ -2511,6 +2548,10 @@ body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-
 @media(max-width:599px){.bx-hero-bg{bottom:36%}.bx-hero::after{background:linear-gradient(180deg,rgba(2,2,89,.26) 0%,rgba(2,2,89,0) 20%,rgba(2,2,89,0) 38%,rgba(2,2,89,.85) 56%,var(--marine) 64%)}}
 /* Tablette en portrait : deux portraits puis trois */
 @media(min-width:600px) and (max-width:859px){.bx-row{grid-template-columns:repeat(6,1fr)}.bx-p{grid-column:span 2;height:44vw}.bx-p.first,.bx-p.second{grid-column:span 3;height:62vw;max-height:none}}
+@media(max-width:599px){.cx-p{order:0}.cx-p.m1{grid-column:1/-1}.cx-p.m1:not(.first){height:62vw}.cx-p .bx-fn{font-size:clamp(23px,7.4vw,34px)}.cx-st{font-size:12px}.cx-p.first .cx-st{font-size:14px}
+  .cx-p::after{background:linear-gradient(180deg,rgba(2,2,89,0) 18%,rgba(2,2,89,.72) 58%,rgba(2,2,89,.97) 100%)}}
+@media(max-width:859px),(orientation:portrait){.cfx .bx-hero-bg{inset:-1px 0 auto;height:min(66%,130vw);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}.cfx .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.3) 0%,rgba(2,2,60,0) 24%)}}
+@media(min-width:600px) and (max-width:859px){.cx-p,.cx-p.first{order:0;grid-column:span 2;height:44vw}.cx-p.t3{grid-column:span 3;height:52vw}.cx-p.t6{grid-column:1/-1;height:62vw}.cx-p .bx-fn,.cx-p.first .bx-fn{font-size:clamp(24px,4.2vw,36px)}}
 @media(max-width:640px){.bx-ls{grid-template-columns:1fr;gap:10px}.bx-l{padding:12px;border-radius:22px}.bx-av{width:78px;height:90px}}
 @media(prefers-reduced-motion:reduce){.bx-ph{animation:none}.bx-go{transition:none}}
 
@@ -4209,7 +4250,7 @@ async function mapFly(i,id){
   const Z=.16,to=[cx-(cx-from[0])*Z,cy-(cy-from[1])*Z,from[2]*Z,from[3]*Z]; /* le point touché reste sous le doigt */
   const img=goal?nyPhoto():safeUrl(e.image_url),cf=!goal&&CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
   const ov=document.createElement("div");ov.className="fly";ov.setAttribute("aria-hidden","true");
-  ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}" alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
+  ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}"${cfAt(img)} alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
    <div class="fly-tx">${goal?`<span>${esc(t("mp_goal"))} 2028</span><b>${esc(T(c.n))}</b>`:`<span>${esc(T(e.title))}</span><b>${esc(T(c.n))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}`}</div>`;
   const inn=ov.querySelector(".fly-in"),ring=ov.querySelector(".fly-ring"),tx=[...ov.querySelector(".fly-tx").children],im=ov.querySelector("img");
   const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+4;
@@ -4290,7 +4331,7 @@ async function mapAuto(city,conf){
 const NY_ROUTE="new-york",NY_DEF="new-york-2028.jpg#pos=80,100",NY_START="2028-03-26"; /* NMUN New York 2028, session de mars : du 26 au 30 */
 ROUTES.push(NY_ROUTE);ROUTE_RANK[NY_ROUTE]=1.9;
 const cfPage=()=>route==="event"&&evSel!=null&&(D.events||[]).some(e=>String(e.id)===String(evSel)&&e.conference_id!=null); /* fiche d'une conférence */
-const bxRoute=()=>route==="bureau"||route===NY_ROUTE||cfPage(); /* pages qui partagent les apparitions du Bureau */
+const bxRoute=()=>route==="bureau"||route==="conferences"||route===NY_ROUTE||cfPage(); /* pages qui partagent les apparitions du Bureau */
 Object.assign(I18N.fr,{
  ny_see:"Découvrir l'objectif",ny_h:"New&nbsp;York <em>Objectif 2028</em>",
  ny_s:"Envoyer douze étudiants de la Sorbonne à NMUN, jusqu'au siège de l'ONU.",
@@ -4369,7 +4410,8 @@ function vNewYork(){
    Réglage site_settings du même nom (JSON [adresse#pos]) ; sans réglage, la photo d'origine (def). */
 const PG_PHOTOS={
   ny_photo:{def:NY_DEF,dir:"site/new-york",label:"ny_photo"},
-  bureau_photo:{def:BOARD_DEPOT+"photo_bureau.jpeg",dir:"site/bureau",label:"bx_photo",pos:"#pos=50,65"} /* pos : cadrage du CSS quand rien n'est réglé */
+  bureau_photo:{def:BOARD_DEPOT+"photo_bureau.jpeg",dir:"site/bureau",label:"bx_photo",pos:"#pos=50,65"},
+  conf_photo:{get def(){return cfDefPhoto()},dir:"site/conferences",label:"cx_photo",pos:"#pos=50,60"} /* pos : cadrage du CSS quand rien n'est réglé */
 };
 const pgPhoto=k=>safeAsset(phURL(jsonCfg(k,[])[0]))||PG_PHOTOS[k].def;
 function pgPhotoTools(k){
@@ -4947,6 +4989,10 @@ function cnRoute(ll,name,home){
   const d=`M${f(px)} ${f(py)}Q${f(cx+nx*L*.34)} ${f(cy+ny*L*.34)} ${f(qx)} ${f(qy)}`,s=steep?1:dx<0?-1:1;
   return `<svg viewBox="${f(cx-w/2)} ${f(cy-u/2)} ${f(w)} ${f(u)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="--u:${f(u/100)}"><g id="mpBase"${MAP_LAND?' data-ok="1"':""}>${MAP_LAND?`<path class="mp-sph" d="${MAP_LAND["mp-sph"]}"/><path class="mp-land" d="${MAP_LAND["mp-land"]}"/>`:""}</g>${pts}${home?mk("n",qx,qy,name,1):`<path class="r0" d="${d}"/><path class="r1" d="${d}" pathLength="1"/>${mk("p",px,py,"Paris",steep?1:-s)}${mk("n",qx,qy,name,s)}`}</svg>`;
 }
+/* Point fort de chaque photo de ville (en % de la largeur) : il reste visible sur téléphone et dans les colonnes étroites.
+   Un cadrage choisi par le Bureau passe avant. */
+const CF_FOCUS={"mww9kvpx-jgjon1":25,"mww9qev2-x82ecv":50,"mwwer7xq-1mu48i":90,"mwwev843-yum4er":68,"mwwf3ehp-lhudks":88};
+const cfAt=u=>{const k=!posOf(u)&&Object.keys(CF_FOCUS).find(q=>String(u).includes(q));return k?` style="object-position:${CF_FOCUS[k]}% 50%"`:""};
 /* x : ce que la fiche événement a déjà préparé (statut, documents, boutons, autres événements) */
 function vConf(e,x){
   const c=cfFind(e.conference_id)||{id:e.conference_id,name:e.title,city:e.lieu,start_date:isoDay(e.date),end_date:agEnd(e),photos:[e.image_url]};
@@ -4975,7 +5021,7 @@ function vConf(e,x){
     +`<button class="btn ${main?"ghost-dark":"gold"}" onclick="go('conferences')">${t("ny_conf")}</button>${x.ics}`)
     +(site?`<a class="btn ghost-dark" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
   return `<div class="v3 bx ny cn${map?" landed":""}">
-  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph">${u?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:""}</div></div>
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph">${u?`<img src="${esc(u)}"${cfAt(u)} alt="" onerror="this.remove()">`:""}</div></div>
    <div class="bx-hero-in"><div>${back}<h1 class="bx-h1 em" style="--l:${long1}">${esc(v)}${city?` <em>${esc(name)}</em>`:""}</h1><p class="bx-sub em">${esc(agTypeName(e.type)+", "+(ok?dates:dates.toLowerCase()))}</p>${sel}</div>
     ${left>0?`<p class="ny-cd em"><b>${lang==="fr"?"J":"D"}-${left}</b><span>${esc(t("cn_cd"))}</span></p>`:""}${x.staff}</div></section>
   <section class="ny-sec"><div class="ny-in">
@@ -4986,7 +5032,7 @@ function vConf(e,x){
   ${ll?`<section class="ny-rt"><div class="ny-map em">${cnRoute(ll,city,home)}</div><div class="ny-in ny-rt-in"><div><h2 class="bx-h2 em">${t(home?"cn_rt0":"cn_rt",{v:esc(city)})}</h2><p class="ny-lead em">${esc(t("cn_rl"))}</p></div><ul class="ny-nums">${nums.map(([b,q])=>`<li class="em"><b>${esc(b)}</b><span>${esc(q)}</span></li>`).join("")}</ul></div></section>`:""}
   ${inner?`<section class="cn-sec"><div class="ny-in"><div class="tile cn-tile">${inner}</div></div></section>`:""}
   ${x.moreHTML?`<section class="cn-sec"><div class="ny-in">${x.moreHTML}</div></section>`:""}
-  <section class="jn" aria-labelledby="cn-jn-h"><div class="ny-end" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="jn-in">
+  <section class="jn" aria-labelledby="cn-jn-h"><div class="ny-end" aria-hidden="true">${u?`<img src="${esc(u)}"${cfAt(u)} alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="jn-in">
    <h2 class="jn-h" id="cn-jn-h">${t("cn_h_"+(past?"past":ins))}</h2>
    ${pick}<div class="cn-reg">${x.status}${x.stepsHTML}${info}</div>
    <div class="jn-acts">${acts}</div>
@@ -5559,18 +5605,54 @@ function vConferences(){
     if(!CF.busy)cfLoad().then(()=>{if(route==="conferences")render(true)});
     return loadingBox();
   }
-  const head=`<div class="ag-head"><div><h1 class="ag-h1">${t("cf_nav")}</h1><p class="ag-sub">${esc(t("cf_sub"))}</p></div>${isStaff()?`<div class="ag-tools"><button class="btn" onclick="cfEdit()">+ ${t("cf_add")}</button></div>`:""}</div>`;
-  const wrap=html=>`<div class="v3 v3-page cf-page">${agSwitch("conferences")}${head}${html}</div>`;
-  const up=CF.list.filter(c=>!cfPast(c)),past=CF.list.filter(cfPast).reverse(),mine=up.filter(c=>cfIsDelegate(c.id));
+  const up=CF.list.filter(c=>!cfPast(c)),past=CF.list.filter(cfPast).reverse(),mine=up.filter(c=>cfIsDelegate(c.id)),staff=isStaff(),n=up.length;
+  /* Espaces de délégation : les miens, celui que le Bureau a ouvert, ou la démonstration */
+  const open=staff&&CFX.open&&cfFind(CFX.open)&&!mine.some(c=>String(c.id)===String(CFX.open))?cfFind(CFX.open):null;
+  const spaces=(DS_DEMO?dsDemoHTML():"")+(open?dsSpace(open,dsCtx(open,"bureau")):"")+mine.map(cfMine).join("");
+  const warn=staff?[CF.missing?t("cf_missing"):cfNoAgendaLink()?t("cf_agenda_sql"):"",!CFX.ok.ann&&!CF.missing&&!DS_DEMO?t("ds_sql"):""].filter(Boolean).map(x=>`<div class="cf-warn">${x}</div>`).join(""):"";
   /* Hors adhérents : tout est visible, seule l'inscription est réservée */
-  const note=cfSignupOk()||!CF.list.length?"":`<div class="cf-note"><span>${agIco("lock",18)}${S.user?t("cf_join_note"):t("cf_login_note")}</span><button class="btn sm" onclick="go('adherer')">${S.user?t("join"):t("login")}</button></div>`;
-  return wrap(`${note}${CF.missing&&isStaff()?`<div class="cf-warn">${t("cf_missing")}</div>`:!CF.missing&&isStaff()&&cfNoAgendaLink()?`<div class="cf-warn">${t("cf_agenda_sql")}</div>`:""}
-   ${DS_DEMO?`<section class="cf-mine">${dsDemoHTML()}</section>`:""}
-   ${isStaff()&&CFX.open&&cfFind(CFX.open)&&!mine.some(c=>String(c.id)===String(CFX.open))?`<section class="cf-mine">${dsSpace(cfFind(CFX.open),dsCtx(cfFind(CFX.open),"bureau"))}</section>`:""}
-   ${isStaff()&&CF.ready&&!CFX.ok.ann&&!CF.missing&&!DS_DEMO?`<div class="cf-warn">${t("ds_sql")}</div>`:""}
-   ${mine.length?`<section class="cf-mine" aria-label="${esc(t("cf_mine_t"))}">${mine.map(cfMine).join("")}</section>`:""}
-   <section class="cf-sec"><h2 class="agh">${t("cf_season")}</h2>${up.length?`<div class="cf-list">${up.map(c=>cfCard(c,false)).join("")}</div>`:`<div class="tile ag-nores" style="margin-top:16px">${t("cf_none")}</div>`}</section>
-   ${past.length?`<details class="tile ag-tile ag-pastg cf-past"><summary><h2 class="agh">${t("cf_past")}</h2><span class="ag-cnt">${past.length}</span></summary><div class="cf-list">${past.map(c=>cfCard(c,true)).join("")}</div></details>`:""}`);
+  const note=cfSignupOk()||!CF.list.length?"":`<p class="cx-note em">${agIco("lock",17)}<span>${S.user?t("cf_join_note"):t("cf_login_note")}</span></p>`;
+  const below=[
+    spaces?`<section class="cx-sec cf-mine" id="cx-mine" aria-label="${esc(t("cf_mine_t"))}">${spaces}</section>`:"",
+    staff&&CF.list.length?`<section class="cx-sec"><h2 class="bx-h2">${t("cx_staff")}</h2>${warn}<ul class="cx-adm">${up.concat(past).map(cfAdmRow).join("")}</ul></section>`:warn?`<section class="cx-sec">${warn}</section>`:"",
+    past.length?`<section class="cx-sec"><h2 class="bx-h2">${t("cf_past")}</h2><div class="bx-ls">${past.map(cfPastCard).join("")}</div></section>`:""
+  ].join("");
+  return `<div class="v3 bx cfx${below?"":" last"}">
+  <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="bx-ph"><img src="${esc(pgPhoto("conf_photo"))}" alt="" onerror="this.remove()"></div></div>
+   <div class="bx-hero-in"><div><p class="h2-kick em"><span></span>${esc(t("cx_k",{s:agSeason()}))}</p><h1 class="bx-h1 em">${t("cx_t")}</h1><p class="bx-sub em">${esc(t("cf_sub"))}</p>${note}</div>
+    <div class="bx-acts em">${mine.length?`<a class="btn gold" ${pxScroll("cx-mine")}>${t("cx_mine")}</a>`:""}${n?`<a class="btn ${mine.length?"ghost-dark":"gold"}" ${pxScroll("cx-row")}>${t("cx_go")}</a>`:""}${cfSignupOk()?"":`<button class="btn ghost-dark" onclick="go('${S.user?"adherer":"login"}')">${S.user?t("join"):t("login")}</button>`}${isAdh()?"":`<button class="btn ghost-dark" onclick="go('activites')">${t("activities")}</button>`}${staff?`<button class="btn ghost-dark staff-only" onclick="cfEdit()">+ ${t("cf_add")}</button>`:""}</div>${pgPhotoTools("conf_photo")}</div></section>
+  <section class="bx-team" id="cx-row" aria-label="${esc(t("cf_season"))}"><div class="bx-in">${n?`<div class="bx-row${n>7?" many":""}" style="--n:${n}">${up.map((c,i)=>cfCol(c,i,n)).join("")}</div>`:`<p class="cx-none em">${t("cf_none")}</p>`}</div></section>
+  ${below}</div>`;
+}
+Object.assign(I18N.fr,{cx_k:"Année {s}",cx_t:"Nos <em>conférences</em>",cx_go:"Voir les conférences",cx_mine:"Mon espace délégation",cx_staff:"Gérer les conférences",cx_photo:"Photo de la page",cx_st_soon:"Bientôt ouvert"});
+Object.assign(I18N.en,{cx_k:"{s}",cx_t:"Our <em>conferences</em>",cx_go:"See the conferences",cx_mine:"My delegation space",cx_staff:"Manage conferences",cx_photo:"Page photo",cx_st_soon:"Opening soon"});
+/* Grande photo par défaut : la délégation de PIMUN (en largeur) parmi les photos de l'accueil, sinon la première */
+const cfDefPhoto=()=>{const L=jsonCfg("accueil_photos",[]).map(phURL).map(safeUrl).filter(Boolean);return L.find(u=>u.includes("mxxsl35a-ihomb5"))||L[0]||NY_DEF};
+/* Une conférence s'ouvre dans sa page ; sans date, elle n'en a pas : sa carte s'affiche dans une fenêtre */
+function cfOpen(id){
+  const c=cfFind(id),e=c&&cfEvOf(c);if(!c)return;
+  if(e)openEvent(e.id);else openSheet(cfCard(c,false));
+}
+/* Une colonne par conférence, comme les portraits du Bureau. Téléphone et tablette : m1 / t3 évitent un trou dans la grille */
+function cfCol(c,i,n){
+  const p=cfParts(c),u=cfPhotosOf(c)[0],city=T(c.city||""),name=T(c.name||""),st=cfStatus(c);
+  const cls=[n%2?(i===0?"m1 first":""):(n===2||i===0||i===n-1?"m1"+(i?"":" first"):""),n%3===2&&i<2||n%3===1&&n>1&&i<4?"t3":n===1?"t6":""].join(" ");
+  return `<a class="bx-p cx-p em ${cls}" ${cfEvOf(c)?`href="#event-${sid(cfEvOf(c).id)}"`:'href="#conferences"'} onclick="event.preventDefault();cfOpen(${idArg(c.id)})">
+    ${u?`<img src="${esc(u)}"${cfAt(u)} alt="" onerror="this.remove()">`:`<span class="bx-init">${esc((city||name||"?")[0])}</span>`}
+    <span class="bx-go" aria-hidden="true">${agIco("chevr",19,2.2)}</span>${cfIsDelegate(c.id)?`<span class="cf-sel cx-sel">${agIco("check",13,2.8)}${t("cf_selected")}</span>`:""}
+    <span class="bx-p-tx"><span class="bx-role">${esc(p?p.day+" "+p.mon:t("cf_dates_tbd"))}</span><span class="bx-fn">${esc(city||name)}</span>${city?` <span class="bx-ln">${esc(name)}</span>`:""}<span class="cx-st ${st}"><i></i>${esc(t(st==="soon"?"cx_st_soon":"cn_h_"+st))}</span></span></a>`;
+}
+/* Bureau : une ligne par conférence. « Espace délégation » reste toujours là, le reste suit le mode édition */
+function cfAdmRow(c){
+  const id=idArg(c.id),p=cfParts(c),apply=cfUrl(c.application_url),st=cfStatus(c),n=CF.deleg.filter(d=>String(d.conference_id)===String(c.id)).length;
+  const why=!p?t("cf_nodate"):cfPast(c)?"":!apply&&c.has_application?t("cf_link_hidden"):apply&&st!=="open"?t("cf_link_closed"):"";
+  return `<li><div class="cx-adm-t"><b>${esc(T(c.name))}</b><span>${esc([T(c.city||""),p?p.day+" "+p.mon:t("cf_dates_tbd"),cfPast(c)?"":cfStatusTxt(c)].filter(Boolean).join(", "))}</span>${why?`<p class="cf-nodate">${why}</p>`:""}</div>
+   <button class="btn sm ds-open-btn" onclick="dsOpen(${id})">${agIco("users",16)}${t("ds_open")}</button>
+   <div class="cf-staff"><button class="btn ghost xs" onclick="cfEdit(${id})">${t("edit")}</button><button class="btn ghost xs" onclick="cfDelegates(${id})">${t("cf_deleg")} (${n})</button><button class="btn ghost xs" onclick="cfLogi(${id})">${t("cf_logi")}</button><button class="btn danger xs" onclick="cfDelete(${id},this)">${t("del")}</button></div></li>`;
+}
+function cfPastCard(c){
+  const p=cfParts(c),u=cfPhotosOf(c)[0];
+  return `<button type="button" class="bx-l" onclick="cfOpen(${idArg(c.id)})">${u?`<img class="bx-av" src="${esc(u)}"${cfAt(u)} alt="" loading="lazy">`:`<span class="bx-av">${esc(T(c.city||c.name||"?")[0])}</span>`}<span class="bx-l-tx"><b>${esc(T(c.city||c.name))}</b><span>${esc([c.city?T(c.name):"",p?p.day+" "+p.mon:""].filter(Boolean).join(", "))}</span></span><i aria-hidden="true">${agIco("chevr",20,2)}</i></button>`;
 }
 /* Fiche de la conférence dans l'agenda (événement réel lié, ou celui créé à partir de la conférence) */
 const cfEvOf=c=>(D.events||[]).find(e=>e.conference_id!=null&&String(e.conference_id)===String(c.id))||null;
@@ -9562,7 +9644,7 @@ function bxEmerge(instant){
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
 function bxSync(){
-  const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":".ny")):document.querySelector("#app>.view:not(.view-ghost) .au");
+  const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":route==="conferences"?":is(.cfx.last,.cfx:not(.last)>.bx-team)":".ny")):document.querySelector("#app>.view:not(.view-ghost) .au");
   document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90));
   const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
 }
