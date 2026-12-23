@@ -2417,13 +2417,15 @@ body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
 /* Connexion, création de compte et mot de passe : photos des délégations à gauche, formulaire sur bleu nuit à droite */
 .au{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) -48px;min-height:max(680px,100svh);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(440px,1fr)}
 .au-ph{position:relative;overflow:hidden}
-.au-ph img{-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 99%);mask-image:linear-gradient(90deg,#000 72%,transparent 99%);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.09);transition:opacity 1.6s cubic-bezier(.33,0,.2,1),transform 9s cubic-bezier(.16,.6,.3,1)}
-.au-ph img.on{opacity:1;transform:none}
+.au-fr{-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 99%);mask-image:linear-gradient(90deg,#000 72%,transparent 99%);position:absolute;inset:0;overflow:hidden;opacity:0;transform:scale(1.09);transition:opacity 1.6s cubic-bezier(.33,0,.2,1),transform 9s cubic-bezier(.16,.6,.3,1)}
+.au-fr.on{opacity:1;transform:none}
+.au-fr img{width:100%;height:100%;object-fit:cover;display:block}
 .au-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,.34) 0%,rgba(2,2,89,0) 22%,rgba(2,2,89,0) 58%,rgba(2,2,89,.82) 100%)}
 .au-cap{position:absolute;z-index:2;left:max(24px,3.5vw);right:24%;bottom:clamp(28px,5vh,52px)}
-.au-cap p{margin:0 0 14px;font-family:var(--f-titre);font-weight:700;font-size:clamp(17px,1.7vw,23px);line-height:1.3;text-wrap:balance;text-shadow:0 1px 14px rgba(2,2,60,.55);transition:opacity .45s}
-.au-cap p.out{opacity:0}
 .au-seg{display:flex;gap:8px}
+.au-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:14px 0}
+.au-ed figure{margin:0}.au-ed-im{height:150px;border-radius:14px;overflow:hidden;background:var(--soft)}.au-ed-im img{width:100%;height:100%;object-fit:cover;display:block}
+.au-ed-t{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.au-ed-t .btn{min-height:38px}
 .au-seg button{flex:0 1 64px;height:28px;padding:12px 0;border:0;background:none;cursor:pointer}
 .au-seg i{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.38);overflow:hidden}
 .au-seg i::after{content:"";display:block;height:100%;border-radius:9px;background:var(--or);transform:scaleX(0);transform-origin:0 50%}
@@ -2457,14 +2459,14 @@ body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
 @keyframes auBad{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
 @media(max-width:899px){
   .au{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(270px,41svh,520px) auto}
-  .au-ph img{-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+  .au-fr{-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
   .au-ph::after{background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 30%,rgba(2,2,89,0) 50%,rgba(2,2,89,.72) 88%)}
-  .au-cap{left:max(22px,calc(50% - 230px));right:22px;bottom:6px}.au-cap p{font-size:15px;margin-bottom:2px}
+  .au-cap{left:max(22px,calc(50% - 230px));right:22px;bottom:6px}
   .au-side{align-items:flex-start;padding:16px 22px calc(120px + env(safe-area-inset-bottom))}
   .au-form{max-width:460px}.au-form h1{font-size:36px}.au-sub{margin-bottom:8px}
   .au-globe{right:-240px;top:0;margin-top:0;width:560px}
 }
-@media(prefers-reduced-motion:reduce){.au-in,.au-form.bad{animation:none}.au-globe *{animation:none;stroke-dashoffset:0}.au-ph img{transform:none;transition:opacity .3s}}
+@media(prefers-reduced-motion:reduce){.au-in,.au-form.bad{animation:none}.au-globe *{animation:none;stroke-dashoffset:0}.au-fr{transform:none;transition:opacity .3s}}
 body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-radius:13px;padding:4px 7px}
 @media(max-width:1099px){.bx-ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:859px),(orientation:portrait){
@@ -5180,7 +5182,8 @@ const CROP_VIEWS={
   avatar_url:[["av_v_menu",1,true],["av_v_account",1,true]],
   accueil_photo:[["ph_v_tile",1.5,false],["ph_v_big",1.1,false]],
   ny_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.5,false]],
-  bureau_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.72,false]]
+  bureau_photo:[["ny_v_desk",1.78,false],["ny_v_mob",.72,false]],
+  connexion_photo:[["ny_v_desk",.96,false],["ny_v_mob",1.13,false]]
 };
 function posApply(img){
   if(!img||img.tagName!=="IMG"||img.closest(".crop-modal"))return;
@@ -8287,6 +8290,8 @@ function adminOrg(){
     </form>
   </div>
 
+  ${auAdminHTML()}
+
   <h2>👔 ${t("manage_board")} <button onclick="editBoard()">+ ${t("add_board")}</button></h2>
   ${orderedBoard.map(m=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
     <span><b>${esc(protectProperNames(m.name))}</b> <span class="mute">· ${esc(m.role_fr||"")}</span></span>
@@ -8707,17 +8712,20 @@ function auPwShow(b){
   i.type=on?"text":"password";b.textContent=t(on?"au_hide":"au_show");b.setAttribute("aria-pressed",String(on));
 }
 function auBad(ev){const f=ev.target.closest(".au-form");if(!f)return;f.classList.remove("bad");void f.offsetWidth;f.classList.add("bad")}
-/* Photos des délégations (celles de l'accueil, modifiables par le Bureau), en fondu toutes les 7 s ; toucher un trait choisit la photo et arrête le défilement */
+/* Carrousel de la page de connexion : ses propres photos (réglage connexion_photos, Administration > Organisation), en fondu toutes les 7 s.
+   Tant qu'il est vide, celles de l'accueil servent en attendant. Toucher un trait choisit la photo et arrête le défilement. */
+const auPhotos=()=>jsonCfg("connexion_photos",[]).map((x,i)=>({u:safeAsset(phURL(x)),i})).filter(x=>x.u);
+const AU_MAX=8;
 let AU={el:null,list:[],i:0,h:0,stop:false};
 function auSync(){
   const el=(route==="login"||route==="reset")&&document.querySelector("#app>.view:not(.view-ghost) .au-ph");
   if(!el){clearTimeout(AU.h);AU.el=null;return}
   if(AU.el===el||D.loading)return;
   clearTimeout(AU.h);
-  const L=phList().slice(-4).reverse();
-  AU={el,list:L.length?L:[{u:HOME_VIDEO.poster,d:""}],i:-1,h:0,stop:reduceMotionGlobe()};
+  const own=auPhotos(),L=own.length?own:phList().slice(-4).reverse();
+  AU={el,list:L.length?L:[{u:HOME_VIDEO.poster}],i:-1,h:0,stop:reduceMotionGlobe()};
   el.closest(".au").classList.toggle("stop",AU.stop);
-  el.insertAdjacentHTML("beforeend",`<div class="au-cap"><p></p>${AU.list.length>1?`<div class="au-seg">${AU.list.map((x,i)=>`<button type="button" onclick="auShow(${i},true)" aria-label="${esc(t("au_photo",{i:i+1,n:AU.list.length}))}"><i></i></button>`).join("")}</div>`:""}</div>`);
+  el.insertAdjacentHTML("beforeend",`<div class="au-cap">${AU.list.length>1?`<div class="au-seg">${AU.list.map((x,i)=>`<button type="button" onclick="auShow(${i},true)" aria-label="${esc(t("au_photo",{i:i+1,n:AU.list.length}))}"><i></i></button>`).join("")}</div>`:""}</div>`);
   auShow(0);
 }
 function auShow(i,byHand){
@@ -8725,20 +8733,54 @@ function auShow(i,byHand){
   clearTimeout(st.h);
   if(byHand){st.stop=true;el.closest(".au").classList.add("stop")}
   const x=st.list[i],im=new Image(),pos=posOf(x.u);
-  im.alt="";im.decoding="async";
+  im.alt="";im.decoding="async";const fr=document.createElement("div");fr.className="au-fr";fr.appendChild(im);
   const show=()=>{
     if(AU!==st||st.want!==i||!el.isConnected)return;
     im.style.objectPosition=pos?`${pos.x}% ${pos.y}%`:im.naturalHeight>im.naturalWidth?"50% 54%":"50% 45%";
-    const old=[...el.querySelectorAll("img")],first=st.i<0;el.insertBefore(im,el.querySelector(".au-cap"));void im.offsetWidth;im.classList.add("on");
+    if(pos&&pos.z>1){im.style.transform=`scale(${pos.z})`;im.style.transformOrigin=im.style.objectPosition}
+    const old=[...el.querySelectorAll(".au-fr")];el.insertBefore(fr,el.querySelector(".au-cap"));void fr.offsetWidth;fr.classList.add("on");
     old.forEach(o=>setTimeout(()=>o.remove(),1700));
     st.i=i;
     el.querySelectorAll(".au-seg button").forEach((b,k)=>{b.className=k===i?"on":k<i?"done":"";b.setAttribute("aria-current",String(k===i))});
-    const p=el.querySelector(".au-cap p");p.classList.add("out");setTimeout(()=>{if(st.i===i){p.textContent=T(x.d);p.classList.remove("out")}},first?0:380);
     if(!st.stop&&st.list.length>1){new Image().src=upBase(st.list[(i+1)%st.list.length].u);st.h=setTimeout(()=>auShow((i+1)%st.list.length),7000)}
   };
   st.want=i;im.onload=show;im.onerror=()=>{if(AU===st&&!st.stop&&st.list.length>1)st.h=setTimeout(()=>auShow((i+1)%st.list.length),1500)};
   im.src=upBase(x.u);
 }
+/* Réglage du carrousel par le Bureau */
+function auAdminHTML(){
+  const L=auPhotos(),n=L.length;
+  return `<div class="card" style="margin-bottom:18px"><h3>${t("au_ed_t")}</h3><p class="mute" style="margin:4px 0 0">${t(n?"au_ed_s":"au_ed_none")}</p>
+   ${n?`<div class="au-ed">${L.map(({u,i},k)=>`<figure><div class="au-ed-im"><img src="${esc(u)}" alt="${esc(t("au_photo",{i:k+1,n}))}" loading="lazy"></div><div class="au-ed-t"><input type="hidden" name="connexion_photo" value="${esc(u)}" oninput="auEdit(${i},'crop',this.value)"><button type="button" class="btn ghost xs" onclick="cropOpen(this.previousElementSibling)">${agIco("crop",14)} ${t("crop_btn")}</button>${k?`<button type="button" class="btn ghost xs" onclick="auEdit(${i},'up',null,this)" aria-label="${esc(t("au_ed_up"))}">←</button>`:""}${k<n-1?`<button type="button" class="btn ghost xs" onclick="auEdit(${i},'down',null,this)" aria-label="${esc(t("au_ed_down"))}">→</button>`:""}<button type="button" class="btn danger xs" onclick="auEdit(${i},'del',null,this)" aria-label="${esc(t("au_ed_del"))}">${agIco("x",14)}</button></div></figure>`).join("")}</div>`:""}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${n<AU_MAX?`<button type="button" class="btn sm" id="auBtn" onclick="$('#auFile').click()">${agIco("plus",14)} ${t("au_ed_add")}</button>`:""}<button type="button" class="btn ghost sm" onclick="authMode='login';authInfo='';go('login')">${t("au_ed_see")}</button></div>
+   <input type="file" id="auFile" accept="${UP_TYPES.join(",")}" multiple hidden onchange="auUpload(this)"><p class="up-msg" id="auMsg" role="status" aria-live="polite"></p></div>`;
+}
+async function auUpload(inp){
+  const files=[...(inp.files||[])].slice(0,AU_MAX-auPhotos().length);inp.value="";if(!files.length||!isStaff())return;
+  const msg=$("#auMsg"),btn=$("#auBtn"),added=[];if(btn)btn.disabled=true;if(msg){msg.className="up-msg";msg.textContent=t("up_sending")}
+  try{
+    for(const f of files)added.push(await upImage(f,"site/connexion",2000));
+    const err=await cfgSave("connexion_photos",[...jsonCfg("connexion_photos",[]),...added]);if(err)throw err;
+    render(true);toast(t("t_ok"));
+  }catch(e){upRemove(added,"site/connexion/");const m=$("#auMsg");if(m){m.className="up-msg err";m.textContent=upErr(e)}}
+  finally{const b=$("#auBtn");if(b)b.disabled=false}
+}
+async function auEdit(i,what,val,btn){
+  const L=[...jsonCfg("connexion_photos",[])],old=phURL(L[i]);if(!old||!isStaff())return;
+  if(what==="del"){if(!confirm(t("au_ed_del_q")))return;L.splice(i,1)}
+  else if(what==="crop")L[i]=val;
+  else{const j=i+(what==="up"?-1:1);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+  const save=async()=>{
+    const err=await cfgSave("connexion_photos",L);if(err)return toast(errMsg(err));
+    if(what==="del")upRemove([old],"site/connexion/");
+    render(true);toast(t("t_ok"));
+  };
+  return btn?withBusy(btn,save):save();
+}
+Object.assign(I18N.fr,{au_ed_t:"Photos de la page de connexion",au_ed_s:"Elles défilent dans cet ordre, 8 au maximum.",au_ed_none:"Aucune photo choisie : celles de l'accueil s'affichent en attendant. Ajoutes-en ici, elles ne serviront que pour cette page.",
+  au_ed_add:"Ajouter des photos",au_ed_up:"Avancer cette photo",au_ed_down:"Reculer cette photo",au_ed_del:"Retirer cette photo",au_ed_del_q:"Retirer cette photo de la page de connexion ?",au_ed_see:"Voir la page"});
+Object.assign(I18N.en,{au_ed_t:"Login page photos",au_ed_s:"They play in this order, 8 at most.",au_ed_none:"No photo chosen: the home page photos are shown for now. Add some here and they'll only be used on this page.",
+  au_ed_add:"Add photos",au_ed_up:"Move this photo earlier",au_ed_down:"Move this photo later",au_ed_del:"Remove this photo",au_ed_del_q:"Remove this photo from the login page?",au_ed_see:"See the page"});
 Object.assign(I18N.fr,{au_h_login:"Te revoilà",au_s_login:"Connecte-toi pour retrouver tes événements, tes conférences et ton pôle.",
   au_h_signup:"Rejoins-nous",au_s_signup:"Crée ton compte pour t'inscrire aux événements et suivre tes conférences.",
   au_h_forgot:"Mot de passe oublié ?",au_s_forgot:"Écris ton e-mail : tu recevras un lien pour en choisir un nouveau.",
