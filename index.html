@@ -2414,6 +2414,57 @@ main:has(.bx){padding-bottom:0}
 @media(prefers-reduced-motion:reduce){.bx-hero-bg{transform:none;opacity:1}}
 /* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
 body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
+/* Connexion, création de compte et mot de passe : photos des délégations à gauche, formulaire sur bleu nuit à droite */
+.au{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) -48px;min-height:max(680px,100svh);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(440px,1fr)}
+.au-ph{position:relative;overflow:hidden}
+.au-ph img{-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 99%);mask-image:linear-gradient(90deg,#000 72%,transparent 99%);position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.09);transition:opacity 1.6s cubic-bezier(.33,0,.2,1),transform 9s cubic-bezier(.16,.6,.3,1)}
+.au-ph img.on{opacity:1;transform:none}
+.au-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,2,89,.34) 0%,rgba(2,2,89,0) 22%,rgba(2,2,89,0) 58%,rgba(2,2,89,.82) 100%)}
+.au-cap{position:absolute;z-index:2;left:max(24px,3.5vw);right:24%;bottom:clamp(28px,5vh,52px)}
+.au-cap p{margin:0 0 14px;font-family:var(--f-titre);font-weight:700;font-size:clamp(17px,1.7vw,23px);line-height:1.3;text-wrap:balance;text-shadow:0 1px 14px rgba(2,2,60,.55);transition:opacity .45s}
+.au-cap p.out{opacity:0}
+.au-seg{display:flex;gap:8px}
+.au-seg button{flex:0 1 64px;height:28px;padding:12px 0;border:0;background:none;cursor:pointer}
+.au-seg i{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.38);overflow:hidden}
+.au-seg i::after{content:"";display:block;height:100%;border-radius:9px;background:var(--or);transform:scaleX(0);transform-origin:0 50%}
+.au-seg .done i::after{transform:none}
+.au-seg .on i::after{animation:auBar 7s linear both}
+.au.stop .au-seg .on i::after{animation:none;transform:none}
+@keyframes auBar{to{transform:none}}
+.au-side{position:relative;display:flex;align-items:center;justify-content:center;padding:calc(var(--hdr-h,72px) + 20px) clamp(24px,4vw,64px) 60px}
+.au-globe{position:absolute;z-index:-1;right:-190px;top:50%;width:min(760px,96vh);height:auto;margin-top:calc(min(760px,96vh)/-2);fill:none;stroke:var(--or);stroke-width:1.1;opacity:.34;pointer-events:none}
+.au-globe *{stroke-dasharray:1;stroke-dashoffset:1;animation:auDraw 2.6s cubic-bezier(.5,0,.2,1) var(--d,0s) forwards}
+@keyframes auDraw{to{stroke-dashoffset:0}}
+.au-form{width:100%;max-width:390px;background:rgba(2,2,89,.88);box-shadow:0 0 34px 26px rgba(2,2,89,.88)}
+.au-form h1{color:#fff;margin:0 0 8px;font-size:clamp(34px,3.6vw,50px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.au-form h1::before,.au-form h1::after{display:none}
+.au-sub{margin:0 0 20px;color:rgba(255,255,255,.8);font-size:15.5px;line-height:1.5}
+.au-form label{color:#fff;font-size:14px;margin:14px 0 6px}
+.au-form input{min-height:52px;font-size:16px;border-radius:15px;border-color:transparent}
+.au-form input:focus{border-color:var(--or);box-shadow:0 0 0 4px rgba(235,192,0,.28)}
+.au-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.au-two>div{min-width:0}
+.au-pw{position:relative}.au-pw input{padding-right:96px}
+.au-pw button{position:absolute;right:5px;top:50%;height:44px;margin-top:-22px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--bleu);font-weight:600;font-size:13.5px;cursor:pointer}
+.au-go{width:100%;min-height:54px;margin-top:22px;font-size:16px}
+.au-links{display:flex;justify-content:space-between;gap:4px 18px;flex-wrap:wrap;margin-top:12px}
+.au-links button{min-height:44px;padding:0;border:0;background:none;color:#fff;font-weight:600;font-size:14.5px;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.au-links button:hover{color:var(--or)}
+.au-info{margin:0 0 6px;padding:12px 16px;border-radius:15px;background:rgba(235,192,0,.16);border:1px solid rgba(235,192,0,.55);font-size:14.5px;line-height:1.45}
+/* Chaque élément naît du fond, l'un après l'autre */
+.au-in{animation:auIn 1.05s cubic-bezier(.16,1,.3,1) calc(var(--b,0s) + var(--n,0)*85ms) both}
+@keyframes auIn{from{opacity:0;filter:blur(12px);transform:translate3d(0,12px,0) scale(.97)}}
+.au-form.bad{animation:auBad .42s ease}
+@keyframes auBad{20%{transform:translateX(-9px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+@media(max-width:899px){
+  .au{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(270px,41svh,520px) auto}
+  .au-ph img{-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+  .au-ph::after{background:linear-gradient(180deg,rgba(2,2,89,.3) 0%,rgba(2,2,89,0) 30%,rgba(2,2,89,0) 50%,rgba(2,2,89,.72) 88%)}
+  .au-cap{left:max(22px,calc(50% - 230px));right:22px;bottom:6px}.au-cap p{font-size:15px;margin-bottom:2px}
+  .au-side{align-items:flex-start;padding:16px 22px calc(120px + env(safe-area-inset-bottom))}
+  .au-form{max-width:460px}.au-form h1{font-size:36px}.au-sub{margin-bottom:8px}
+  .au-globe{right:-240px;top:0;margin-top:0;width:560px}
+}
+@media(prefers-reduced-motion:reduce){.au-in,.au-form.bad{animation:none}.au-globe *{animation:none;stroke-dashoffset:0}.au-ph img{transform:none;transition:opacity .3s}}
 body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-radius:13px;padding:4px 7px}
 @media(max-width:1099px){.bx-ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:859px),(orientation:portrait){
@@ -3277,6 +3328,7 @@ function render(keep,instantThumb){
   if(keep&&LAST_VIEW.route===route&&LAST_VIEW.html===viewHtml&&appEl.querySelector(":scope>.view:not(.view-ghost)")){
     requestAnimationFrame(()=>moveNavThumb(true));
     if(typeof cfAgendaSync==="function")cfAgendaSync();
+    if(typeof auSync==="function")auSync();
     return;
   }
   LAST_VIEW={route,html:viewHtml};
@@ -3292,6 +3344,7 @@ function render(keep,instantThumb){
   observe(keep);if(!keep)stagger();animateStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
   if(typeof homeAfter==="function")homeAfter();
+  if(typeof auSync==="function")auSync();
   if(!$("#intro"))document.documentElement.classList.remove("intro-pre");
   if(typeof hiAfterRender==="function")hiAfterRender();
   if(typeof h2OnScroll==="function")h2OnScroll();
@@ -8619,22 +8672,81 @@ async function deleteAccount(ev){
     closeSheet();toast(t("t_deleted"));go("accueil",true);
   });
 }
-function vAuth(){
-  const m=authMode,title=t(m==="signup"?"signup_t":m==="forgot"?"forgot":"login_t");
-  return `<h1>${title}</h1>
-  <div class="card" style="max-width:440px;margin:14px auto 0">
-   ${authInfo?`<div class="info">${esc(authInfo)}</div>`:""}
-   <form onsubmit="submitAuth(event)">
-    ${m==="signup"?`<label>${t("fn")}</label><input name="prenom" required maxlength="60"><label>${t("ln")}</label><input name="nom" required maxlength="60">`:""}
-    <label>${t("email")}</label><input name="email" type="email" required autocomplete="email">
-    ${m!=="forgot"?`<label>${t("pwd")}</label><input name="password" type="password" required ${m==="signup"?`minlength="${MIN_PWD}" placeholder="${esc(t("pwd_hint"))}"`:""} autocomplete="${m==="signup"?"new-password":"current-password"}">`:""}
-    <br><button class="btn" type="submit" style="width:100%">${m==="forgot"?t("send_link"):title}</button>
-   </form>
-   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px">
-    <button class="btn ghost sm" onclick="authInfo='';authMode='${m==="signup"?"login":"signup"}';render()">${t(m==="signup"?"have_acc":"no_acc")}</button>
-    ${m==="login"?`<button class="btn ghost sm" onclick="authInfo='';authMode='forgot';render()">${t("forgot")}</button>`:""}
-   </div></div>`;
+/* Globe du logo : ses lignes se dessinent à l'ouverture de la page */
+const AU_GLOBE=`<svg class="au-globe" viewBox="0 0 400 400" aria-hidden="true" focusable="false">${[
+  '<circle cx="200" cy="200" r="196"/>',...[150,96,34].map(x=>`<ellipse cx="200" cy="200" rx="${x}" ry="196"/>`),
+  ...[-130,-68,0,68,130].map(y=>{const w=Math.sqrt(196*196-y*y);return `<path d="M${200-w} ${200+y}H${200+w}"/>`})
+ ].map((x,i)=>x.replace("/>",` pathLength="1" style="--d:${(.25+i*.14).toFixed(2)}s"/>`)).join("")}</svg>`;
+/* Le HTML ne dépend pas des données chargées : la page n'est donc jamais redessinée pendant la saisie. Les photos arrivent après (auSync). */
+const auShell=form=>`<section class="au"><div class="au-ph"></div><div class="au-side">${AU_GLOBE}<div class="au-form" style="--b:.25s">${form}</div></div></section>`;
+const auPw=(id,extra)=>`<div class="au-pw"><input id="${id}" name="password" type="password" required ${extra}><button type="button" onclick="auPwShow(this)" aria-controls="${id}" aria-pressed="false">${t("au_show")}</button></div>`;
+function auForm(){
+  const m=authMode,k=m==="signup"?"signup":m==="forgot"?"forgot":"login";let n=0;
+  const em=h=>h?`<div class="au-in" style="--n:${n++}">${h}</div>`:"";
+  return em(`<h1>${t("au_h_"+k)}</h1>`)+em(`<p class="au-sub">${t("au_s_"+k)}</p>`)+(authInfo?em(`<div class="au-info" role="status">${esc(authInfo)}</div>`):"")+
+   `<form onsubmit="submitAuth(event)">${
+    m==="signup"?em(`<div class="au-two"><div><label for="au-fn">${t("fn")}</label><input id="au-fn" name="prenom" required maxlength="60" autocomplete="given-name"></div><div><label for="au-ln">${t("ln")}</label><input id="au-ln" name="nom" required maxlength="60" autocomplete="family-name"></div></div>`):""}${
+    em(`<label for="au-mail">${t("email")}</label><input id="au-mail" name="email" type="email" required autocomplete="email">`)}${
+    m!=="forgot"?em(`<label for="au-pw">${t("pwd")}</label>${auPw("au-pw",m==="signup"?`minlength="${MIN_PWD}" placeholder="${esc(t("pwd_hint"))}" autocomplete="new-password"`:`autocomplete="current-password"`)}`):""}${
+    em(`<button class="btn gold au-go" type="submit">${t(m==="forgot"?"send_link":m==="signup"?"signup_t":"login")}</button>`)}</form>`+
+   em(`<div class="au-links"><button type="button" onclick="auMode('${m==="login"?"signup":"login"}')">${t(m==="login"?"no_acc":m==="signup"?"have_acc":"au_back")}</button>${m==="login"?`<button type="button" onclick="auMode('forgot')">${t("forgot")}</button>`:""}</div>`);
 }
+const vAuth=()=>auShell(auForm());
+/* Connexion / création / mot de passe oublié : seul le formulaire change, les photos continuent et l'e-mail saisi est gardé */
+function auMode(m,info){
+  authMode=m;authInfo=info||"";
+  const box=document.querySelector("#app>.view:not(.view-ghost) .au-form");if(route!=="login"||!box)return render();
+  const mail=(box.querySelector("[name=email]")||{}).value||"";
+  box.style.setProperty("--b","0s");box.innerHTML=auForm();
+  const i=box.querySelector("[name=email]");if(i)i.value=mail;
+  LAST_VIEW={route,html:errBox()+vAuth()};
+  if(box.getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:"smooth"});
+}
+function auPwShow(b){
+  const i=b.parentNode.querySelector("input"),on=i.type==="password";
+  i.type=on?"text":"password";b.textContent=t(on?"au_hide":"au_show");b.setAttribute("aria-pressed",String(on));
+}
+function auBad(ev){const f=ev.target.closest(".au-form");if(!f)return;f.classList.remove("bad");void f.offsetWidth;f.classList.add("bad")}
+/* Photos des délégations (celles de l'accueil, modifiables par le Bureau), en fondu toutes les 7 s ; toucher un trait choisit la photo et arrête le défilement */
+let AU={el:null,list:[],i:0,h:0,stop:false};
+function auSync(){
+  const el=(route==="login"||route==="reset")&&document.querySelector("#app>.view:not(.view-ghost) .au-ph");
+  if(!el){clearTimeout(AU.h);AU.el=null;return}
+  if(AU.el===el||D.loading)return;
+  clearTimeout(AU.h);
+  const L=phList().slice(-4).reverse();
+  AU={el,list:L.length?L:[{u:HOME_VIDEO.poster,d:""}],i:-1,h:0,stop:reduceMotionGlobe()};
+  el.closest(".au").classList.toggle("stop",AU.stop);
+  el.insertAdjacentHTML("beforeend",`<div class="au-cap"><p></p>${AU.list.length>1?`<div class="au-seg">${AU.list.map((x,i)=>`<button type="button" onclick="auShow(${i},true)" aria-label="${esc(t("au_photo",{i:i+1,n:AU.list.length}))}"><i></i></button>`).join("")}</div>`:""}</div>`);
+  auShow(0);
+}
+function auShow(i,byHand){
+  const st=AU,el=st.el;if(!el||!el.isConnected)return;
+  clearTimeout(st.h);
+  if(byHand){st.stop=true;el.closest(".au").classList.add("stop")}
+  const x=st.list[i],im=new Image(),pos=posOf(x.u);
+  im.alt="";im.decoding="async";
+  const show=()=>{
+    if(AU!==st||st.want!==i||!el.isConnected)return;
+    im.style.objectPosition=pos?`${pos.x}% ${pos.y}%`:im.naturalHeight>im.naturalWidth?"50% 54%":"50% 45%";
+    const old=[...el.querySelectorAll("img")],first=st.i<0;el.insertBefore(im,el.querySelector(".au-cap"));void im.offsetWidth;im.classList.add("on");
+    old.forEach(o=>setTimeout(()=>o.remove(),1700));
+    st.i=i;
+    el.querySelectorAll(".au-seg button").forEach((b,k)=>{b.className=k===i?"on":k<i?"done":"";b.setAttribute("aria-current",String(k===i))});
+    const p=el.querySelector(".au-cap p");p.classList.add("out");setTimeout(()=>{if(st.i===i){p.textContent=T(x.d);p.classList.remove("out")}},first?0:380);
+    if(!st.stop&&st.list.length>1){new Image().src=upBase(st.list[(i+1)%st.list.length].u);st.h=setTimeout(()=>auShow((i+1)%st.list.length),7000)}
+  };
+  st.want=i;im.onload=show;im.onerror=()=>{if(AU===st&&!st.stop&&st.list.length>1)st.h=setTimeout(()=>auShow((i+1)%st.list.length),1500)};
+  im.src=upBase(x.u);
+}
+Object.assign(I18N.fr,{au_h_login:"Te revoilà",au_s_login:"Connecte-toi pour retrouver tes événements, tes conférences et ton pôle.",
+  au_h_signup:"Rejoins-nous",au_s_signup:"Crée ton compte pour t'inscrire aux événements et suivre tes conférences.",
+  au_h_forgot:"Mot de passe oublié ?",au_s_forgot:"Écris ton e-mail : tu recevras un lien pour en choisir un nouveau.",
+  au_h_reset:"Nouveau mot de passe",au_s_reset:"Choisis un mot de passe d'au moins 12 caractères.",au_back:"Retour à la connexion",au_show:"Afficher",au_hide:"Masquer",au_photo:"Photo {i} sur {n}"});
+Object.assign(I18N.en,{au_h_login:"Welcome back",au_s_login:"Log in to find your events, your conferences and your team.",
+  au_h_signup:"Join us",au_s_signup:"Create your account to sign up for events and follow your conferences.",
+  au_h_forgot:"Forgot your password?",au_s_forgot:"Enter your email and we'll send you a link to choose a new one.",
+  au_h_reset:"New password",au_s_reset:"Choose a password of at least 12 characters.",au_back:"Back to log in",au_show:"Show",au_hide:"Hide",au_photo:"Photo {i} of {n}"});
 async function submitAuth(ev){
   ev.preventDefault();
   const btn=ev.target.querySelector("button[type=submit]");
@@ -8645,8 +8757,8 @@ async function submitAuth(ev){
     const redirectTo=location.origin+location.pathname;
     if(authMode==="forgot"){
       const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
-      if(error)return toast(authErr(error));
-      authInfo=t("reset_sent");render();return;
+      if(error){auBad(ev);return toast(authErr(error))}
+      auMode("forgot",t("reset_sent"));return;
     }
     if(authMode==="signup"){
       const prenom=String(f.get("prenom")||"").trim();
@@ -8659,17 +8771,17 @@ async function submitAuth(ev){
           data:{prenom,nom}
         }
       });
-      if(error)return toast(authErr(error));
+      if(error){auBad(ev);return toast(authErr(error))}
       if(data&&data.user&&data.session){
         await sb.from("profiles").upsert(
           {id:data.user.id,email,prenom,nom},
           {onConflict:"id",ignoreDuplicates:false}
         ).catch(()=>{});
       }
-      if(!data||!data.session){authMode="login";authInfo=t("check_mail");render();return}
+      if(!data||!data.session){auMode("login",t("check_mail"));return}
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password});
-      if(error)return toast(authErr(error));
+      if(error){auBad(ev);return toast(authErr(error))}
     }
     INTRO_LOGIN=true;setTimeout(introAfterLogin,2500);setTimeout(()=>{INTRO_LOGIN=false},10000);
     authInfo="";const dest=adhPeek()||"accueil";
@@ -8678,15 +8790,13 @@ async function submitAuth(ev){
     else{go(dest,true);toast(t("t_welcome"))}
   });
 }
-const vReset=()=>`<h1>${t("reset_t")}</h1><div class="card" style="max-width:440px;margin:14px auto 0"><form onsubmit="savePwd(event)">
- <label>${t("pwd_new")}</label><input name="password" type="password" required minlength="${MIN_PWD}" autocomplete="new-password">
- <br><button class="btn" type="submit" style="width:100%">${t("save")}</button></form></div>`;
+const vReset=()=>auShell(`<div class="au-in"><h1>${t("au_h_reset")}</h1></div><div class="au-in" style="--n:1"><p class="au-sub">${t("au_s_reset")}</p></div><form onsubmit="savePwd(event)"><div class="au-in" style="--n:2"><label for="au-pw">${t("pwd")}</label>${auPw("au-pw",`minlength="${MIN_PWD}" autocomplete="new-password"`)}</div><div class="au-in" style="--n:3"><button class="btn gold au-go" type="submit">${t("save")}</button></div></form>`);
 async function savePwd(ev){
   ev.preventDefault();
   const btn=ev.target.querySelector("button[type=submit]");
   await withBusy(btn,async()=>{
     const {error}=await sb.auth.updateUser({password:new FormData(ev.target).get("password")});
-    if(error)return toast(authErr(error));
+    if(error){auBad(ev);return toast(authErr(error))}
     toast(t("pwd_updated"));go("accueil",true);
   });
 }
@@ -9260,7 +9370,7 @@ function bxEmerge(instant){
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
 function bxSync(){
-  const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":".ny")):null;
+  const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":".ny")):document.querySelector("#app>.view:not(.view-ghost) .au");
   document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90));
   const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
 }
