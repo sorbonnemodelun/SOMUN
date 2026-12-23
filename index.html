@@ -2016,10 +2016,6 @@ body.edit-on :is(.cf-staff,.bn-staff,.ag-staff,.ag-pstaff,.ev3-staff){outline:2p
 @media(prefers-reduced-motion:reduce){.mp-pulse{animation:none;opacity:0}}
 /* Carte -> conférence : la photo éclôt depuis la ville et devient l'ouverture de la page (mapFly) */
 .fly{position:fixed;inset:0;z-index:190;overflow:hidden;touch-action:none;color:#fff}
-/* Colonne de la page Conférences qui devient la grande photo de la page (sous le menu, qui ne bouge pas) */
-.cf-fly{position:fixed;inset:0;z-index:19;overflow:hidden;touch-action:none}
-.cf-fly-bg{position:absolute;inset:0;background:var(--marine);opacity:0}
-.bx-p.cf-fly-p{position:absolute;margin:0;max-height:none;transition:none;will-change:left,top,width,height}
 .fly-in{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(160deg,#00008E 0%,#020259 70%)}
 .fly-ph,.fly-sh{position:absolute;inset:0}
 .fly-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -2324,7 +2320,7 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 .ny .bx-hero{background:linear-gradient(170deg,#00008E 0%,#020259 75%)}
 .ny .bx-hero-bg img{object-position:50% 50%}
 .ny-ph{position:absolute;inset:0;animation:bxZoom 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:70% 60%}
-.ny.landed .ny-ph{animation:none}
+.bx.landed :is(.ny-ph,.bx-ph){animation:none}
 .ny .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.42) 0%,rgba(2,2,60,0) 26%,rgba(2,2,60,0) 48%,rgba(2,2,89,.7) 78%,var(--marine) 98%)}
 .ny .bx-h1{font-size:clamp(64px,min(12vw,23svh),210px);line-height:.88;letter-spacing:-.035em;text-shadow:0 6px 60px rgba(2,2,40,.45)}
 .ny .bx-h1 em{display:block;margin-top:.22em;font-size:.4em;line-height:1;letter-spacing:-.015em}
@@ -2557,7 +2553,7 @@ body.bx-dark header.scrolled .brand img{background:rgba(255,255,255,.94);border-
 @media(min-width:600px) and (max-width:859px){.bx-row{grid-template-columns:repeat(6,1fr)}.bx-p{grid-column:span 2;height:44vw}.bx-p.first,.bx-p.second{grid-column:span 3;height:62vw;max-height:none}}
 @media(max-width:599px){.cx-p{order:0}.cx-p.m1{grid-column:1/-1}.cx-p.m1:not(.first){height:62vw}.cx-p .bx-fn{font-size:clamp(23px,7.4vw,34px)}.cx-st{font-size:12px}.cx-p.first .cx-st{font-size:14px}
   .cx-p::after{background:linear-gradient(180deg,rgba(2,2,89,0) 18%,rgba(2,2,89,.72) 58%,rgba(2,2,89,.97) 100%)}}
-@media(max-width:859px),(orientation:portrait){.cfx .bx-hero-bg{inset:-1px 0 auto;height:min(66%,130vw);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}.cfx .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.3) 0%,rgba(2,2,60,0) 24%)}}
+@media(max-width:859px),(orientation:portrait){.cfx .bx-hero-bg{inset:-1px 0 auto;height:min(66%,130vw);}.cfx .bx-hero-bg::after{content:"";position:absolute;inset:0 0 -2px;background:linear-gradient(180deg,rgba(2,2,89,0) 58%,rgba(2,2,89,.55) 80%,var(--marine) 99%)}.cfx .bx-hero::after{background:linear-gradient(180deg,rgba(2,2,40,.3) 0%,rgba(2,2,60,0) 24%)}}
 @media(min-width:600px) and (max-width:859px){.cx-p,.cx-p.first{order:0;grid-column:span 2;height:44vw}.cx-p.t3{grid-column:span 3;height:52vw}.cx-p.t6{grid-column:1/-1;height:62vw}.cx-p .bx-fn,.cx-p.first .bx-fn{font-size:clamp(24px,4.2vw,36px)}}
 @media(max-width:640px){.bx-ls{grid-template-columns:1fr;gap:10px}.bx-l{padding:12px;border-radius:22px}.bx-av{width:78px;height:90px}}
 @media(prefers-reduced-motion:reduce){.bx-ph{animation:none}.bx-go{transition:none}}
@@ -3243,7 +3239,14 @@ function go(r,replace){
   if(r==="pole"&&poleSel)loadTasks().then(()=>render(true));
   if(r==="event")loadRegistrants();
 }
-function openEvent(id){evSel=String(id);go("event")}
+/* Toute conférence s'ouvre avec la transition de New York, depuis l'endroit touché ; les autres événements, avec le glissé habituel */
+let TAP={x:0,y:0,t:-1e9};
+window.addEventListener("pointerdown",v=>{TAP={x:v.clientX,y:v.clientY,t:performance.now()}},{passive:true,capture:true});
+function openEvent(id){
+  const e=!MAP_FLY&&(D.events||[]).find(x=>String(x.id)===String(id));
+  if(e&&e.conference_id!=null&&performance.now()-TAP.t<1500&&cfFly(e,TAP.x,TAP.y))return;
+  evSel=String(id);go("event");
+}
 /* « Soutenir » / « Devenir partenaire » : page Partenaires, directement au bloc « Grandir ensemble » */
 let SUP_SEAT=false;
 function supportSeat(){const b=route==="partenaires"&&document.querySelector("#app>.view:not(.view-ghost) .px-why");if(!b)return;
@@ -3410,12 +3413,18 @@ function render(keep,instantThumb){
     if(typeof auSync==="function")auSync();
     return;
   }
+  /* Des données arrivent pendant que la page apparaît : on la laisse finir, puis on met à jour sans que rien ne rejoue */
+  clearTimeout(BX_LATE);
+  if(keep&&!MAP_FLY&&LAST_VIEW.route===route&&TAP.t<BX_T0&&performance.now()-BX_T0<BX_IN&&bxRoute()&&appEl.querySelector(":scope>.view:not(.view-ghost) .bx")){
+    BX_LATE=setTimeout(()=>render(true),BX_IN+20-(performance.now()-BX_T0));return;
+  }
   LAST_VIEW={route,html:viewHtml};
+  const pics=keep?imgPark(appEl):null;
   const kept=keep?keepCollect(appEl):null;
   const parked=keep?vidPark(appEl):null;
   appEl.innerHTML=`<div class="view ${animCls}">${viewHtml}</div>`;
   if(kept)keepRestore(appEl,kept);
-  vidRestore(appEl,parked);
+  vidRestore(appEl,parked);imgRestore(appEl,pics);
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo({top:0,left:0,behavior:"instant"});
@@ -3456,6 +3465,16 @@ function imgFadeIn(root){
     im.classList.add("img-wait");
     const done=()=>{im.classList.remove("img-wait");im.classList.add("img-in");setTimeout(()=>im.classList.remove("img-in"),700)};
     im.addEventListener("load",done,{once:true});im.addEventListener("error",done,{once:true});
+  });
+}
+/* Même chose pour les photos : la page redessinée reprend les images déjà affichées, sans les recharger ni les refondre */
+const imgKey=im=>["src","style","alt","class"].map(a=>(im.getAttribute(a)||"").replace(/\s*\bimg-(in|wait)\b/g,"").trim()).join("|");
+function imgPark(root){return [...root.querySelectorAll(":scope>.view:not(.view-ghost) .bx img")].filter(im=>im.complete&&im.naturalWidth).map(im=>({im,k:imgKey(im)}))}
+function imgRestore(root,parked){
+  if(!parked||!parked.length)return;
+  root.querySelectorAll(":scope>.view .bx img").forEach(n=>{
+    const k=imgKey(n),i=parked.findIndex(x=>x.k===k);if(i<0)return;
+    const im=parked.splice(i,1)[0].im;im.classList.remove("img-in","img-wait");n.replaceWith(im);
   });
 }
 /* La vidéo continue sans repartir de zéro quand la page se redessine : on remet la même balise <video> en place */
@@ -4244,22 +4263,17 @@ async function mapOpen(i){
   mapRedraw();
   const E=mapEvents(c);if(E.length===1)mapFly(i,E[0].id); /* plusieurs conférences dans la ville : on choisit sous la carte */
 }
-/* Ville -> conférence ou New York : la carte plonge sur la ville, la photo éclôt depuis le point jusqu'à remplir l'écran,
-   puis le voile se dissipe : c'est la même photo, en grand, qui ouvre la page */
-async function mapFly(i,id){
+/* Transition commune à New York et à toutes les conférences : la photo éclôt depuis le point touché jusqu'à remplir l'écran,
+   le nom de la ville apparaît, puis le voile se dissipe : c'est la même photo, en grand, qui ouvre la page.
+   o : x, y, img, kick, name, date ; dive() anime ce qu'il y a dessous ; still() dit si on est toujours sur la page de départ ; open() ouvre la page */
+async function flyOpen(o){
   if(MAP_FLY)return;
-  const c=mapList()[i],goal=Boolean(goalPage(c))&&id===NY_ROUTE,e=goal?null:(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e&&!goal)return;
-  const from=MAP_VB.slice(),open=dive=>{if(goal)go(NY_ROUTE);else openEvent(id);MAP_FROM={id:String(id),vb:from,dive,i};render(true)};
-  const box=svg&&svg.getBoundingClientRect(),m=svg&&svg.getScreenCTM();
-  if(!c||!m||reduceMotionGlobe()||!svg.animate)return open(null);
   MAP_FLY=true;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),soon=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),wait(ms)]);
-  const [cx,cy]=mapProj(c.lng,c.lat),x=m.a*cx+m.e,y=m.d*cy+m.f,W=innerWidth,H=innerHeight;
-  const Z=.16,to=[cx-(cx-from[0])*Z,cy-(cy-from[1])*Z,from[2]*Z,from[3]*Z]; /* le point touché reste sous le doigt */
-  const img=goal?nyPhoto():safeUrl(e.image_url),cf=!goal&&CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
+  const {x,y,img}=o,W=innerWidth,H=innerHeight;
   const ov=document.createElement("div");ov.className="fly";ov.setAttribute("aria-hidden","true");
   ov.innerHTML=`<div class="fly-in"><div class="fly-ph">${img?`<img class="fly-img" src="${esc(img)}"${cfAt(img)} alt="">`:""}</div><div class="fly-sh"></div></div><i class="fly-ring"></i>
-   <div class="fly-tx">${goal?`<span>${esc(t("mp_goal"))} 2028</span><b>${esc(T(c.n))}</b>`:`<span>${esc(T(e.title))}</span><b>${esc(T(c.n))}</b>${p?`<em>${esc(p.day+" "+p.mon)}</em>`:""}`}</div>`;
+   <div class="fly-tx"><span>${esc(o.kick)}</span><b>${esc(o.name)}</b>${o.date?`<em>${esc(o.date)}</em>`:""}</div>`;
   const inn=ov.querySelector(".fly-in"),ring=ov.querySelector(".fly-ring"),tx=[...ov.querySelector(".fly-tx").children],im=ov.querySelector("img");
   const R=Math.ceil(Math.hypot(Math.max(x,W-x),Math.max(y,H-y)))+4;
   inn.style.clipPath=`circle(0px at ${x}px ${y}px)`;
@@ -4267,7 +4281,7 @@ async function mapFly(i,id){
   ov.addEventListener("wheel",v=>v.preventDefault(),{passive:false});
   document.body.appendChild(ov);
   try{
-    MAP_SEL=i;mapAnim(from,to,1000,k=>k*k*(3-2*k),1);
+    o.dive();
     await Promise.all([wait(380),soon(im&&im.decode(),1500)]);
     const grow={duration:900,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"};
     ring.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1)",opacity:1}],grow);
@@ -4276,22 +4290,34 @@ async function mapFly(i,id){
     await soon(inn.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${R}px at ${x}px ${y}px)`}],grow).finished,1400);
     inn.style.clipPath="none";inn.getAnimations().forEach(a=>a.cancel());
     await wait(620);
-    MAP_RUN++;MAP_VB=from;
-    if(route!=="accueil")return; /* retour ou autre page pendant l'effet */
-    open(to);
+    if(!o.still())return; /* retour ou autre page pendant l'effet */
+    o.open();
     const view=document.querySelector("#app>.view:not(.view-ghost)"),pic=view.querySelector(".ny-ph"),pim=pic&&pic.querySelector("img");
     if(pim){pim.loading="eager";await soon(pim.decode(),800)}
-    const b=pic&&pic.isConnected&&pic.getBoundingClientRect(),o={duration:850,easing:"cubic-bezier(.7,0,.15,1)",fill:"forwards"};
+    const b=pic&&pic.isConnected&&pic.getBoundingClientRect(),z={duration:850,easing:"cubic-bezier(.7,0,.15,1)",fill:"forwards"};
     ov.style.zIndex=19; /* le menu réapparaît en fondu par-dessus la photo */
     document.querySelectorAll("header,.tabbar").forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:600,delay:150,easing:"ease",fill:"backwards"}));
     tx.forEach(q=>q.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)"}],{duration:320,easing:"ease",fill:"forwards"}));
     if(pic){ /* même photo : elle prend la hauteur de celle de la page, le voile se dissipe et la page apparaît sur place */
-      if(b)inn.animate([{height:innerHeight+"px"},{height:b.height+"px"}],Object.assign({},o,{duration:600}));
-      ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},o,{duration:600}));
+      if(b)inn.animate([{height:innerHeight+"px"},{height:b.height+"px"}],Object.assign({},z,{duration:600}));
+      ov.querySelector(".fly-sh").animate([{opacity:1},{opacity:0}],Object.assign({},z,{duration:600}));
       await soon(ov.animate([{opacity:1},{opacity:0}],{duration:800,delay:b&&b.height<innerHeight-60?480:120,easing:"ease",fill:"forwards"}).finished,1500);
-    }else await soon(inn.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(18px)"}],o).finished,1300);
-  }catch(err){console.error(err);if(route==="accueil"){MAP_VB=from;open(to)}}
+    }else await soon(inn.animate([{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(18px)"}],z).finished,1300);
+  }catch(err){console.error(err);if(o.still())o.open()}
   finally{ov.remove();MAP_FLY=false}
+}
+/* Ville -> conférence ou New York : la carte plonge sur la ville */
+function mapFly(i,id){
+  if(MAP_FLY)return;
+  const c=mapList()[i],goal=Boolean(goalPage(c))&&id===NY_ROUTE,e=goal?null:(D.events||[]).find(x=>String(x.id)===String(id)),svg=$("#mpSvg");if(!e&&!goal)return;
+  const from=MAP_VB.slice(),open=dive=>{if(goal)go(NY_ROUTE);else{MAP_FLY=true;try{openEvent(id)}finally{MAP_FLY=dive!=null}}MAP_FROM={id:String(id),vb:from,dive,i};render(true)};
+  const m=svg&&svg.getScreenCTM();
+  if(!c||!m||reduceMotionGlobe()||!svg.animate)return open(null);
+  const [cx,cy]=mapProj(c.lng,c.lat),x=m.a*cx+m.e,y=m.d*cy+m.f;
+  const Z=.16,to=[cx-(cx-from[0])*Z,cy-(cy-from[1])*Z,from[2]*Z,from[3]*Z]; /* le point touché reste sous le doigt */
+  const cf=!goal&&CF.list.find(q=>String(q.id)===String(e.conference_id)),p=cf&&cfParts(cf);
+  return flyOpen({x,y,img:goal?nyPhoto():safeUrl(e.image_url),kick:goal?t("mp_goal")+" 2028":T(e.title),name:T(c.n),date:p?p.day+" "+p.mon:"",
+    dive(){MAP_SEL=i;mapAnim(from,to,1000,k=>k*k*(3-2*k),1)},still:()=>route==="accueil",open(){MAP_RUN++;MAP_VB=from;open(to)}});
 }
 /* Retour depuis la fiche : on retrouve la carte au même endroit, et elle s'éloigne de la ville */
 function mapReturn(){
@@ -5640,87 +5666,40 @@ Object.assign(I18N.en,{cx_k:"{s}",cx_t:"Our <em>conferences</em>",cx_go:"See the
 function cfOpen(id,el){
   const c=cfFind(id),e=c&&cfEvOf(c);if(!c)return;
   if(!e)openSheet(cfCard(c,false));
-  else if(el&&el.querySelector("img")&&!reduceMotionGlobe()&&el.animate)cfFly(c,e,el);
-  else openEvent(e.id);
+  else{
+    const b=el&&el.getBoundingClientRect(),tap=performance.now()-TAP.t<1500; /* au clavier : depuis le milieu de la colonne */
+    if(tap||!b||!cfFly(e,b.left+b.width/2,b.top+b.height/2))openEvent(e.id);
+  }
 }
-/* Colonne -> page : la colonne touchée s'agrandit jusqu'à devenir la grande photo de la page, sans passer par un écran vide.
-   Le calque est une copie exacte de la colonne ; retour : elle reprend sa place. */
-const CF_EASE="cubic-bezier(.6,0,.12,1)";
 /* « manual » : au retour, le navigateur ne fait pas défiler la page qu'on quitte ; c'est cfReturn qui retrouve la hauteur */
 const cfScrollMode=m=>{try{history.scrollRestoration=m}catch(e){}};
-const cfSettle=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
-const cfBox=(b,rad)=>({left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",borderRadius:rad});
-function cfLayer(el,box,rad){
-  const ov=document.createElement("div"),k=el.cloneNode(true),cs=getComputedStyle(el);ov.className="cf-fly";ov.setAttribute("aria-hidden","true");
-  ov.innerHTML='<div class="cf-fly-bg"></div>';
-  k.className="bx-p cx-p cf-fly-p";k.removeAttribute("href");k.removeAttribute("onclick");k.tabIndex=-1;
-  ["--bxw","--n"].forEach(v=>{const x=cs.getPropertyValue(v);if(x)k.style.setProperty(v,x)});
-  Object.assign(k.style,cfBox(box,rad));ov.appendChild(k);
-  ov.addEventListener("wheel",v=>v.preventDefault(),{passive:false});
-  document.body.appendChild(ov);
-  return {ov,k,bg:ov.firstChild,tx:[...k.querySelectorAll(".bx-p-tx,.bx-go,.cx-sel")]};
+function cfFly(e,x,y){
+  const c=cfFind(e.conference_id),img=(c&&cfPhotosOf(c)[0])||safeUrl(e.image_url),v=document.querySelector("#app>.view:not(.view-ghost)");
+  if(MAP_FLY||!img||!v||!v.animate||reduceMotionGlobe())return false;
+  const r0=route,s0=evSel,y0=scrollY,id=String(e.id),p=c&&cfParts(c),b=v.getBoundingClientRect(),name=T((c&&c.name)||e.title);
+  closeSheet();navMenuClose();
+  flyOpen({x,y,img,kick:name,name:T((c&&c.city)||e.lieu||"")||name,date:p?p.day+" "+p.mon:"",
+    dive(){v.style.transformOrigin=`${x-b.left}px ${y-b.top}px`;v.animate([{transform:"scale(1)"},{transform:"scale(1.5)"}],{duration:1300,easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"})},
+    still:()=>route===r0&&evSel===s0,
+    open(){
+      const back=r0==="conferences";if(back)cfScrollMode("manual");
+      openEvent(id);cfScrollMode("auto");if(back)CF_FROM={ev:id,y:y0};render(true);
+    }}).finally(()=>{if(v.isConnected){v.getAnimations().forEach(a=>a.cancel());v.style.transformOrigin=""}});
+  return true;
 }
-/* Taille de la grande photo d'une page conférence sur cet écran */
-function cfHeroBox(){
-  const d=document.createElement("div");d.style.cssText="position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none";
-  d.innerHTML='<div class="v3 bx ny cn"><section class="bx-hero"><div class="bx-hero-bg"></div></section></div>';
-  $("#app").appendChild(d);const b=d.querySelector(".bx-hero-bg"),h=b.offsetHeight;d.remove();
-  return {left:0,top:0,width:document.documentElement.clientWidth,height:h||innerHeight};
-}
-async function cfFly(c,e,el){
-  if(MAP_FLY)return;
-  const y=scrollY,id=String(e.id),open=()=>{cfScrollMode("manual");openEvent(id);cfScrollMode("auto");CF_FROM={id:String(c.id),ev:id,y,node:L&&L.k.cloneNode(true)};render(true)};
-  MAP_FLY=true;let L=null;
-  try{
-    const from=el.getBoundingClientRect(),to=cfHeroBox(),rad=getComputedStyle(el).borderTopLeftRadius,o={duration:780,easing:CF_EASE,fill:"forwards"};
-    L=cfLayer(el,from,rad);
-    await cfSettle(L.k.querySelector("img").decode(),400);
-    L.bg.animate([{opacity:0},{opacity:1}],{duration:520,easing:"ease",fill:"forwards"});
-    L.tx.forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:240,easing:"ease",fill:"forwards"}));
-    await cfSettle(L.k.animate([cfBox(from,rad),cfBox(to,"0px")],o).finished,1300);
-    if(route!=="conferences")return; /* retour ou autre page pendant l'effet */
-    open();
-    const pic=document.querySelector("#app>.view:not(.view-ghost) .ny-ph"),im=pic&&pic.querySelector("img");
-    if(im){im.loading="eager";await cfSettle(im.decode(),900)}
-    const b=pic&&pic.isConnected&&pic.getBoundingClientRect();
-    if(b&&b.width&&Math.abs(b.height-to.height)>1)await cfSettle(L.k.animate([cfBox(to,"0px"),cfBox(b,"0px")],{duration:220,easing:"ease",fill:"forwards"}).finished,500);
-    await cfSettle(L.ov.animate([{opacity:1},{opacity:0}],{duration:620,easing:"ease",fill:"forwards"}).finished,1000);
-  }catch(err){console.error(err);if(route==="conferences")open()}
-  finally{if(L)L.ov.remove();MAP_FLY=false}
-}
-/* swipe : Safari a déjà animé le retour lui-même, on se contente de retrouver la colonne */
-async function cfReturn(swipe){
+/* Retour à la page Conférences, à la même hauteur. swipe : Safari a déjà animé le retour lui-même */
+function cfReturn(swipe){
   const f=CF_FROM;CF_FROM=null;MAP_FROM=null;cfScrollMode("auto");
-  const pic=document.querySelector("#app>.view:not(.view-ghost) .ny-ph"),b=pic&&pic.getBoundingClientRect();
   const seat=()=>window.scrollTo({top:f.y,left:0,behavior:"instant"});
   const show=()=>{render();seat();const v=document.querySelector("#app>.view:not(.view-ghost) .bx");if(v)v.classList.add("landed");bxEmerge(true)};
-  if(swipe||MAP_FLY||!f.node||!b||b.bottom<innerHeight*.35||reduceMotionGlobe()||!document.body.animate){
-    if(swipe){VT_RUN=true;try{show()}finally{VT_RUN=false}}else vtRun("fade",show);
-    requestAnimationFrame(seat);return;
-  }
-  MAP_FLY=true;let L=null;
-  try{
-    L=cfLayer(f.node,b,"0px");L.bg.style.opacity=1;L.tx.forEach(q=>q.style.opacity=0);
-    /* la page s'efface sous la photo, puis la photo rejoint sa colonne */
-    await cfSettle(L.ov.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease"}).finished,600);
-    if(route!=="conferences")return;
-    vtRun("fade",show);
-    const el=[...document.querySelectorAll("#app .cx-p")].find(q=>q.dataset.cf===f.id);if(!el||!el.querySelector("img"))return;
-    const to=el.getBoundingClientRect(),rad=getComputedStyle(el).borderTopLeftRadius,o={duration:700,easing:CF_EASE,fill:"both"};
-    el.style.visibility="hidden";
-    requestAnimationFrame(seat);
-    L.bg.animate([{opacity:1},{opacity:0}],{duration:520,easing:"ease",fill:"both"});
-    L.tx.forEach(q=>q.animate([{opacity:0},{opacity:1}],{duration:300,delay:430,easing:"ease",fill:"both"}));
-    await cfSettle(L.k.animate([cfBox(b,"0px"),cfBox(to,rad)],o).finished,1200);
-    el.style.visibility="";
-  }catch(err){console.error(err)}
-  finally{document.querySelectorAll("#app .cx-p").forEach(q=>q.style.visibility="");if(L)L.ov.remove();MAP_FLY=false}
+  if(swipe){VT_RUN=true;try{show()}finally{VT_RUN=false}}else vtRun("fade",show);
+  requestAnimationFrame(seat);
 }
 /* Une colonne par conférence, comme les portraits du Bureau. Téléphone et tablette : m1 / t3 évitent un trou dans la grille */
 function cfCol(c,i,n){
   const p=cfParts(c),u=cfPhotosOf(c)[0],city=T(c.city||""),name=T(c.name||""),st=cfStatus(c);
   const cls=[n%2?(i===0?"m1 first":""):(n===2||i===0||i===n-1?"m1"+(i?"":" first"):""),n%3===2&&i<2||n%3===1&&n>1&&i<4?"t3":n===1?"t6":""].join(" ");
-  return `<a class="bx-p cx-p em ${cls}" ${cfEvOf(c)?`href="#event-${sid(cfEvOf(c).id)}"`:'href="#conferences"'} data-cf="${esc(String(c.id))}" onclick="event.preventDefault();cfOpen(${idArg(c.id)},this)">
+  return `<a class="bx-p cx-p em ${cls}" ${cfEvOf(c)?`href="#event-${sid(cfEvOf(c).id)}"`:'href="#conferences"'} onclick="event.preventDefault();cfOpen(${idArg(c.id)},this)">
     ${u?`<img src="${esc(u)}"${cfAt(u)} alt="" onerror="this.remove()">`:`<span class="bx-init">${esc((city||name||"?")[0])}</span>`}
     <span class="bx-go" aria-hidden="true">${agIco("chevr",19,2.2)}</span>${cfIsDelegate(c.id)?`<span class="cf-sel cx-sel">${agIco("check",13,2.8)}${t("cf_selected")}</span>`:""}
     <span class="bx-p-tx"><span class="bx-role">${esc(p?p.day+" "+p.mon:t("cf_dates_tbd"))}</span><span class="bx-fn">${esc(city||name)}</span>${city?` <span class="bx-ln">${esc(name)}</span>`:""}<span class="cx-st ${st}"><i></i>${esc(t(st==="soon"?"cx_st_soon":"cn_h_"+st))}</span></span></a>`;
@@ -9699,7 +9678,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";if(bx){if(again)bx.classList.add("landed");if(route==="bureau")sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";if(bx){if(again)bx.classList.add("landed");else BX_T0=performance.now();if(route==="bureau")sigPreload();fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -9712,7 +9691,8 @@ FX_SEL.push([".px>.px-head",null],[".px>.px-grid",null],[".px>.px-why",".px-why-
   [".hi2>.hx-hero",".hx-hero-in"],[".hi2>.jn",".jn-in"],[".bx>.bx-hero",".bx-hero-in"],[".bx>.bx-team",".bx-in"],[".bx>.ld-sec",".bx-lin"],[".ny>.ny-sec",".ny-in"],[".ny>.ny-rt",".ny-rt-in"],[".ny>.jn",".jn-in"]);
 /* Bureau : un élément apparaît quand il est bien entré dans l'écran, avec un léger décalage de gauche à droite ; il se réefface une fois ressorti par le bas.
    Après une simple mise à jour de la page (données rafraîchies), ce qui est à l'écran reste affiché sans rejouer l'apparition. */
-let BX_ON="";
+let BX_ON="",BX_T0=-1e9,BX_LATE=0;
+const BX_IN=2700; /* durée de l'apparition d'une page */
 function bxEmerge(instant){
   if(!bxRoute())return;
   const vh=innerHeight,W=innerWidth||1,all=[...document.querySelectorAll("#app>.view:not(.view-ghost) .bx .em")];
