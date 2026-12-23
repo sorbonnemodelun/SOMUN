@@ -385,17 +385,46 @@ label.inline{display:flex;gap:8px;align-items:center;font-weight:500}
 .app-steps b{color:var(--marine)}
 
 /* ---------- Pied de page ---------- */
-footer{background:var(--marine);color:rgba(255,255,255,.82);font-size:12.5px;padding:22px 18px;border-top:3px solid var(--or);transition:background .25s var(--ease),color .25s var(--ease)}
-.f-inner{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-footer .f-brand{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.95);padding:7px 14px;border-radius:15px;border:2px solid var(--or);box-shadow:0 6px 18px rgba(2,2,89,.18)}
-footer .f-brand img{height:44px;width:auto;display:block}
-footer .f-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}
-footer a,footer .f-link-btn{color:var(--or);text-decoration:none;font-weight:600;font-size:13px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
-footer a:hover,footer .f-link-btn:hover{text-decoration:underline}
+footer{position:relative;isolation:isolate;background:var(--marine);color:rgba(255,255,255,.78);font-size:13.5px;margin-bottom:-92px;padding:0 22px 92px}
+/* Transition : le bas de la page se fond dans le bleu nuit, sans ligne, et le contenu monte au rythme du défilement (--fin, de 0 à 1) */
+footer::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:var(--veil);pointer-events:none;background:linear-gradient(0deg,#020259 0%,rgba(2,2,89,.93) 14%,rgba(2,2,89,.76) 30%,rgba(2,2,89,.5) 48%,rgba(2,2,89,.25) 66%,rgba(2,2,89,.08) 84%,rgba(2,2,89,0) 100%)}
+:root{--veil:clamp(150px,24vh,240px)}
+main{padding-bottom:calc(var(--veil)*.8)}
+/* Pages déjà sombres jusqu'en bas : un fondu court suffit, il ne couvre pas leurs textes */
+body:has(main .au) footer::before,body:has(main .cfx:not(.last)) footer::before{height:64px}
+.f-grid,.f-end{opacity:calc(.1 + var(--fin,1)*.9);transform:translate3d(0,calc((1 - var(--fin,1))*70px),0)}
+.f-clip{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+html.app footer{margin-bottom:calc(-82px - max(10px,env(safe-area-inset-bottom)));padding-bottom:calc(82px + max(10px,env(safe-area-inset-bottom)))}
+/* Logo incrusté dans le fond : lauriers dorés, coupole et globe ton sur ton  ; il arrive avec le défilement (--lin, de 0 à 1) : il glisse depuis le bord droit sur mobile, il monte depuis le bas ailleurs */
+footer .f-logo{position:absolute;top:26px;right:-58px;width:248px;height:auto;--lo:calc(1 - var(--lin,1));transform:translate3d(calc(var(--lo)*var(--lx,85%)),calc(var(--lo)*var(--ly,22%)),0) rotate(calc(var(--lo)*var(--lr,24deg)));transition:transform .45s cubic-bezier(.2,.7,.3,1);will-change:transform;pointer-events:none}
+.f-inner{max-width:1120px;margin:0 auto}
+.f-grid{display:grid;gap:38px;padding:136px 0 34px}
+footer h2{display:block;margin:0 0 12px;color:#fff;font-family:var(--f-titre);font-weight:700;font-size:32px;line-height:1.05;letter-spacing:-.5px}
+.f-follow h2{max-width:3.4em;font-size:46px;line-height:.98;margin-bottom:22px}
+footer h2::before{content:none}
+footer a{color:#fff;text-decoration:none}
+.f-net{list-style:none;margin:0;padding:0}
+.f-net a{display:flex;align-items:center;gap:14px;min-height:64px;border-bottom:1px solid rgba(255,255,255,.16);transition:border-color .25s var(--ease)}
+.f-net svg{flex:none;width:22px;height:22px;color:var(--or)}
+.f-net b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.f-net span span{display:block;font-size:13px;line-height:1.35;color:rgba(255,255,255,.72)}
+.f-net .f-go{margin-left:auto;width:18px;height:18px;transition:transform .3s var(--ease)}
+.f-mail{display:inline-block;padding:6px 0;font-weight:600;font-size:16px;text-decoration:underline!important;text-decoration-color:var(--or)!important;text-decoration-thickness:2px!important;text-underline-offset:6px;overflow-wrap:anywhere}
+.f-adr{margin:10px 0 0;font-style:normal;line-height:1.6}
+.f-end{display:flex;flex-wrap:wrap;align-items:center;gap:2px 28px;padding:12px 0 18px;border-top:1px solid rgba(255,255,255,.16);font-size:12.5px}
+.f-end a{display:inline-block;padding:9px 0;font-weight:600;color:var(--or)}
+@media(hover:hover){.f-net a:hover{border-color:var(--or)}.f-net a:hover .f-go{transform:translate(3px,-3px)}.f-mail:hover{color:var(--or)}.f-end a:hover{text-decoration:underline}}
 @media(min-width:760px){
-  .f-inner{flex-direction:row;justify-content:space-between;text-align:left}
-  .f-meta{text-align:right}
+  footer{padding-left:32px;padding-right:32px}
+  .f-grid{grid-template-columns:minmax(0,340px) minmax(0,300px);gap:clamp(40px,6vw,88px);padding:60px 0 52px}
+  footer h2,.f-follow h2{max-width:none;font-size:36px;line-height:1.05;margin-bottom:16px}
+  .f-end{max-width:calc(640px + clamp(40px,6vw,88px))}
+  footer .f-logo{--lx:0%;--ly:105%;--lr:-10deg;top:auto;bottom:-70px;right:max(-150px,calc(50vw - 660px));width:480px}
 }
+@media(min-width:760px) and (max-width:1079px){footer .f-logo{width:300px;right:-64px;bottom:-62px}.f-end{max-width:460px}}
+@media(min-width:760px) and (max-width:859px){footer .f-logo{bottom:30px}}
+@media(min-width:860px){footer,html.app footer{margin-bottom:0;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){footer .f-logo{transform:none;transition:none}.f-grid,.f-end{opacity:1;transform:none}}
 
 /* ---------- Fiche événement, présentation, tableaux ---------- */
 .linkish{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:color .18s var(--ease)}
@@ -1746,7 +1775,6 @@ header .bar>*{pointer-events:auto}
 /* ===== Photo de fond des onglets Adhérer et Partenaires (choisie par le Bureau, comme celle du Bureau) ===== */
 body.has-pbg{position:relative}
 body.has-pbg::before{content:"";position:fixed;inset:0;background:var(--pbg) center 30%/cover no-repeat;opacity:.26;z-index:-1;pointer-events:none}
-body.has-pbg footer{background:rgba(2,2,89,.92)}
 .pbg-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;padding:8px 10px 8px 12px;border-radius:14px;background:rgba(255,255,255,.88);border:1px dashed rgba(2,2,89,.22);font-size:13px;color:var(--marine);width:max-content;max-width:100%}
 .pbg-tools .agi{color:var(--bleu)}
 .pbg-tools .up-msg{flex-basis:100%;margin:0}
@@ -2048,6 +2076,9 @@ body.on-home main:has(.jn){padding-bottom:0}
 .jn{margin-bottom:-1px}
 /* Inversion : « Pourquoi nous rejoindre » en bleu nuit pleine largeur, la carte en clair */
 .pil{margin:72px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 70% 0%,#0A0A86 0%,var(--marine) 60%);color:#fff;padding:84px 0 76px;position:relative;overflow:hidden}
+/* Accueil : les blocs bleu nuit se fondent dans la page, sans bord net */
+.pil{--mt:150px;--mb:150px;margin-top:0;padding:170px 0 170px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 150px,#000 calc(100% - 150px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 150px,#000 calc(100% - 150px),transparent 100%)}
+.home2 .jn{--mt:160px;margin-top:0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
 .pil-in{width:min(1180px,92vw);margin:0 auto;position:relative}
 .pil .pil-lead{max-width:70ch;color:rgba(255,255,255,.8);display:grid;gap:10px}
 .pil .pil-lead p{margin:0}.pil .pil-lead b{color:var(--or);font-weight:700}
@@ -2237,8 +2268,9 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .px-why::after,.hx-hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(var(--sout,0)*13%),rgba(250,250,254,.85) calc(var(--sout,0)*43%),rgba(250,250,254,0) calc(var(--sout,0)*95%))}
 @media(prefers-reduced-motion:reduce){.px-why::after,.hx-hero::after{display:none}}
 /* Pas de ligne nette entre le fond clair et les blocs bleu nuit : les bords se fondent */
-.px-why,.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%)}
-.hi2>.jn{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
+/* --mt et --mb : hauteur du fondu en haut et en bas du bloc, lue aussi par edgeSync() */
+.px-why,.hi2>.jn{--mt:160px;--mb:160px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 160px,#000 calc(100% - 160px),transparent 100%)}
+.hi2>.jn{--mb:0px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 160px);mask-image:linear-gradient(180deg,transparent 0,#000 160px)}
 .px-why-in{padding-top:clamp(110px,12vw,150px);padding-bottom:clamp(110px,12vw,150px)}
 .hi2>.jn .jn-in{padding-top:150px}
 .hi2 .hi-rail{transition:opacity .35s,transform .35s}.hi2 .hi-rail.gone{opacity:0;transform:translateY(-10px);pointer-events:none}
@@ -2253,8 +2285,8 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
   .px-nums{grid-template-columns:repeat(3,1fr);gap:8px}.px-nums li{padding:14px 12px;border-radius:16px}.px-nums b{font-size:26px}.px-nums span{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.px-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.px-track [aria-hidden]{display:none}.px-hero::before,.hx-hero::before{animation:none}.px-hero-bg img,.hx-hero-bg img{transition:none}}
-/* « Trois façons de nous soutenir » : dernier écran de la page, il remplit tout l'espace au-dessus du pied de page (--foot-h est mesuré) */
-.px>#px-ways{margin:0 calc(50% - 50vw);min-height:calc(100svh - var(--foot-h,96px));padding:calc(var(--hdr-h,72px) + 40px) max(18px,calc(50vw - 700px),3.5vw) clamp(28px,4vh,48px);display:flex;flex-direction:column;box-sizing:border-box;scroll-margin-top:0}
+/* « Trois façons de nous soutenir » : dernier écran de la page : il occupe l'écran entier, le pied de page vient ensuite */
+.px>#px-ways{margin:0 calc(50% - 50vw);min-height:100svh;padding:calc(var(--hdr-h,72px) + 40px) max(18px,calc(50vw - 700px),3.5vw) clamp(28px,4vh,48px);display:flex;flex-direction:column;box-sizing:border-box;scroll-margin-top:0}
 .px{padding-bottom:0}main:has(.px>#px-ways){padding-bottom:0}
 .px>#px-ways .px-h2{font-size:clamp(34px,5.4vw,76px)}
 .px>#px-ways .px-sec-h{margin-bottom:clamp(20px,3.4vh,38px)}
@@ -2281,7 +2313,7 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .bx-h1 em{font-style:normal;color:var(--or)}
 .bx-sub{margin:16px 0 0;max-width:48ch;font:400 clamp(16px,1.5vw,19px)/1.55 var(--f-texte);color:rgba(255,255,255,.86)}
 .bx-acts{display:flex;gap:10px;flex-wrap:wrap}
-.bx-team{padding:calc(var(--hdr-h,72px) + 20px) 0 clamp(150px,20vh,200px);margin-top:-1px;scroll-margin-top:0;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent)}
+.bx-team{padding:calc(var(--hdr-h,72px) + 20px) 0 clamp(150px,20vh,200px);margin-top:-1px;scroll-margin-top:0;--mb:130px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 130px),transparent)}
 .bx-in{width:var(--bxw);margin:0 auto}
 /* Portraits : la colonne survolée s'élargit */
 .bx-row{display:flex;gap:12px;height:clamp(440px,70svh,720px)}
@@ -2313,6 +2345,7 @@ body.intro-wake .h2-hero .vid-shade::before,body.intro-wake .h2-hero .vid-shade:
 .bx-l>i{flex:none;font:400 22px/1 var(--f-texte);color:var(--bleu);margin-right:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.bx-l:hover{border-color:var(--or);box-shadow:0 22px 44px -22px rgba(2,2,89,.35)}.bx-l:hover>i{transform:translateX(5px)}}
 main:has(.bx){padding-bottom:0}
+.bx>.ld-sec:last-child,.px>#px-ways:last-child{padding-bottom:calc(var(--veil)*.8)!important}
 /* ===== New York, objectif 2028 : photo plein écran, les douze places dans l'hémicycle, appel final ===== */
 .ny{background:var(--marine);margin-inline:calc(50% - 50vw - 1px);padding-inline:calc(50vw - 50% + 1px)}
 /* Pages entièrement bleu nuit : le fond du site l'est aussi, aucun liseré clair au bord de l'écran ni au rebond du défilement */
@@ -2398,7 +2431,7 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 .cfx .bx-hero .h2-kick{text-shadow:0 1px 10px rgba(2,2,60,.9),0 0 3px rgba(2,2,60,.7)}
 .cfx :is(.cf-me-h,.ds-h){font-family:var(--f-marque);letter-spacing:-.015em}
 .cx-none{margin:0;padding:22vh 0;text-align:center;font:500 19px/1.5 var(--f-texte);color:rgba(255,255,255,.82)}
-.cfx.last .bx-team{-webkit-mask-image:none;mask-image:none;padding-bottom:clamp(28px,5vh,52px)}
+.cfx.last .bx-team{--mb:0px;-webkit-mask-image:none;mask-image:none;padding-bottom:clamp(28px,5vh,52px)}
 .cx-sec{width:var(--bxw);margin:0 calc(50% - var(--bxw)/2);padding:clamp(20px,4vh,46px) 0;scroll-margin-top:var(--hdr-h,72px);box-sizing:border-box}
 .cx-sec:last-child{padding-bottom:clamp(60px,9vh,100px)}
 .cx-sec .bx-h2{font-size:clamp(30px,4vw,54px);margin-bottom:clamp(18px,3vh,30px)}
@@ -2457,9 +2490,9 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 }
 @media(min-width:600px) and (max-width:859px),(min-width:600px) and (orientation:portrait){.ny-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.ny-lead{max-width:58ch}}
 @media(prefers-reduced-motion:reduce){.ny-ph,.ny-hemi.in .g,.ny-map.in :is(.r1,.n,.h){animation:none}.ny-hemi .g,.ny-map .n{opacity:1}.ny-map .r1{opacity:1;stroke-dashoffset:0}}
-/* Chaque bloc occupe l'écran entier : portraits sous le menu, respos juste au-dessus du pied de page (--foot-h est mesuré) */
+/* Chaque bloc occupe l'écran entier : portraits sous le menu, respos ensuite, puis le pied de page */
 @media(min-width:860px){.bx-row{height:max(440px,calc(100svh - var(--hdr-h,72px) - 48px))}}
-.bx .ld-sec{min-height:calc(100svh - var(--foot-h,96px));box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hdr-h,72px) + 28px) 0 clamp(26px,4vh,46px);scroll-margin-top:0}
+.bx .ld-sec{min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--hdr-h,72px) + 28px) 0 clamp(26px,4vh,46px);scroll-margin-top:0}
 .bx-lin{flex:1;display:flex;flex-direction:column}
 @media(min-width:641px){
   .bx-ls{flex:1;grid-auto-rows:1fr}
@@ -2480,7 +2513,8 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 /* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
 body.bx-dark header.scrolled::before{background:rgba(2,2,89,.72)}
 /* Connexion, création de compte et mot de passe : photos des délégations à gauche, formulaire sur bleu nuit à droite */
-.au{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) -48px;min-height:max(680px,100svh);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(440px,1fr)}
+main:has(.au){padding-bottom:0}
+.au{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:var(--marine);margin:calc(-24px - var(--hdr-h,72px)) calc(50% - 50vw) 0;min-height:max(680px,100svh);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(440px,1fr)}
 .au-ph{position:relative;overflow:hidden}
 /* Le fondu du bord est sur le conteneur : posé sur chaque photo, il laissait voir l'ancienne à travers la nouvelle */
 .au-frs{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent 99%);mask-image:linear-gradient(90deg,#000 72%,transparent 99%)}
@@ -2623,6 +2657,7 @@ const QN=(ch,ref,frq,enq,o)=>QUIZ.push({id:QUIZ.length+1,ch,ref,fr:[frq,...o],en
 const DEFAULT_CONTACT="sorbonnemodelun@gmail.com";
 const DEFAULT_INSTAGRAM="";
 const DEFAULT_LINKEDIN="";
+const DEFAULT_TIKTOK="https://www.tiktok.com/@sorbonnemodelun";
 const MIN_PWD=12;
 
 const keysConfigured=!SUPABASE_URL.includes("VOTRE-")&&!SUPABASE_ANON_KEY.includes("VOTRE-");
@@ -2667,7 +2702,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  t_welcome:"Bienvenue !",t_bye:"À bientôt !",t_reg:"Inscription enregistrée ✓",t_need:"Connecte-toi pour t'inscrire",t_pub:"Publié !",t_ok:"Enregistré ✓",
  t_err_members:"Cet événement est réservé aux adhérents à jour.",t_err_full:"Désolé, c'est complet.",t_err_slug:"Paiement HelloAsso pas encore configuré pour cet événement.",no_res:"Aucun résultat",no_events:"Aucun événement prévu pour le moment.",no_news:"Aucune actualité publiée pour le moment.",
  foot:"Sorbonne Model United Nations · 2026-2027",autotr:"Contenus publiés traduits automatiquement",
- legal_link:"Mentions légales",legal_t:"Mentions légales",
+ foot_follow:"Nous suivre",foot_write:"Nous écrire",legal_link:"Mentions légales",legal_t:"Mentions légales",
  about_t:"Qu'est-ce que SOMUN ?",about_txt:"Sorbonne Model United Nations est l'association de simulation des Nations unies de la Sorbonne. Lors d'une conférence Model UN (MUN), chaque participant représente un pays, défend ses positions, négocie et rédige des résolutions, comme les vrais diplomates.",
  about_1t:"Prise de parole",about_1:"Les trainings t'apprennent à débattre et à convaincre, en français et en anglais.",about_2t:"Conférences",about_2:"Participe à des MUN en France et à l'étranger.",about_3t:"Communauté",about_3:"Visites, soirées, voyages : une association vivante toute l'année.",
  contact:"Contact",follow:"Échanger",
@@ -2691,7 +2726,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  qz_save_err:"Ta progression n'a pas pu être enregistrée.",qz_all_mastered:"Bravo, tout est déjà maîtrisé !",
  rop_t:"Ressources & ROP",rop_s:"Règlements intérieurs (Rules of Procedure) et guides généraux accessibles à tous.",no_rop:"Aucune ressource publiée pour le moment.",add_rop:"Ajouter un ROP / guide",edit_rop:"Modifier la ressource",f_lang:"Langue",f_url:"Lien du document (https://…)",open_doc:"Ouvrir le document ↗",
  sg_box:"Study Guide du training",sg_open:"Télécharger / Ouvrir le Study Guide ↗",sg_edit:"Gérer le Study Guide",f_sg_title:"Titre du Study Guide",f_sg_url:"Lien du Study Guide (https://…)",
- site_settings:"Identité & liens du site",f_hero:"Photo d'accueil (adresse https ou nom de fichier)",f_contact:"E-mail de contact",f_insta:"Lien Instagram",f_linkedin:"Lien LinkedIn",f_cotisation:"Cotisation standard (€)",
+ site_settings:"Identité & liens du site",f_hero:"Photo d'accueil (adresse https ou nom de fichier)",f_contact:"E-mail de contact",f_insta:"Lien Instagram",f_linkedin:"Lien LinkedIn",f_tiktok:"Lien TikTok",f_cotisation:"Cotisation standard (€)",
  manage_board:"Membres du Bureau",add_board:"Ajouter un membre au Bureau",f_role_fr:"Poste (FR)",f_role_en:"Poste (EN)",f_bio:"Présentation",
  manage_poles:"Pôles de l'association",add_pole:"Ajouter un pôle",f_name_fr:"Nom (FR)",f_name_en:"Nom (EN)",f_desc_fr:"Description (FR)",f_desc_en:"Description (EN)",f_icon:"Icône (emoji)",f_drive:"Lien dossier partagé (Drive)",
  manage_partners:"Partenaires",add_partner:"Ajouter un partenaire",f_site:"Site web (https://…)",
@@ -2751,7 +2786,7 @@ en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_title:"Countdown",edit_mode
  t_welcome:"Welcome!",t_bye:"See you soon!",t_reg:"Registration saved ✓",t_need:"Log in to register",t_pub:"Published!",t_ok:"Saved ✓",
  t_err_members:"This event is for paid-up members only.",t_err_full:"Sorry, it's full.",t_err_slug:"HelloAsso payment not yet set up for this event.",no_res:"No results",no_events:"No upcoming events at the moment.",no_news:"No news published yet.",
  foot:"Sorbonne Model United Nations · 2026-2027",autotr:"Published content is automatically translated",
- legal_link:"Legal notice",legal_t:"Legal notice",
+ foot_follow:"Follow us",foot_write:"Write to us",legal_link:"Legal notice",legal_t:"Legal notice",
  about_t:"What is SOMUN?",about_txt:"Sorbonne Model United Nations is the Sorbonne's United Nations simulation society. At a Model UN (MUN) conference, each participant represents a country, defends its positions, negotiates and drafts resolutions, just like real diplomats.",
  about_1t:"Public speaking",about_1:"Trainings teach you to debate and persuade, in French and English.",about_2t:"Conferences",about_2:"Take part in MUNs in France and abroad.",about_3t:"Community",about_3:"Visits, parties, trips: a lively association all year long.",
  contact:"Contact",follow:"Connect",
@@ -2775,7 +2810,7 @@ en:{cd_now:"Happening now",cd_tomorrow:"Tomorrow",cd_title:"Countdown",edit_mode
  qz_save_err:"Your progress could not be saved.",qz_all_mastered:"Well done, everything is already mastered!",
  rop_t:"Resources & ROP",rop_s:"Rules of Procedure and general guides open to everyone.",no_rop:"No resources published yet.",add_rop:"Add an ROP / guide",edit_rop:"Edit resource",f_lang:"Language",f_url:"Document link (https://…)",open_doc:"Open document ↗",
  sg_box:"Training Study Guide",sg_open:"Download / Open Study Guide ↗",sg_edit:"Manage Study Guide",f_sg_title:"Study Guide title",f_sg_url:"Study Guide link (https://…)",
- site_settings:"Site identity & links",f_hero:"Hero photo (https address or filename)",f_contact:"Contact email",f_insta:"Instagram link",f_linkedin:"LinkedIn link",f_cotisation:"Standard membership fee (€)",
+ site_settings:"Site identity & links",f_hero:"Hero photo (https address or filename)",f_contact:"Contact email",f_insta:"Instagram link",f_linkedin:"LinkedIn link",f_tiktok:"TikTok link",f_cotisation:"Standard membership fee (€)",
  manage_board:"Board members",add_board:"Add a Board member",f_role_fr:"Role (FR)",f_role_en:"Role (EN)",f_bio:"Bio",
  manage_poles:"Association teams",add_pole:"Add a team",f_name_fr:"Name (FR)",f_name_en:"Name (EN)",f_desc_fr:"Description (FR)",f_desc_en:"Description (EN)",f_icon:"Icon (emoji)",f_drive:"Shared folder link (Drive)",
  manage_partners:"Partners",add_partner:"Add a partner",f_site:"Website (https://…)",
@@ -2960,7 +2995,7 @@ function normalizeUrl(raw,platform){
   if(s.startsWith("@")){
     const handle=s.slice(1).replace(/^\/+|\/+$/g,"");
     if(!handle)return null;
-    s=platform==="linkedin"?`https://www.linkedin.com/in/${handle}`:`https://www.instagram.com/${handle}`;
+    s=platform==="linkedin"?`https://www.linkedin.com/in/${handle}`:platform==="tiktok"?`https://www.tiktok.com/@${handle}`:`https://www.instagram.com/${handle}`;
   }else if(!/^https?:\/\//i.test(s)){
     s="https://"+s.replace(/^\/+/,"");
   }
@@ -2994,7 +3029,7 @@ const daysTo=d=>{const t0=new Date(todayStr()+"T12:00:00");return Math.round((dd
 const cfg=k=>{
   const v=D.settings[k];
   if(v!=null&&String(v).trim()!=="")return v;
-  return {hero_img:DEFAULT_HERO,contact_email:DEFAULT_CONTACT,instagram_url:DEFAULT_INSTAGRAM,linkedin_url:DEFAULT_LINKEDIN,cotisation:DEFAULT_COTISATION,cotisation_boursier:DEFAULT_COTISATION_BOURSIER}[k];
+  return {hero_img:DEFAULT_HERO,contact_email:DEFAULT_CONTACT,instagram_url:DEFAULT_INSTAGRAM,linkedin_url:DEFAULT_LINKEDIN,tiktok_url:DEFAULT_TIKTOK,cotisation:DEFAULT_COTISATION,cotisation_boursier:DEFAULT_COTISATION_BOURSIER}[k];
 };
 const isStaff=()=>Boolean(S.profile&&S.profile.role==="bureau");
 const isPoleLead=pid=>isStaff()||D.myPoleRoles[pid]==="lead";
@@ -3356,6 +3391,27 @@ function tabsHover(s){
 function moveNavThumb(instant){tabsSync(TABS.dnav,instant);tabsSync(TABS.tabbar,instant)}
 window.addEventListener("resize",()=>moveNavThumb(true),{passive:true});
 
+/* ===== PIED DE PAGE : réseaux, contact, mentions légales, logo incrusté ===== */
+const NET_ICO={
+  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.6"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 8.2h4.4V22H2.5zM4.7 1.8a2.5 2.5 0 1 1 0 5.1 2.5 2.5 0 0 1 0-5.1zM9.6 8.2h4.2v1.9h.1c.6-1.1 2-2.3 4.2-2.3 4.4 0 5.3 2.9 5.3 6.7V22H19v-6.700c0-1.600 0-3.600-2.200-3.600s-2.600 1.700-2.600 3.500V22H9.600z"/></svg>'
+};
+const netHandle=u=>{try{const p=new URL(u).pathname.split("/").filter(Boolean)[0]||"";return p?"@"+p.replace(/^@/,""):""}catch(e){return ""}};
+let FOOT_HTML="";
+function footRender(){
+  const mail=cfg("contact_email")||DEFAULT_CONTACT;
+  const nets=[["instagram","Instagram"],["tiktok","TikTok"],["linkedin","LinkedIn"]].map(([k,n])=>{
+    const u=normalizeUrl(cfg(k+"_url"),k);
+    return u?`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${NET_ICO[k]}<span><b>${n}</b><span>${esc(k==="linkedin"?"Sorbonne Model United Nations":netHandle(u))}</span></span><svg class="f-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></li>`:"";
+  }).join("");
+  const h=`<div class="f-clip"><img class="f-logo" src="logo-somun-nuit.webp" alt="" width="900" height="835" loading="lazy" decoding="async"></div><div class="f-inner"><div class="f-grid">
+    ${nets?`<section class="f-follow"><h2>${esc(t("foot_follow"))}</h2><ul class="f-net">${nets}</ul></section>`:""}
+    <section><h2>${esc(t("foot_write"))}</h2><a class="f-mail" href="mailto:${esc(mail)}">${esc(mail)}</a><address class="f-adr">Université Paris 1 Panthéon-Sorbonne<br>12 place du Panthéon, 75005 Paris</address></section>
+  </div><div class="f-end"><span>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</span><a href="#mentions" onclick="event.preventDefault();go('mentions')">${esc(t("legal_link"))}</a></div></div>`;
+  if(h!==FOOT_HTML){FOOT_HTML=h;$("#foot").innerHTML=h}
+}
+
 let LAST_VIEW={route:null,html:null};
 function render(keep,instantThumb){
   document.documentElement.lang=lang;
@@ -3364,12 +3420,7 @@ function render(keep,instantThumb){
   editModeSync();
   {const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdr-h",hd.offsetHeight+"px")}
   $("#langbtn").textContent=lang==="fr"?"EN":"FR";
-  const fl=[],cMail=cfg("contact_email")||DEFAULT_CONTACT,ig=normalizeUrl(cfg("instagram_url"),"instagram"),li=normalizeUrl(cfg("linkedin_url"),"linkedin");
-  if(cMail)fl.push(`<a href="mailto:${esc(cMail)}">${t("contact")}</a>`);
-  fl.push(`<a href="#mentions" class="f-link-btn" onclick="event.preventDefault();go('mentions')">${esc(t("legal_link"))}</a>`);
-  if(ig)fl.push(`<a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
-  if(li)fl.push(`<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
-  $("#foot").innerHTML=`<div class="f-inner"><div class="f-brand">${logoImg()}</div><div class="f-meta">${fl.length?`<div class="f-links" style="margin-bottom:4px">${fl.join("")}</div>`:""}<div>${esc(t("foot")+(lang==="en"?" · "+t("autotr"):""))}</div></div></div>`;
+  footRender();
   const evCf=cfPage();
   const adh=isAdh();
   const cur0=route==="event"?(evCf?"conferences":"activites"):(route==="quiz"||route==="diplomatie")?"jeux":route;
@@ -3660,7 +3711,7 @@ function vMentions(){
     return `<h1>${t("legal_t")}</h1>
     <div class="card legal-card reveal">
       <h2>1. Website publisher</h2>
-      <p>The website <strong>SOMUN — Sorbonne Model United Nationsited Nations</strong> is published by the association <strong>Sorbonne Model United Nationsited Nations (SOMUN)</strong>, a non-profit association governed by the French Law of 1 July 1901.<br>
+      <p>The website <strong>SOMUN — Sorbonne Model United Nations</strong> is published by the association <strong>Sorbonne Model United Nations (SOMUN)</strong>, a non-profit association governed by the French Law of 1 July 1901.<br>
       Registered office: Université Paris 1 Panthéon-Sorbonne, 12 Place du Panthéon, 75005 Paris, France.<br>
       Contact email: <a href="mailto:${contact}">${contact}</a><br>
       Publication Director: <strong>Servan GIL</strong>, acting as President of the association.</p>
@@ -3685,7 +3736,7 @@ function vMentions(){
   return `<h1>${t("legal_t")}</h1>
   <div class="card legal-card reveal">
     <h2>1. Éditeur du site</h2>
-    <p>Le site <strong>SOMUN — Sorbonne Model United Nationsited Nations</strong> est édité par l'association <strong>Sorbonne Model United Nationsited Nations (SOMUN)</strong>, association à but non lucratif régie par la loi du 1<sup>er</sup> juillet 1901.<br>
+    <p>Le site <strong>SOMUN — Sorbonne Model United Nations</strong> est édité par l'association <strong>Sorbonne Model United Nations (SOMUN)</strong>, association à but non lucratif régie par la loi du 1<sup>er</sup> juillet 1901.<br>
     Adresse de domiciliation : Université Paris 1 Panthéon-Sorbonne, 12 Place du Panthéon, 75005 Paris, France.<br>
     Contact : <a href="mailto:${contact}">${contact}</a><br>
     Directeur de la publication : <strong>Servan GIL</strong>, en qualité de Président de l'association.</p>
@@ -3742,8 +3793,9 @@ const errBox=()=>D.err?`<div class="info" style="background:#fde8e8;color:#9b1c1
 
 /* ===== VUES ===== */
 function socialLinks(){
-  const l=[],ig=normalizeUrl(cfg("instagram_url"),"instagram"),li=normalizeUrl(cfg("linkedin_url"),"linkedin"),cMail=cfg("contact_email")||DEFAULT_CONTACT;
+  const l=[],ig=normalizeUrl(cfg("instagram_url"),"instagram"),tk=normalizeUrl(cfg("tiktok_url"),"tiktok"),li=normalizeUrl(cfg("linkedin_url"),"linkedin"),cMail=cfg("contact_email")||DEFAULT_CONTACT;
   if(ig)l.push(`<a class="btn ghost sm" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
+  if(tk)l.push(`<a class="btn ghost sm" href="${esc(tk)}" target="_blank" rel="noopener noreferrer">TikTok</a>`);
   if(li)l.push(`<a class="btn ghost sm" href="${esc(li)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`);
   if(cMail)l.push(`<a class="btn ghost sm" href="mailto:${esc(cMail)}">✉️ ${t("contact")}</a>`);
   return l;
@@ -8574,7 +8626,7 @@ function adminOrg(){
       </div>
       <div class="row2">
         <div><label>${t("f_cotisation_boursier")}</label><input name="cotisation_boursier" type="number" min="0" value="${esc(cfg("cotisation_boursier")||DEFAULT_COTISATION_BOURSIER)}"></div>
-        <div></div>
+        <div><label>${t("f_tiktok")}</label><input name="tiktok_url" type="text" placeholder="tiktok.com/@… ou https://…" value="${esc(cfg("tiktok_url")||"")}"></div>
       </div>
       <div class="row2">
         <div><label>${t("f_insta")}</label><input name="instagram_url" type="text" placeholder="instagram.com/… ou https://…" value="${esc(cfg("instagram_url")||"")}"></div>
@@ -8612,14 +8664,16 @@ async function saveSiteSettings(ev){
     const rawHero=String(f.get("hero_img")||"").trim(),hero=rawHero?safeAsset(rawHero):null;
     const rawIg=String(f.get("instagram_url")||"").trim(),ig=rawIg?normalizeUrl(rawIg,"instagram"):null;
     const rawLi=String(f.get("linkedin_url")||"").trim(),li=rawLi?normalizeUrl(rawLi,"linkedin"):null;
-    if((rawHero&&!hero)||(rawIg&&!ig)||(rawLi&&!li))return toast(t("e_url"));
+    const rawTk=String(f.get("tiktok_url")||"").trim(),tk=rawTk?normalizeUrl(rawTk,"tiktok"):null;
+    if((rawHero&&!hero)||(rawIg&&!ig)||(rawLi&&!li)||(rawTk&&!tk))return toast(t("e_url"));
     const rows=[
       {key:"hero_img",value:hero||""},
       {key:"contact_email",value:String(f.get("contact_email")||"").trim()},
       {key:"cotisation",value:String(Math.max(0,Number(f.get("cotisation"))||DEFAULT_COTISATION))},
       {key:"cotisation_boursier",value:String(Math.max(0,Number(f.get("cotisation_boursier"))||DEFAULT_COTISATION_BOURSIER))},
       {key:"instagram_url",value:ig||""},
-      {key:"linkedin_url",value:li||""}
+      {key:"linkedin_url",value:li||""},
+      {key:"tiktok_url",value:tk||""}
     ];
     const {error}=await sb.from("site_settings").upsert(rows,{onConflict:"key"});
     if(error)return toast(errMsg(error));
@@ -9708,11 +9762,17 @@ function bxEmerge(instant){
   });
 }
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
-/* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ; hauteur du pied de page pour le dernier écran de Partenaires */
+/* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ou sur le pied de page */
 function bxSync(){
   const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":route==="conferences"?":is(.cfx.last,.cfx:not(.last)>.bx-team)":".ny")):document.querySelector("#app>.view:not(.view-ghost) .au");
-  document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90));
-  const f=$("#foot");if(f)document.documentElement.style.setProperty("--foot-h",(f.offsetHeight+(parseFloat(getComputedStyle(document.body).paddingBottom)||0))+"px");
+const ft=$("#foot");
+  if(ft&&ft.offsetHeight){
+    const top=ft.getBoundingClientRect().top,h=ft.offsetHeight,lg=ft.querySelector(".f-logo"),lt=lg?lg.offsetTop:0,p=(a,d)=>Math.max(0,Math.min(1,(innerHeight-a)/d)).toFixed(3);
+    ft.style.setProperty("--fin",p(top,Math.min(h,innerHeight)*.8));
+    /* Le logo part quand sa place entre à l'écran et arrive avant la fin de la page */
+    ft.style.setProperty("--lin",p(top+lt+30,Math.min(innerHeight*.52,(h-lt-30)*.92)));
+  }
+  document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90)||Boolean(ft&&ft.offsetHeight&&ft.getBoundingClientRect().top<190));
 }
 window.addEventListener("scroll",bxSync,{passive:true});window.addEventListener("resize",bxSync,{passive:true});
 /* Safari sur iPad laisse un pixel découvert au bord droit : derrière chaque bloc sombre pleine largeur,
@@ -9723,8 +9783,10 @@ function edgeSync(){
   cancelAnimationFrame(EDGE_RQ);EDGE_RQ=requestAnimationFrame(()=>{
     const v=document.querySelector("#app>.view:not(.view-ghost)"),w=document.documentElement.clientWidth,top=document.documentElement.getBoundingClientRect().top;
     const L=(v?[...v.querySelectorAll(EDGE_SEL)]:[]).concat($("#foot")||[]).map(e=>{
-      const r=e.getBoundingClientRect(),c=getComputedStyle(e).backgroundColor;
-      return {a:Math.floor(r.top-top),b:Math.ceil(r.bottom-top),wide:r.width>=w-2,c:/^rgb\(/.test(c)?c:"var(--marine)"};
+      const r=e.getBoundingClientRect(),cs=getComputedStyle(e),c=cs.backgroundColor,px=k=>parseFloat(cs.getPropertyValue(k))||0;
+      /* Un bloc sans fond (la carte en clair) n'a rien à prolonger ; là où un bloc se fond (--mt, --mb), la page doit rester visible */
+      if(c==="rgba(0, 0, 0, 0)"&&cs.backgroundImage==="none")return {wide:false};
+      return {a:Math.floor(r.top-top+px("--mt")),b:Math.ceil(r.bottom-top-px("--mb")),wide:r.width>=w-2,c:/^rgb\(/.test(c)?c:"var(--marine)"};
     }).filter(x=>x.wide&&x.b>x.a).sort((x,y)=>x.a-y.a);
     let y=0;const st=[];
     L.forEach(x=>{const a=Math.max(x.a,y);if(x.b<=a)return;st.push(`transparent ${y}px ${a}px`,`${x.c} ${a}px ${x.b}px`);y=x.b});
