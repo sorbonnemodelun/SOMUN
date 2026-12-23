@@ -2395,6 +2395,14 @@ main:has(.bx){padding-bottom:0}
 .cn-sec{position:relative;color:#fff;padding:clamp(30px,6vh,70px) 0}
 .cn-tile{color:var(--ink);display:flex;flex-direction:column;gap:30px;padding:clamp(22px,3vw,38px)}
 .cn .ev3-more{margin-top:0}.cn .ev3-more>.agh{color:#fff}
+.cn .jn-h{text-wrap:balance;font-size:clamp(42px,7vw,96px)}
+.cn-st{margin-top:24px;padding:14px 18px 16px;border-radius:22px;border:2px dashed rgba(235,192,0,.75);background:rgba(2,2,60,.55);max-width:100%;box-sizing:border-box}
+.cn-st>span{display:block;margin-bottom:10px;font:600 14px var(--f-texte);color:rgba(255,255,255,.85)}
+.cn-st>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.cn-st button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 14.5px var(--f-texte);cursor:pointer}
+.cn-st button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--marine)}
+.cn-st button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cn-st p{margin:12px auto 0;max-width:46ch;font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
 .cn-reg{margin-top:4px;display:flex;flex-direction:column;align-items:center}
 .cn-reg .ev3-line{max-width:52ch;margin-top:16px;font-size:18px;line-height:1.6;color:rgba(255,255,255,.92)}
 .cn-reg .ev3-status{text-align:left}
@@ -4869,7 +4877,11 @@ Object.assign(I18N.fr,{
  cn_rt:"De Paris <em>à {v}</em>",cn_rt0:"À domicile, <em>à {v}</em>",
  cn_rl:"Chaque semaine, nos membres s'entraînent à Paris, puis défendent les couleurs de la Sorbonne en conférence.",
  cn_km:"à vol d'oiseau depuis Paris",cn_days:"de conférence",cn_day1:"jour",cn_dayn:"jours",
- cn_jt:"Et si c'était toi ?",cn_jtm:"En route pour {v}.",cn_jtp:"C'était {v}."
+ cn_st:"Inscriptions",cn_st_soon:"Pas encore ouvertes",cn_st_open:"En cours",cn_st_closed:"Closes",
+ cn_h_soon:"Inscriptions bientôt ouvertes",cn_h_open:"Inscriptions en cours",cn_h_closed:"Inscriptions closes",cn_h_past:"Conférence terminée",
+ cn_x_soon:"Les inscriptions pour {n} ne sont pas encore ouvertes. Elles seront réservées aux adhérents.",
+ cn_x_closed:"Les inscriptions pour {n} sont closes.",
+ cn_f_soon:"Inscriptions pas encore ouvertes",cn_nolink:"Aucun formulaire d'inscription pour l'instant : ajoute son lien avec « Modifier », en haut de la page."
 });
 Object.assign(I18N.en,{
  cn_cd:"until the conference",cn_t:"{n} seats. <em>One delegation.</em>",cn_t0:"<em>One delegation.</em>",
@@ -4878,8 +4890,39 @@ Object.assign(I18N.en,{
  cn_rt:"From Paris <em>to {v}</em>",cn_rt0:"At home, <em>in {v}</em>",
  cn_rl:"Every week our members train in Paris, then represent the Sorbonne at conferences.",
  cn_km:"from Paris as the crow flies",cn_days:"of conference",cn_day1:"day",cn_dayn:"days",
- cn_jt:"What if it were you?",cn_jtm:"{v}, here we come.",cn_jtp:"That was {v}."
+ cn_st:"Sign-ups",cn_st_soon:"Not open yet",cn_st_open:"Open",cn_st_closed:"Closed",
+ cn_h_soon:"Sign-ups opening soon",cn_h_open:"Sign-ups are open",cn_h_closed:"Sign-ups are closed",cn_h_past:"Conference over",
+ cn_x_soon:"Sign-ups for {n} are not open yet. They will be for members only.",
+ cn_x_closed:"Sign-ups for {n} are closed.",
+ cn_f_soon:"Sign-ups not open yet",cn_nolink:"No sign-up form yet: add its link with “Edit”, at the top of the page."
 });
+/* Statut des inscriptions d'une conférence : « soon » (pas encore ouvertes), « open » (en cours) ou « closed » (closes).
+   Le Bureau le choisit en mode édition (réglage site_settings « cf_inscriptions » : [{c:conférence, s:statut, d:jour du choix}]).
+   Sans choix : closes après la date limite, en cours s'il y a un formulaire, sinon pas encore ouvertes.
+   Une date limite qui passe après le choix ferme les inscriptions toute seule. */
+const CF_ST=["soon","open","closed"];
+function cfStatus(c){
+  const x=jsonCfg("cf_inscriptions",[]).find(q=>q&&String(q.c)===String(c.id)&&CF_ST.includes(q.s)),dl=cfDay(c.application_deadline);
+  if(dl&&dl<todayStr()&&!(x&&x.d>dl))return "closed";
+  return x?x.s:cfUrl(c.application_url)||c.has_application||dl?"open":"soon";
+}
+/* Une ligne courte : « Inscriptions jusqu'au 31 décembre », « Inscriptions closes »… */
+function cfStatusTxt(c){
+  const st=cfStatus(c),dl=cfDay(c.application_deadline);
+  return st==="closed"?t("cf_closed"):st==="soon"?t("cn_f_soon"):dl&&dl>=todayStr()?t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}):t("cn_h_open");
+}
+async function cfStatusSet(id,st,btn){
+  if(!isStaff()||!CF_ST.includes(st))return;
+  await withBusy(btn,async()=>{
+    /* On repart du réglage enregistré : un autre membre du Bureau a pu en changer un entre-temps */
+    const r=await sb.from("site_settings").select("value").eq("key","cf_inscriptions").maybeSingle();
+    if(r.error)return toast(errMsg(r.error));
+    if(r.data)D.settings.cf_inscriptions=r.data.value;
+    const err=await cfgSave("cf_inscriptions",jsonCfg("cf_inscriptions",[]).filter(q=>q&&String(q.c)!==String(id)).concat({c:String(id),s:st,d:todayStr()}));
+    if(err)return toast(errMsg(err));
+    render(true);toast(t("t_ok"));
+  });
+}
 /* Coordonnées d'une ville : la carte de l'accueil d'abord, sinon les villes connues du site */
 function cityLL(city){
   const k=cityKey(city);if(!k)return null;
@@ -4910,14 +4953,14 @@ function vConf(e,x){
   const map=MAP_FROM&&MAP_FROM.id===String(evSel),ok=agOk(e),past=x.past,ph=cfPhotosOf(c),u=ph[0]||safeUrl(e.image_url),name=T(c.name||e.title),city=T(c.city||e.lieu||""),v=city||name;
   const s=ok?isoDay(e.date):"",f=ok?agEnd(e):"",multi=f>s,days=ok?Math.round((dd(f)-dd(s))/864e5)+1:0,left=ok?daysTo(s):0,h=hhmm(e.heure);
   const my={month:"long",year:"numeric"},dates=!ok?t("cf_dates_tbd"):!multi?agF(s,{day:"numeric",...my}):s.slice(0,7)===f.slice(0,7)?`${dd(s).getDate()}–${agF(f,{day:"numeric",...my})}`:`${agF(s,{day:"numeric",month:"long"})} – ${agF(f,{day:"numeric",...my})}`;
-  const n=Number(c.seats)||0,dl=cfDay(c.application_deadline),closed=Boolean(dl)&&dl<todayStr(),apply=cfUrl(c.application_url),site=cfUrl(c.website_url),locked=!apply&&c.has_application&&!cfSignupOk();
+  const n=Number(c.seats)||0,ins=cfStatus(c),apply=cfUrl(c.application_url),site=cfUrl(c.website_url),locked=!apply&&c.has_application&&!cfSignupOk();
   const back=map?`<a class="btn ghost-dark sm ny-back em" href="#accueil" onclick="event.preventDefault();history.back()">${agIco("left",16)} ${t("mp_back")}</a>`
     :`<a class="btn ghost-dark sm ny-back em" href="#activites" onclick="event.preventDefault();go('activites')">${agIco("left",16)} ${t("activities")}</a>`;
   const long1=Math.max(...v.split(/[\s-]+/).map(q=>q.length),1);
   const maps=e.lieu?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.lieu)}`:"";
   const facts=[[dates,ok?esc(agCap(multi?t("ag_from_to",{a:long(s),b:long(f)}):long(s))+(h?", "+(multi?t("ag_from",{h}):h):""))+".":""],
     city?[city,maps?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${t("ag_map")}${agIco("ext",15)}</a>`:""]:null,
-    [t("ag_on_sel"),esc(t("cn_mem")+(dl&&!past?" "+(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))+".":""))],
+    [t("ag_on_sel"),esc(t("cn_mem")+(past?"":" "+cfStatusTxt(c)+"."))],
     c.cost?[T(c.cost),esc(t("cf_cost"))]:null].filter(Boolean);
   const desc=c.description||e.description,rest=ph.slice(1),MAX=6;
   const thumbs=rest.length?`<div class="cf-thumbs em">${rest.slice(0,MAX).map((q,k)=>`<button type="button" class="cf-th${k===MAX-1&&rest.length>MAX?" more":""}" onclick="cfLb(${idArg(c.id)},${k+1})" aria-label="${esc(t("cf_ph_open",{i:k+2,n:ph.length}))}"><img src="${esc(q)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">${k===MAX-1&&rest.length>MAX?`<span aria-hidden="true">+${rest.length-MAX+1}</span>`:""}</button>`).join("")}</div>`:"";
@@ -4925,9 +4968,11 @@ function vConf(e,x){
   const nums=[ll&&!home?[kmR.toLocaleString(loc())+" km",t("cn_km")]:null,days?[`${days} ${t(days>1?"cn_dayn":"cn_day1")}`,t("cn_days")]:null].filter(Boolean);
   const inner=`${evTasksHTML(e)}${x.docs}`,sel=cfIsDelegate(c.id)&&!x.status?`<p class="cf-sel cn-sel">${agIco("check",14,2.8)}${t("cf_selected")}</p>`:"";
   /* Boutons : ceux du statut d'inscription s'il y en a un, sinon formulaire (selon les droits), onglet Conférences, calendrier, site */
-  const canApply=!past&&!closed&&(apply||locked);
-  const acts=(x.st?x.acts:past?"":(canApply?(apply?`<a class="btn gold" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:`<button class="btn gold" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`):"")
-    +`<button class="btn ${canApply?"ghost-dark":"gold"}" onclick="go('conferences')">${t("ny_conf")}</button>${x.ics}`)
+  const canApply=!past&&ins==="open"&&(apply||locked),join=!past&&ins==="soon"&&!cfSignupOk(),main=canApply||join;
+  const info=past||x.st||ins==="open"?x.info:`<p class="ev3-line">${esc(t("cn_x_"+ins,{n:name}))}</p>`;
+  const pick=isStaff()&&!past?`<div class="cn-st staff-only"><span id="cn-st-l">${t("cn_st")}</span><div role="group" aria-labelledby="cn-st-l">${CF_ST.map(k=>`<button type="button" aria-pressed="${k===ins}" onclick="cfStatusSet(${idArg(c.id)},'${k}',this)">${t("cn_st_"+k)}</button>`).join("")}</div>${ins==="open"&&!apply?`<p>${t("cn_nolink")}</p>`:""}</div>`:"";
+  const acts=(x.st?x.acts:past?"":(canApply?(apply?`<a class="btn gold" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:`<button class="btn gold" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`):join?`<button class="btn gold" onclick="go('adherer')">${t("join")}</button>`:"")
+    +`<button class="btn ${main?"ghost-dark":"gold"}" onclick="go('conferences')">${t("ny_conf")}</button>${x.ics}`)
     +(site?`<a class="btn ghost-dark" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"");
   return `<div class="v3 bx ny cn${map?" landed":""}">
   <section class="bx-hero"><div class="bx-hero-bg" aria-hidden="true"><div class="ny-ph">${u?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:""}</div></div>
@@ -4942,8 +4987,8 @@ function vConf(e,x){
   ${inner?`<section class="cn-sec"><div class="ny-in"><div class="tile cn-tile">${inner}</div></div></section>`:""}
   ${x.moreHTML?`<section class="cn-sec"><div class="ny-in">${x.moreHTML}</div></section>`:""}
   <section class="jn" aria-labelledby="cn-jn-h"><div class="ny-end" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="jn-in">
-   <h2 class="jn-h" id="cn-jn-h">${t(past?"cn_jtp":isAdhNow()?"cn_jtm":"cn_jt",{v:esc(v)})}</h2>
-   <div class="cn-reg">${x.status}${x.stepsHTML}${x.info}</div>
+   <h2 class="jn-h" id="cn-jn-h">${t("cn_h_"+(past?"past":ins))}</h2>
+   ${pick}<div class="cn-reg">${x.status}${x.stepsHTML}${info}</div>
    <div class="jn-acts">${acts}</div>
   </div></section></div>`;
 }
@@ -5531,9 +5576,9 @@ function vConferences(){
 const cfEvOf=c=>(D.events||[]).find(e=>e.conference_id!=null&&String(e.conference_id)===String(c.id))||null;
 function cfCard(c,compact){
   const p=cfParts(c),id=idArg(c.id),me=cfIsDelegate(c.id),ph=cfPhotosOf(c),ev=cfEvOf(c);
-  const apply=cfUrl(c.application_url),site=cfUrl(c.website_url),dl=cfDay(c.application_deadline),closed=Boolean(dl)&&dl<todayStr();
+  const apply=cfUrl(c.application_url),site=cfUrl(c.website_url),closed=cfStatus(c)!=="open";
   const date=p?`<div class="ag-when"><span class="sr">${esc(p.long)}</span><small aria-hidden="true">${esc(p.wd)}</small><span class="ag-day${p.multi?" rng":""}" aria-hidden="true">${esc(p.day)}</span><small aria-hidden="true">${esc(p.mon)}</small></div>`:`<div class="ag-when"><small>${t("cf_dates_tbd")}</small></div>`;
-  const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",dl?`<span>${esc(closed?t("cf_closed"):t("cf_deadline",{d:agF(dl,{day:"numeric",month:"long"})}))}</span>`:""].join("");
+  const facts=[c.cost?`<span><b>${t("cf_cost")}</b> ${esc(T(c.cost))}</span>`:"",Number(c.seats)>0?`<span><b>${t("cf_seats")}</b> ${Number(c.seats)}</span>`:"",`<span>${esc(cfStatusTxt(c))}</span>`].join("");
   const locked=!apply&&c.has_application&&!closed&&!cfSignupOk();
   const acts=compact?"":(ev?`<button class="btn gold" onclick="openEvent(${idArg(ev.id)})">${t("cf_open")}</button>`:"")+(apply&&!closed?`<a class="btn" href="${esc(apply)}" target="_blank" rel="noopener noreferrer">${t("cf_apply_btn")}${agIco("ext",16)}</a>`:"")+
     (locked?`<button class="btn cf-locked" onclick="go('adherer')">${agIco("lock",16)}${t("cf_apply_members")}</button>`:"")+(site?`<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener noreferrer">${t("cf_site_btn")}${agIco("ext",16)}</a>`:"")+
@@ -9213,7 +9258,7 @@ Object.assign(I18N.fr,{
   cf_link_unread:"Le site ne peut pas lire les liens enregistrés (droits de lecture de Supabase) : lance le correctif SQL somun-correctifs.sql.",
   cf_link_lost:"Le lien n'a pas été gardé par la base de données. Lance le correctif SQL somun-correctifs.sql, puis enregistre à nouveau.",
   cf_link_saved_sql:"Enregistré. Le lien ne s'affichera qu'une fois le correctif SQL somun-correctifs.sql lancé dans Supabase.",
-  cf_link_closed:"Lien d'inscription masqué : la date limite est passée.",
+  cf_link_closed:"Lien d'inscription masqué : les inscriptions ne sont pas en cours.",
   pbg_none:"Pas de photo de fond",pbg_has:"Photo de fond",pbg_add:"Ajouter une photo",pbg_change:"Changer",pbg_remove:"Retirer",
   pbg_confirm:"Retirer la photo de fond de cette page ?",pbg_done:"Photo de fond enregistrée.",pbg_gone:"Photo de fond retirée."
 });
@@ -9222,7 +9267,7 @@ Object.assign(I18N.en,{
   cf_link_unread:"The site can't read saved links (Supabase read rules): run the somun-correctifs.sql fix.",
   cf_link_lost:"The database didn't keep the link. Run the somun-correctifs.sql fix, then save again.",
   cf_link_saved_sql:"Saved. The link will only show once the somun-correctifs.sql fix has been run in Supabase.",
-  cf_link_closed:"Sign-up link hidden: the deadline has passed.",
+  cf_link_closed:"Sign-up link hidden: sign-ups are not open.",
   pbg_none:"No background photo",pbg_has:"Background photo",pbg_add:"Add a photo",pbg_change:"Change",pbg_remove:"Remove",
   pbg_confirm:"Remove this page's background photo?",pbg_done:"Background photo saved.",pbg_gone:"Background photo removed."
 });
