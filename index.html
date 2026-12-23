@@ -289,6 +289,19 @@ label.inline{display:flex;gap:8px;align-items:center;font-weight:500}
 .task-mini-check label.done-sub{text-decoration:line-through;color:var(--mute)}
 .task .tb{display:flex;gap:4px;margin-top:9px;justify-content:space-between;align-items:center}
 .task .tb-arrows{display:flex;gap:4px}
+.task-take{margin-top:9px;width:100%}
+.tk-mine{margin:14px 0 18px}.tk-mine h2{margin:0 0 8px;font-size:18px}.tk-mine p{margin:0}
+.tk-list{list-style:none;margin:0;padding:0}
+.tk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tk-row:first-child{border-top:0}
+.tk-row.done b{text-decoration:line-through;color:var(--mute)}
+.tk-ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;color:transparent;display:grid;place-items:center;cursor:pointer}
+.tk-ck:hover,.tk-ck:focus-visible{border-color:var(--bleu);color:var(--bleu)}
+.tk-go{flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}
+.tk-go b{display:block;color:var(--marine);overflow-wrap:anywhere}.tk-go small{color:var(--mute)}
+.tk-row .task-badge{flex:none}
+.tk-who{cursor:pointer;border:2px solid transparent;font-family:inherit}.tk-who.on{border-color:var(--bleu)}
+.tk-filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.tk-filt select{width:auto;max-width:100%;flex:0 1 260px;min-height:40px}
 .task .tb button{border:0;background:var(--soft);color:var(--mute);cursor:pointer;font-size:13px;border-radius:8px;padding:3px 9px;min-height:28px;transition:background .15s var(--ease),color .15s var(--ease)}
 .task .tb button:hover{background:var(--bleu-soft);color:var(--bleu)}
 .task-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--bleu);border-radius:14px;margin-bottom:8px;flex-wrap:wrap}
@@ -3003,7 +3016,10 @@ async function loadTasks(){
   if(!poleSel)return;
   const tbl=await detectTaskTable();
   const pid=poleSel;
-  const [r,pp]=await Promise.all([sb.from(tbl).select("*").eq("pole_id",pid).order("created_at"),sb.rpc("somun_pole_people",{p_pole:pid})]);
+  const [r,pp,pj]=await Promise.all([sb.from(tbl).select("*").eq("pole_id",pid).order("created_at"),sb.rpc("somun_pole_people",{p_pole:pid}),
+    sb.from("pole_projects").select("*").eq("pole_id",pid).order("name")]);
+  if(String(poleSel)!==String(pid))return;
+  D.projects=pj.error?null:(pj.data||[]); // null : espace-poles.sql pas encore lancé, on masque les rattachements
   // Toute l'équipe du pôle, même pour un simple membre (espace-poles.sql) ; sinon, repli sur D.memberPoles
   if(pp.error)delete D.polePeople[pid];else D.polePeople[pid]=pp.data||[];
   if(!r.error){
@@ -3021,7 +3037,8 @@ async function loadTaskComments(taskId){
 }
 async function refreshAll(){
   await Promise.all([loadPublic(),loadPrivate()]);
-  if(poleSel)await loadTasks();
+  if(poleSel)await loadTasks();else if(route==="pole")await loadMyTasks();
+  TKE.key=null;
   if(route==="event")await loadRegistrants();
   if(route==="conferences")await cfLoad();
   softRender();
@@ -4721,7 +4738,7 @@ function vEvent(){
     :sgHref?`<div class="ev3-doc"><span class="ev3-doc-ico">${agIco("lock",20)}</span><span class="ev3-doc-t"><b>${sgTitle}</b><span>${t("ag_sg_locked")}</span></span></div>`
     :`<div class="ev3-doc"><span class="ev3-doc-ico">${agIco("doc",20)}</span><span class="ev3-doc-t"><b>${esc(t("sg_box"))}</b><span>${t("ag_sg_none")}</span></span></div>`}</section>`:"";
   const facts=!e.description&&!img&&ok?`<section><h2 class="agh ev3-h2">${t("ag_facts")}</h2><dl class="ev3-facts"><div><dt>${t("ag_f_when")}</dt><dd>${esc(agCap(agMulti(e)?t("ag_from_to",{a:long(e.date),b:long(agEnd(e))}):long(e.date)))}${agWhen(e)?", "+esc(agWhen(e)):""}</dd></div>${e.lieu?`<div><dt>${t("ag_f_where")}</dt><dd>${esc(T(e.lieu))}</dd></div>`:""}<div><dt>${t("ag_f_access")}</dt><dd>${esc(agAccess(e))}</dd></div></dl></section>`:"";
-  const mainInner=`${facts}${img?`<img class="ev3-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:""}${e.description?`<section><h2 class="agh ev3-h2">${t("ag_odj_ev")}</h2><p class="ev3-desc">${esc(T(e.description))}</p></section>`:""}${docs}${paid&&!past&&st!=="confirmed"&&!formHref?`<p class="ev3-note">${t("paid_cancel")}</p>`:""}`;
+  const mainInner=`${facts}${img?`<img class="ev3-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:""}${e.description?`<section><h2 class="agh ev3-h2">${t("ag_odj_ev")}</h2><p class="ev3-desc">${esc(T(e.description))}</p></section>`:""}${evTasksHTML(e)}${docs}${paid&&!past&&st!=="confirmed"&&!formHref?`<p class="ev3-note">${t("paid_cancel")}</p>`:""}`;
 
   const ics=`<button class="btn ghost-dark" onclick="agIcs(${id})">${agIco("calplus")}${t("ag_ics")}</button>`;
   const steps=[[t("ag_s1_t"),t("ag_s1_d")],[t("ag_s2_t",{p:esc(e.prix)}),t("ag_s2_d")],[t("ag_s3_t"),t("ag_s3_d")]];
@@ -6464,6 +6481,8 @@ function nfText(n){
     case "message":return [agIco("chat",18),t("nf_msg",{n:d.from||t("ds_role_bureau")}),[cf,d.excerpt].filter(Boolean).join(" · ")];
     case "message_head":return [agIco("chat",18),t("nf_msg_head",{n:d.from||""}),[cf,d.excerpt].filter(Boolean).join(" · ")];
     case "announcement":return [agIco("bell",18),t("nf_ann",{e:cf}),d.excerpt||""];
+    case "task_assigned":return [agIco("check",18,2.6),d.from?t("nf_task",{n:d.from}):t("nf_task_any"),[stripSubPoleTag(d.title),d.pole,d.due?tkDay(d.due):""].filter(Boolean).join(" · ")];
+    case "task_comment":return [agIco("chat",18),t("nf_task_c",{n:d.from||t("ds_role_bureau")}),[stripSubPoleTag(d.title),d.excerpt].filter(Boolean).join(" · ")];
     default:return [agIco("bell",18),n.kind,""];
   }
 }
@@ -6489,7 +6508,8 @@ function nfGo(id){
   const n=nfAll().find(x=>sid(x.id)===id);if(!n)return;
   nfMark([n]);closeSheet();
   const m=String(n.link||"").match(/^event-([\w-]+)$/);
-  if(m)openEvent(m[1]);else if(n.link)go(n.link);
+  const pm=String(n.link||"").match(/^pole-([\w-]+)$/);
+  if(m)openEvent(m[1]);else if(pm)openPoleTask(pm[1],(n.data||{}).task);else if(n.link)go(n.link);
 }
 function nfReadAll(btn){nfMark(nfAll());nfOpen()}
 function nfDemo(){
@@ -7527,8 +7547,133 @@ function isTaskSoon(tk){
 }
 D.polePeople=D.polePeople||{};
 function polePerson(uid){
-  return (D.polePeople[poleSel]||[]).find(x=>x.user_id===uid)||D.members.find(x=>x.id===uid);
+  return (D.polePeople[poleSel]||[]).find(x=>x.user_id===uid)||D.members.find(x=>x.id===uid)||Object.values(D.polePeople).flat().find(x=>x.user_id===uid);
 }
+/* --- Qui fait quoi, « Mes tâches », rattachement (événement, conférence, projet) et WhatsApp.
+   Base : espace-poles.sql --- */
+let poleWho="all",poleLink="all",TKE={key:null,list:[]};
+D.myTasks=null;D.projects=null;
+const tkDay=d=>agF(isoDay(d),{day:"numeric",month:"short"});
+const tkTitle=tk=>{const p=D.poles.find(x=>String(x.id)===String(tk.pole_id));return p&&isGroupPole(p)?stripSubPoleTag(tk.title):tk.title};
+const canDelTask=tk=>Boolean(S.user)&&(isPoleLead(tk.pole_id)||tk.created_by===S.user.id);
+const tkIsMe=uid=>Boolean(S.user&&uid===S.user.id);
+/* Clé de rattachement : e:<événement>, c:<conférence>, p:<projet>, "" = juste au pôle */
+const tkLink=tk=>tk.project_id?"p:"+tk.project_id:tk.conference_id?"c:"+tk.conference_id:tk.event_id!=null?"e:"+tk.event_id:"";
+const evLink=e=>e.conference_id!=null?"c:"+e.conference_id:"e:"+e.id;
+function tkLinkCols(k){
+  k=String(k||"");const v=k.slice(2);
+  return {event_id:k.startsWith("e:")?Number(v):null,conference_id:k.startsWith("c:")?v:null,project_id:k.startsWith("p:")?v:null};
+}
+function tkLinkName(k){
+  if(!k)return "";
+  if(k.startsWith("p:")){const p=(D.projects||[]).find(x=>"p:"+x.id===k);return p?p.name:""}
+  const e=D.events.find(x=>evLink(x)===k);return e?T(e.title):"";
+}
+function tkLinkOptions(cur){
+  const evs=D.events.filter(e=>agOk(e)&&(!agPast(e)||evLink(e)===cur)).sort((a,b)=>isoDay(a.date).localeCompare(isoDay(b.date))),seen=new Set();
+  const o=(k,l)=>`<option value="${esc(k)}" ${k===cur?"selected":""}>${esc(l)}</option>`;
+  const eo=evs.filter(e=>!seen.has(evLink(e))&&seen.add(evLink(e))).map(e=>o(evLink(e),`${T(e.title)} (${tkDay(e.date)})`)).join("");
+  const lost=cur&&!tkLinkName(cur)?o(cur,t("tk_link_kept")):"";
+  return `<option value="">${esc(t("tk_link_none"))}</option>${lost}<optgroup label="${esc(t("tk_projects"))}">${(D.projects||[]).map(p=>o("p:"+p.id,p.name)).join("")}<option value="new">+ ${esc(t("tk_proj_new"))}</option></optgroup>${eo?`<optgroup label="${esc(t("tk_events"))}">${eo}</optgroup>`:""}`;
+}
+/* « + Nouveau projet » choisi dans la liste : on le crée sans perdre ce qui est déjà saisi dans le formulaire */
+async function tkLinkPick(sel){
+  if(sel.value!=="new")return;
+  sel.value="";
+  const name=String(prompt(t("tk_proj_ask"))||"").trim().slice(0,80);if(!name)return;
+  const r=await sb.from("pole_projects").insert({pole_id:poleSel,name,created_by:S.user.id}).select("*").single();
+  if(r.error)return toast(errMsg(r.error));
+  (D.projects=D.projects||[]).push(r.data);
+  sel.innerHTML=tkLinkOptions("p:"+r.data.id);
+}
+async function delProject(id,btn){
+  const p=(D.projects||[]).find(x=>x.id===id);if(!p||!confirm(t("tk_proj_del_q",{n:p.name})))return;
+  await withBusy(btn,async()=>{
+    const {error}=await sb.from("pole_projects").delete().eq("id",id);
+    if(error)return toast(errMsg(error));
+    poleLink="all";await loadTasks();render(true);toast(t("t_ok"));
+  });
+}
+async function takeTask(id,btn){
+  const tk=D.tasks.find(x=>String(x.id)===String(id));if(!tk||!S.user)return;
+  await withBusy(btn,async()=>{
+    const {error}=await sb.from(await detectTaskTable()).update({assigned_to:S.user.id}).eq("id",tk.id);
+    if(error)return toast(errMsg(error));
+    await loadTasks();render(true);toast(t("tk_taken"));
+  });
+}
+/* Message WhatsApp déjà écrit : la personne choisit le contact et l'envoie elle-même */
+function tkWaHref(tk){
+  const m=polePerson(tk.assigned_to)||{},p=D.poles.find(x=>String(x.id)===String(tk.pole_id));
+  const msg=t("tk_wa_msg",{n:m.prenom?" "+protectProperNames(m.prenom):"",p:p?poleName(p):"",t:tkTitle(tk)})+(tk.due_date?" "+t("tk_wa_due",{d:long(isoDay(tk.due_date))}):"")+`\nhttps://somun.fr/#pole-${sid(tk.pole_id)}`;
+  return "https://wa.me/?text="+encodeURIComponent(msg);
+}
+const tkWaOk=tk=>Boolean(tk.assigned_to)&&!tkIsMe(tk.assigned_to)&&tk.status!=="done";
+async function loadMyTasks(){
+  if(!sb||!S.user)return;
+  const uid=S.user.id,r=await sb.from(await detectTaskTable()).select("*").eq("assigned_to",uid);
+  if(!S.user||S.user.id!==uid)return;
+  D.myTasks=r.error?[]:(r.data||[]).filter(x=>x.status!=="done").sort((a,b)=>String(a.due_date||"9999").localeCompare(String(b.due_date||"9999")));
+}
+async function myTaskDone(id,btn){
+  await withBusy(btn,async()=>{
+    const {error}=await sb.from(await detectTaskTable()).update({status:"done"}).eq("id",id);
+    if(error)return toast(errMsg(error));
+    D.myTasks=(D.myTasks||[]).filter(x=>String(x.id)!==String(id));render(true);toast(t("tk_done_ok"));
+  });
+}
+async function openPoleTask(pid,tid){
+  poleSel=pid;D.tasks=[];poleWho="all";poleLink="all";subPoleSel="all";closeSheet();
+  if(route==="pole"){syncHash();render()}else go("pole");
+  if(!D.memberPoles.length&&S.user)await loadAdmin();
+  await loadTasks();
+  for(let i=0;i<20&&route!=="pole";i++)await new Promise(z=>setTimeout(z,50));
+  if(route!=="pole"||String(poleSel)!==String(pid))return;
+  render(true);
+  if(tid!=null){if(D.tasks.some(x=>String(x.id)===String(tid)))openTaskDetail(tid);else toast(t("tk_gone"))}
+}
+function tkRow(tk,done){
+  const p=D.poles.find(x=>String(x.id)===String(tk.pole_id)),who=assigneeName(tk.assigned_to),late=isTaskOverdue(tk);
+  return `<li class="tk-row${tk.status==="done"?" done":""}">${done?`<button class="tk-ck" onclick="myTaskDone(${idArg(tk.id)},this)" aria-label="${esc(t("tk_mark_done",{t:tkTitle(tk)}))}">${agIco("check",16,2.6)}</button>`:""}
+    <button class="tk-go" onclick="openPoleTask(${idArg(tk.pole_id)},${idArg(tk.id)})"><b>${esc(T(tkTitle(tk)))}</b><small>${[p?esc(poleName(p)):"",done?"":esc(who||t("unassigned")),done?"":esc(t(tk.status))].filter(Boolean).join(" · ")}</small></button>
+    ${tk.due_date?`<span class="task-badge ${late?"overdue":isTaskSoon(tk)?"soon":""}">${esc(tkDay(tk.due_date))}${late?" · "+t("overdue_lbl"):""}</span>`:""}</li>`;
+}
+function myTasksHTML(){
+  if(D.myTasks===null){loadMyTasks().then(()=>{if(route==="pole"&&poleSel==null&&D.myTasks!==null)render(true)});return ""}
+  return `<section class="card tk-mine"><h2>${t("tk_mine")}${D.myTasks.length?` <span class="tag">${D.myTasks.length}</span>`:""}</h2>${D.myTasks.length?`<ul class="tk-list">${D.myTasks.map(x=>tkRow(x,true)).join("")}</ul>`:`<p class="mute">${t("tk_mine_none")}</p>`}</section>`;
+}
+/* Sur la fiche d'un événement ou d'une conférence : ses tâches, pour les pôles et le Bureau */
+function evTasksHTML(e){
+  if(!sb||!S.user||!(isStaff()||D.myPoles.length))return "";
+  const k=evLink(e);
+  if(TKE.key!==k){
+    TKE={key:k,list:[]};
+    (async()=>{
+      const c=k.startsWith("c:"),r=await sb.from(await detectTaskTable()).select("*").eq(c?"conference_id":"event_id",c?k.slice(2):Number(k.slice(2))).order("created_at");
+      if(r.error||!(r.data||[]).length)return;
+      await Promise.all([...new Set(r.data.map(x=>x.pole_id))].filter(id=>!D.polePeople[id]).map(async id=>{const q=await sb.rpc("somun_pole_people",{p_pole:id});if(!q.error)D.polePeople[id]=q.data||[]}));
+      if(TKE.key!==k)return;
+      TKE.list=r.data;if(route==="event")render(true);
+    })();
+  }
+  if(!TKE.list.length)return "";
+  const left=TKE.list.filter(x=>x.status!=="done"),done=TKE.list.length-left.length;
+  return `<section><h2 class="agh ev3-h2">${t("tk_ev_t")}</h2><p class="mute">${esc(t("tk_ev_s",{a:done,b:TKE.list.length}))}</p><ul class="tk-list">${[...left,...TKE.list.filter(x=>x.status==="done")].map(x=>tkRow(x,false)).join("")}</ul></section>`;
+}
+Object.assign(I18N.fr,{tk_mine:"Mes tâches",tk_mine_none:"Aucune tâche ne t'attend. Ouvre un pôle pour voir ce qui est à faire.",tk_mark_done:"Marquer comme terminée : {t}",tk_done_ok:"Tâche terminée",
+  tk_all:"Toutes",tk_me:"Les miennes",tk_nobody:"Sans responsable",tk_take:"Je m'en occupe",tk_taken:"C'est noté, tu t'en occupes",tk_gone:"Cette tâche n'existe plus",
+  tk_link:"Rattachée à",tk_link_none:"Juste au pôle",tk_link_all:"Tous les projets et événements",tk_link_kept:"Rattachement actuel",tk_projects:"Projets",tk_events:"Événements et conférences",
+  tk_proj_new:"Nouveau projet",tk_proj_ask:"Nom du projet (par exemple : Recherche de sponsors)",tk_proj_del:"Supprimer le projet",tk_proj_del_q:"Supprimer le projet « {n} » ? Ses tâches restent dans le pôle.",
+  tk_del_q:"Supprimer la tâche « {t} » ? Ses commentaires seront supprimés aussi.",tk_wa:"Prévenir sur WhatsApp",
+  tk_wa_msg:"Salut{n} ! Une tâche t'attend dans l'espace {p} de SOMUN : « {t} ».",tk_wa_due:"À faire pour le {d}.",tk_ev_t:"À préparer",tk_ev_s:"{a} sur {b} terminées. Visible seulement par les pôles concernés et le Bureau.",
+  nf_task:"{n} t'a confié une tâche",nf_task_any:"Une tâche t'a été confiée",nf_task_c:"{n} a commenté une tâche"});
+Object.assign(I18N.en,{tk_mine:"My tasks",tk_mine_none:"No task is waiting for you. Open a team to see what needs doing.",tk_mark_done:"Mark as done: {t}",tk_done_ok:"Task done",
+  tk_all:"All",tk_me:"Mine",tk_nobody:"Unassigned",tk_take:"I'll do it",tk_taken:"Noted, it's yours",tk_gone:"This task no longer exists",
+  tk_link:"Linked to",tk_link_none:"Just the team",tk_link_all:"All projects and events",tk_link_kept:"Current link",tk_projects:"Projects",tk_events:"Events and conferences",
+  tk_proj_new:"New project",tk_proj_ask:"Project name (for example: Finding sponsors)",tk_proj_del:"Delete project",tk_proj_del_q:"Delete the project “{n}”? Its tasks stay in the team.",
+  tk_del_q:"Delete the task “{t}”? Its comments will be deleted too.",tk_wa:"Tell them on WhatsApp",
+  tk_wa_msg:"Hi{n}! A task is waiting for you in SOMUN's {p} space: “{t}”.",tk_wa_due:"Due {d}.",tk_ev_t:"To prepare",tk_ev_s:"{a} of {b} done. Only visible to the teams involved and the Board.",
+  nf_task:"{n} gave you a task",nf_task_any:"You've been given a task",nf_task_c:"{n} commented on a task"});
 function assigneeName(uid){
   if(!uid)return null;
   const m=polePerson(uid);
@@ -7549,11 +7694,12 @@ function taskCardHTML(tk,canWrite,isGrp,i){
   const prio=tk.priority||"normal";
   const prioCls=prio==="urgent"?"prio-urgent":prio==="high"?"prio-high":"";
   const prioBadge=prio==="urgent"?`<span class="task-badge overdue">🔥 ${t("prio_urgent")}</span>`:prio==="high"?`<span class="task-badge soon">⚡ ${t("prio_high")}</span>`:"";
-  const dueBadge=tk.due_date?`<span class="task-badge ${isTaskOverdue(tk)?"overdue":isTaskSoon(tk)?"soon":""}">📅 ${isoDay(tk.due_date).slice(5)}${isTaskOverdue(tk)?" · "+t("overdue_lbl"):""}</span>`:"";
+  const dueBadge=tk.due_date?`<span class="task-badge ${isTaskOverdue(tk)?"overdue":isTaskSoon(tk)?"soon":""}">📅 ${esc(tkDay(tk.due_date))}${isTaskOverdue(tk)?" · "+t("overdue_lbl"):""}</span>`:"";
   const who=assigneeName(tk.assigned_to);
   const whoBadge=who?`<span class="task-badge">👤 ${esc(who)}</span>`:"";
   const resHref=safeUrl(tk.resource_url);
   const resBadge=resHref?`<a class="task-badge link" href="${esc(resHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 ${t("open_resource")}</a>`:"";
+  const lk=tkLinkName(tkLink(tk)),linkBadge=lk?`<span class="task-badge">${tk.project_id?"📁":"🗓️"} ${esc(lk)}</span>`:"";
   const items=Array.isArray(tk.checklist)?tk.checklist:[];
   const doneCount=items.filter(x=>x.done).length;
   const checkBadge=items.length?`<span class="task-badge">☑️ ${doneCount}/${items.length}</span>`:"";
@@ -7563,11 +7709,12 @@ function taskCardHTML(tk,canWrite,isGrp,i){
       <button type="button" class="task-title" onclick="openTaskDetail(${tid})">${isGrp?`<span class="tag" style="margin-right:4px">${esc(t("subpole_"+subKey))}</span>`:""}${esc(T(rawTitle))}</button>
       <button type="button" class="btn xs ghost" style="padding:2px 7px;min-height:24px;flex:none" onclick="openTaskDetail(${tid})" aria-label="${esc(t("task_details"))}">💬</button>
     </div>
-    ${(prioBadge||dueBadge||whoBadge||resBadge||checkBadge)?`<div class="task-meta">${prioBadge}${dueBadge}${whoBadge}${checkBadge}${resBadge}</div>`:""}
+    ${(prioBadge||dueBadge||whoBadge||resBadge||checkBadge||linkBadge)?`<div class="task-meta">${prioBadge}${dueBadge}${whoBadge}${linkBadge}${checkBadge}${resBadge}</div>`:""}
     ${miniChecks}
+    ${canWrite&&!tk.assigned_to&&tk.status!=="done"?`<button class="btn ghost xs task-take" onclick="takeTask(${tid},this)">${t("tk_take")}</button>`:""}
     ${canWrite?`<div class="tb">
       <div class="tb-arrows">${i>0?`<button onclick="moveTask(${tid},-1)" aria-label="Gauche">←</button>`:""}${i<2?`<button onclick="moveTask(${tid},1)" aria-label="Droite">→</button>`:""}</div>
-      <div><button onclick="openTaskDetail(${tid})" title="${esc(t("edit"))}">✏️</button> <button onclick="delTask(${tid},this)" aria-label="${esc(t("del"))}">✕</button></div>
+      <div style="display:flex;gap:4px;align-items:center">${tkWaOk(tk)?`<a class="btn ghost xs" style="padding:2px 8px;min-height:30px" href="${esc(tkWaHref(tk))}" target="_blank" rel="noopener noreferrer" title="${esc(t("tk_wa"))}" aria-label="${esc(t("tk_wa"))}">${agIco("wa",16)}</a> `:""}<button onclick="openTaskDetail(${tid})" title="${esc(t("edit"))}">✏️</button>${canDelTask(tk)?` <button onclick="delTask(${tid},this)" aria-label="${esc(t("del"))}">✕</button>`:""}</div>
     </div>`:""}
   </div>`;
 }
@@ -7577,15 +7724,23 @@ function vPole(){
   const visible=isStaff()?D.poles:D.poles.filter(p=>D.myPoles.includes(p.id));
   if(poleSel==null){
     if(!visible.length)return `<h1>${t("poles_t")}</h1><div class="card empty" style="margin-top:14px">${t("no_pole_yet")}</div>`;
-    return `<h1>${t("poles_t")}</h1><p class="mute">${t("poles_s")}</p><div class="pole-pick">${visible.map(p=>`<button class="reveal" onclick="openPole(${idArg(p.id)})">${esc(p.icon||"🏛️")} ${esc(poleName(p))}<small>${esc(poleDesc(p))}</small></button>`).join("")}</div>`;
+    return `<h1>${t("poles_t")}</h1><p class="mute">${t("poles_s")}</p>${myTasksHTML()}<div class="pole-pick">${visible.map(p=>`<button class="reveal" onclick="openPole(${idArg(p.id)})">${esc(p.icon||"🏛️")} ${esc(poleName(p))}<small>${esc(poleDesc(p))}</small></button>`).join("")}</div>`;
   }
   const p=visible.find(x=>String(x.id)===String(poleSel));if(!p){poleSel=null;return vPole()}
   const cols=["todo","doing","done"],drive=safeUrl(p.drive_url),pid=idArg(p.id),canWrite=true;
   const isGrp=isGroupPole(p);
   const roster=poleTeamRoster(p.id);
-  const filteredTasks=isGrp&&subPoleSel!=="all"
+  const subTasks=isGrp&&subPoleSel!=="all"
     ?D.tasks.filter(x=>getSubPoleKey(x)===subPoleSel)
     :D.tasks;
+  const whoOk=(x,w)=>w==="all"||(w==="none"?!x.assigned_to:x.assigned_to===w),me=S.user.id;
+  const filteredTasks=subTasks.filter(x=>whoOk(x,poleWho)&&(poleLink==="all"||tkLink(x)===poleLink));
+  const openN=w=>subTasks.filter(x=>x.status!=="done"&&whoOk(x,w)).length;
+  const links=[...new Set([...(D.projects||[]).map(x=>"p:"+x.id),...D.tasks.map(tkLink)])].filter(k=>k&&tkLinkName(k));
+  const curProj=(D.projects||[]).find(x=>"p:"+x.id===poleLink);
+  const filtHtml=`<div class="tk-filt">${[["all",t("tk_all")],[me,t("tk_me")],["none",t("tk_nobody")]].map(([w,l])=>`<button class="chip ${poleWho===w?"on":""}" aria-pressed="${poleWho===w}" onclick="poleWho='${sid(w)}';render(true)">${esc(l)} (${openN(w)})</button>`).join("")}
+    ${links.length?`<select aria-label="${esc(t("tk_link"))}" onchange="poleLink=this.value;render(true)"><option value="all">${esc(t("tk_link_all"))}</option>${links.map(k=>`<option value="${esc(k)}" ${k===poleLink?"selected":""}>${esc(tkLinkName(k))}</option>`).join("")}</select>`:""}
+    ${curProj&&(isPoleLead(p.id)||curProj.created_by===me)?`<button class="btn ghost xs" onclick="delProject('${sid(curProj.id)}',this)">${t("tk_proj_del")}</button>`:""}</div>`;
   const subBar=isGrp?`<div class="chips" style="margin-top:10px;padding-bottom:6px">${["culturel","partenariats","alumni","all"].map(k=>`<button class="chip ${subPoleSel===k?"on":""}" onclick="subPoleSel='${k}';render(true)">${esc(t("subpole_"+k))}</button>`).join("")}</div>`:"";
   const teamHtml=roster.length?`<div class="card" style="margin-bottom:14px;padding:14px 16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -7594,7 +7749,8 @@ function vPole(){
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${roster.map(r=>{
       const nm=protectProperNames(`${r.member.prenom||""} ${r.member.nom||""}`.trim()||r.member.email||"Membre");
-      return `<span class="tag ${r.role==="lead"?"paid":""}" style="font-size:11.5px;padding:4px 10px">${r.role==="lead"?"⭐ ":""}${esc(nm)}</span>`;
+      const n=openN(r.user_id),on=poleWho===r.user_id;
+      return `<button type="button" class="tag tk-who ${r.role==="lead"?"paid":""} ${on?"on":""}" aria-pressed="${on}" style="font-size:11.5px;padding:6px 10px" onclick="poleWho='${on?"all":sid(r.user_id)}';render(true)">${r.role==="lead"?"⭐ ":""}${esc(nm)}${n?` · ${n}`:""}</button>`;
     }).join("")}</div>
   </div>`:"";
 
@@ -7608,7 +7764,7 @@ function vPole(){
           <td><span class="tag ${prio==="urgent"?"red":prio==="high"?"paid":"gray"}">${esc(t("prio_"+prio))}</span></td>
           <td>${who?esc(who):`<span class="mute">—</span>`}</td>
           <td>${tk.due_date?`<span class="${isTaskOverdue(tk)?"tag red":""}">${isoDay(tk.due_date)}</span>`:`<span class="mute">—</span>`}</td>
-          <td><button class="btn xs ghost" onclick="openTaskDetail(${tid})">✏️</button> <button class="btn xs danger" onclick="delTask(${tid},this)">✕</button></td>
+          <td><button class="btn xs ghost" onclick="openTaskDetail(${tid})">✏️</button> ${canDelTask(tk)?`<button class="btn xs danger" onclick="delTask(${tid},this)" aria-label="${esc(t("del"))}">✕</button>`:""}</td>
         </tr>`;
       }).join(""):`<tr><td colspan="6" class="empty">${t("none_yet")}</td></tr>`}
     </tbody></table></div>`
@@ -7616,7 +7772,7 @@ function vPole(){
       <h4>${t(c)} <span>${filteredTasks.filter(x=>x.status===c).length}</span></h4>
       ${filteredTasks.filter(x=>x.status===c).map(tk=>taskCardHTML(tk,canWrite,isGrp,i)).join("")}</div>`).join("")}</div>`;
 
-  return `<button class="chip" onclick="poleSel=null;syncHash();render()">${t("back")}</button>
+  return `<button class="chip" onclick="poleSel=null;D.myTasks=null;syncHash();render()">${t("back")}</button>
   <div class="page-head" style="margin-top:8px">
     <h1 style="margin:0">${esc(p.icon||"🏛️")} ${esc(poleName(p))}</h1>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -7641,9 +7797,11 @@ function vPole(){
       </select>
       <input name="due_date" type="date" style="width:auto;min-width:140px" aria-label="${esc(t("f_due"))}">
       ${roster.length?`<select name="assigned_to" style="width:auto;min-width:140px"><option value="">👤 ${t("unassigned")}</option>${roster.map(r=>{const nm=protectProperNames(`${r.member.prenom||""} ${r.member.nom||""}`.trim()||r.member.email||"");return `<option value="${sid(r.user_id)}">${esc(nm)}</option>`}).join("")}</select>`:""}
+      ${D.projects?`<select name="link" style="width:auto;min-width:140px;max-width:100%" aria-label="${esc(t("tk_link"))}" onchange="tkLinkPick(this)">${tkLinkOptions(poleLink==="all"?"":poleLink)}</select>`:""}
       <button class="btn sm" type="submit">+ ${t("add")}</button>
     </div>
   </form>
+  ${filtHtml}
   ${boardHtml}
   ${isPoleLead(p.id)?poleLeadSection(p):""}`;
 }
@@ -7673,7 +7831,7 @@ function poleLeadSection(p){
   </div>`;
 }
 async function openPole(id){
-  poleSel=id;D.tasks=[];
+  poleSel=id;D.tasks=[];D.projects=null;poleWho="all";poleLink="all";
   if(!D.memberPoles.length&&S.user)await loadAdmin();
   syncHash();render();await loadTasks();render(true);
 }
@@ -7689,7 +7847,7 @@ async function addTask(ev,pid){
     const due_date=String(f.get("due_date")||"").trim()||null;
     const assigned_to=String(f.get("assigned_to")||"").trim()||null;
     const tbl=await detectTaskTable();
-    const payload={pole_id:pid,title,status:"todo",priority,due_date,assigned_to,created_by:S.user?S.user.id:null};
+    const payload={pole_id:pid,title,status:"todo",priority,due_date,assigned_to,created_by:S.user?S.user.id:null,...(D.projects?tkLinkCols(f.get("link")):{})};
     let res=await sb.from(tbl).insert(payload);
     if(res.error&&/column/i.test(res.error.message||"")){
       res=await sb.from(tbl).insert({pole_id:pid,title,status:"todo"});
@@ -7712,6 +7870,8 @@ async function moveTask(id,dir){
 }
 const dropTask=st=>{if(dragId!=null)moveTask(dragId,(["todo","doing","done"].indexOf(st)-["todo","doing","done"].indexOf((D.tasks.find(x=>String(x.id)===String(dragId))||{}).status)))};
 async function delTask(id,btn){
+  const tk=D.tasks.find(x=>String(x.id)===String(id));
+  if(!tk||!canDelTask(tk)||!confirm(t("tk_del_q",{t:tkTitle(tk)})))return;
   await withBusy(btn,async()=>{
     const tbl=await detectTaskTable();
     const {error}=await sb.from(tbl).delete().eq("id",id);
@@ -7755,10 +7915,12 @@ async function openTaskDetail(taskId){
       <div><label>${t("f_due")}</label><input name="due_date" type="date" value="${esc(isoDay(tk.due_date||""))}"></div>
       <div><label>${t("f_assignee")}</label><select name="assigned_to"><option value="">${t("unassigned")}</option>${roster.map(r=>{const nm=protectProperNames(`${r.member.prenom||""} ${r.member.nom||""}`.trim()||r.member.email||"");return `<option value="${sid(r.user_id)}" ${tk.assigned_to===r.user_id?"selected":""}>${esc(nm)}</option>`}).join("")}</select></div>
     </div>
+    ${D.projects?`<label>${t("tk_link")}</label><select name="link" onchange="tkLinkPick(this)">${tkLinkOptions(tkLink(tk))}</select>`:""}
     <label>${t("f_resource")}</label><input name="resource_url" type="text" placeholder="https://docs.google.com/… ou canva.com/…" value="${esc(tk.resource_url||"")}">
     <label>${t("f_desc")}</label><textarea name="description" rows="3" maxlength="1500">${esc(tk.description||"")}</textarea>
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
   </form>
+  ${tkWaOk(tk)?`<a class="btn ghost" style="width:100%;margin-top:10px" href="${esc(tkWaHref(tk))}" target="_blank" rel="noopener noreferrer">${agIco("wa",18)} ${t("tk_wa")}</a>`:""}
 
   <h4 style="margin:20px 0 8px;color:var(--marine)">☑️ ${t("checklist_t")} (${items.filter(x=>x.done).length}/${items.length})</h4>
   <div>${items.map((it,idx)=>`<div class="check-item ${it.done?"done":""}">
@@ -7805,7 +7967,8 @@ async function saveTaskDetail(ev,tid){
       due_date:String(f.get("due_date")||"").trim()||null,
       assigned_to:String(f.get("assigned_to")||"").trim()||null,
       resource_url,
-      description:String(f.get("description")||"").trim()||null
+      description:String(f.get("description")||"").trim()||null,
+      ...(D.projects?tkLinkCols(f.get("link")):{})
     };
     const tbl=await detectTaskTable();
     let res=await sb.from(tbl).update(payload).eq("id",tk.id);
@@ -8452,7 +8615,7 @@ async function deleteAccount(ev){
     const {error}=await sb.rpc("delete_my_account");
     if(error)return toast(errMsg(error));
     await sb.auth.signOut({scope:"local"});
-    S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];
+    S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];D.myTasks=null;D.projects=null;TKE.key=null;TKE.list=[];
     closeSheet();toast(t("t_deleted"));go("accueil",true);
   });
 }
@@ -8529,7 +8692,7 @@ async function savePwd(ev){
 }
 async function logout(){
   await sb.auth.signOut({scope:"local"});
-  S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];
+  S={user:null,profile:null};D.myPoles=[];D.myPoleRoles={};D.myRegs={};D.myHistory=[];D.members=[];D.memberPoles=[];D.polePeople={};D.tasks=[];D.myTasks=null;D.projects=null;TKE.key=null;TKE.list=[];
   toast(t("t_bye"));go("accueil",true);
 }
 
