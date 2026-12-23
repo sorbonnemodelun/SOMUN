@@ -386,17 +386,19 @@ label.inline{display:flex;gap:8px;align-items:center;font-weight:500}
 
 /* ---------- Pied de page ---------- */
 footer{position:relative;isolation:isolate;background:var(--marine);color:rgba(255,255,255,.78);font-size:13.5px;margin-bottom:-92px;padding:0 22px 92px}
-/* Transition : le bas de la page se fond dans le bleu nuit, sans ligne, et le contenu monte au rythme du défilement (--fin, de 0 à 1) */
+/* Transition : le bas de la page se fond dans le bleu nuit, sans ligne, et le contenu monte dès que le pied de page paraît (classe .in, voir bxSync) */
 footer::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:var(--veil);pointer-events:none;background:linear-gradient(0deg,#020259 0%,rgba(2,2,89,.93) 14%,rgba(2,2,89,.76) 30%,rgba(2,2,89,.5) 48%,rgba(2,2,89,.25) 66%,rgba(2,2,89,.08) 84%,rgba(2,2,89,0) 100%)}
 :root{--veil:clamp(150px,24vh,240px)}
 main{padding-bottom:calc(var(--veil)*.8)}
 /* Pages déjà sombres jusqu'en bas : un fondu court suffit, il ne couvre pas leurs textes */
 body:has(main .au) footer::before,body:has(main .cfx:not(.last)) footer::before{height:64px}
-.f-grid,.f-end{opacity:calc(.1 + var(--fin,1)*.9);transform:translate3d(0,calc((1 - var(--fin,1))*70px),0)}
+.f-grid,.f-end{opacity:0;transform:translate3d(0,48px,0);transition:opacity .7s ease,transform 1s cubic-bezier(.22,.8,.24,1)}
+footer.in :is(.f-grid,.f-end){opacity:1;transform:none}
 .f-clip{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 html.app footer{margin-bottom:calc(-82px - max(10px,env(safe-area-inset-bottom)));padding-bottom:calc(82px + max(10px,env(safe-area-inset-bottom)))}
-/* Logo incrusté dans le fond : lauriers dorés, coupole et globe ton sur ton  ; il arrive avec le défilement (--lin, de 0 à 1) : il glisse depuis le bord droit sur mobile, il monte depuis le bas ailleurs */
-footer .f-logo{position:absolute;top:26px;right:-58px;width:248px;height:auto;--lo:calc(1 - var(--lin,1));transform:translate3d(calc(var(--lo)*var(--lx,85%)),calc(var(--lo)*var(--ly,22%)),0) rotate(calc(var(--lo)*var(--lr,24deg)));transition:transform .45s cubic-bezier(.2,.7,.3,1);will-change:transform;pointer-events:none}
+/* Logo incrusté dans le fond : lauriers dorés, coupole et globe ton sur ton. Un seul mouvement continu, jamais relancé pendant le défilement (sinon il saccade dans Safari) : il glisse depuis le bord droit sur mobile, il monte depuis le bas ailleurs */
+footer .f-logo{position:absolute;top:26px;right:-58px;width:248px;height:auto;transform:translate3d(var(--lx,85%),var(--ly,22%),0) rotate(var(--lr,24deg));transition:transform 1.15s cubic-bezier(.22,.8,.24,1);will-change:transform;pointer-events:none}
+footer.in .f-logo{transform:none}
 .f-inner{max-width:1120px;margin:0 auto}
 .f-grid{display:grid;gap:38px;padding:136px 0 34px}
 footer h2{display:block;margin:0 0 12px;color:#fff;font-family:var(--f-titre);font-weight:700;font-size:32px;line-height:1.05;letter-spacing:-.5px}
@@ -9766,11 +9768,10 @@ window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventL
 function bxSync(){
   const e=bxRoute()?document.querySelector("#app>.view:not(.view-ghost) "+(route==="bureau"?".bx-team":route==="conferences"?":is(.cfx.last,.cfx:not(.last)>.bx-team)":".ny")):document.querySelector("#app>.view:not(.view-ghost) .au");
 const ft=$("#foot");
+  /* Arrivée du pied de page : lancée une fois quand il paraît, remise à zéro quand il est ressorti de l'écran */
   if(ft&&ft.offsetHeight){
-    const top=ft.getBoundingClientRect().top,h=ft.offsetHeight,lg=ft.querySelector(".f-logo"),lt=lg?lg.offsetTop:0,p=(a,d)=>Math.max(0,Math.min(1,(innerHeight-a)/d)).toFixed(3);
-    ft.style.setProperty("--fin",p(top,Math.min(h,innerHeight)*.8));
-    /* Le logo part quand sa place entre à l'écran et arrive avant la fin de la page */
-    ft.style.setProperty("--lin",p(top+lt+30,Math.min(innerHeight*.52,(h-lt-30)*.92)));
+    const top=ft.getBoundingClientRect().top,tab=innerWidth<860?92:0;
+    if(top<innerHeight-tab-40)ft.classList.add("in");else if(top>=innerHeight)ft.classList.remove("in");
   }
   document.body.classList.toggle("bx-dark",Boolean(e&&e.getBoundingClientRect().bottom>90)||Boolean(ft&&ft.offsetHeight&&ft.getBoundingClientRect().top<190));
 }
