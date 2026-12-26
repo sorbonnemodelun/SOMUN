@@ -1698,6 +1698,8 @@ body.lb-open{overflow:hidden}
 .ld-sec{margin-top:52px;scroll-margin-top:84px}
 .ld-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 18px;flex-wrap:wrap;margin:0 auto 18px;max-width:1080px}
 .ld-h{margin:0;flex-wrap:nowrap;font:800 clamp(28px,4.4vw,40px)/1.02 var(--f-titre);color:var(--tx);letter-spacing:-.025em}
+.ld-mine{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px}
+.ld-mine p{margin:0;flex:1 1 240px}
 .ld-head p{margin:6px 0 0;color:var(--tx);opacity:.78}
 .ld-empty{max-width:520px;margin:0 auto;text-align:center;color:var(--mute)}
 .ld-pole{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
@@ -7078,7 +7080,7 @@ function dsDemoHTML(){
 Object.assign(AGI,{book:'<path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H19v15H6.6A1.6 1.6 0 0 0 5 19.6z"/><path d="M5 19.4A1.6 1.6 0 0 0 6.6 21H19v-3"/><path d="M9 7.5h6"/>'});
 Object.assign(I18N.fr,{
   leads_t:"Les respos de pôles",leads_s:"Ils et elles font vivre les pôles au quotidien.",leads_jump_b:"Le Bureau",
-  leads_add:"Ajouter une fiche",leads_mine:"Créer ma fiche",leads_none:"Aucune fiche pour l'instant.",leads_edit_t:"Fiche de respo",
+  leads_add:"Ajouter une fiche",leads_mine:"Créer ma fiche",leads_bio_edit:"Modifier ma bio",leads_bio_add:"Écrire ma bio",leads_bio_s:"Ta fiche de respo est visible par tout le monde sur la page Bureau.",leads_unlinked:"Ta fiche existe déjà, mais elle n'est pas encore reliée à ton compte. Demande à un membre du Bureau de l'ouvrir, puis Modifier, Compte du respo.",leads_none:"Aucune fiche pour l'instant.",leads_edit_t:"Fiche de respo",
   leads_any:"Respo de pôle",leads_confirm_del:"Supprimer cette fiche et ses photos ?",leads_confirm_del_mine:"Supprimer ta fiche et ses photos ? Tu pourras en recréer une plus tard.",up_clear:"Retirer la photo",up_cleared:"Photo retirée : enregistre pour valider.",up_e_rights_lead:"Envoi refusé. Si tu es respo de pôle, un membre du Bureau doit lancer somun-respos.sql dans Supabase (SQL Editor, New query, Run).",
   leads_missing:"Les fiches des respos ne sont pas encore activées : lance somun-supabase.sql dans Supabase (SQL Editor, New query, Run).",
   f_lead_pole:"Pôle",f_lead_user:"Compte du respo",f_none:"Aucun",
@@ -7094,7 +7096,7 @@ Object.assign(I18N.fr,{
   hist_up_rights:"Les photos de l'Héritage ne sont pas encore ouvertes aux respos Relations externes : un membre du Bureau doit lancer somun-heritage-photos.sql dans Supabase (SQL Editor, New query, Run)."});
 Object.assign(I18N.en,{
   leads_t:"Team leads",leads_s:"They run SOMUN's teams day to day.",leads_jump_b:"The Board",
-  leads_add:"Add a profile",leads_mine:"Create my profile",leads_none:"No profiles yet.",leads_edit_t:"Team lead profile",
+  leads_add:"Add a profile",leads_mine:"Create my profile",leads_bio_edit:"Edit my bio",leads_bio_add:"Write my bio",leads_bio_s:"Your team lead profile is visible to everyone on the Board page.",leads_unlinked:"Your profile already exists but isn't linked to your account yet. Ask a Board member to open it, then Edit, Lead's account.",leads_none:"No profiles yet.",leads_edit_t:"Team lead profile",
   leads_any:"Team lead",leads_confirm_del:"Delete this profile and its photos?",leads_confirm_del_mine:"Delete your profile and its photos? You can create a new one later.",up_clear:"Remove photo",up_cleared:"Photo removed: save to confirm.",up_e_rights_lead:"Upload refused. If you're a team lead, a Board member needs to run somun-respos.sql in Supabase (SQL Editor, New query, Run).",
   leads_missing:"Team lead profiles aren't set up yet: run somun-supabase.sql in Supabase (SQL Editor, New query, Run).",
   f_lead_pole:"Team",f_lead_user:"Lead's account",f_none:"None",
@@ -7133,6 +7135,20 @@ const leadPole=m=>D.poles.find(p=>String(p.id)===String(m.pole_id));
 const leadPoleName=m=>{const p=leadPole(m);return p?poleName(p):""};
 const leadInit=m=>((m.name||"?").trim()[0]||"?").toUpperCase();
 const myLeadCard=()=>S.user?D.leads.find(x=>x.user_id===S.user.id):null;
+/* Fiche créée par le Bureau au nom de ce respo, mais sans compte relié : à relier plutôt que d'en créer une deuxième */
+const myUnlinkedLead=()=>isAnyLead()&&S.profile?D.leads.find(x=>!x.user_id&&(!x.pole_id||D.myPoleRoles[x.pole_id]==="lead")&&firstKey(x.name)===firstKey(S.profile.prenom)):null;
+/* Bouton du respo pour sa propre bio : page Bureau et Espace pôles */
+function myLeadBtn(){
+  const m=myLeadCard();
+  if(m)return `<button class="btn sm" onclick="editLead(${idArg(m.id)},false,true)">${t(m.bio?"leads_bio_edit":"leads_bio_add")}</button>`;
+  return !isStaff()&&isAnyLead()&&!XT.leadsMissing&&!myUnlinkedLead()?`<button class="btn sm" onclick="editLead(null,true)">${t("leads_mine")}</button>`:"";
+}
+function myLeadBox(){
+  if(!isAnyLead()&&!myLeadCard())return "";
+  const btn=myLeadBtn(),wait=!btn&&!isStaff()&&myUnlinkedLead();
+  if(!btn&&!wait)return "";
+  return `<div class="card ld-mine"><p>${t(wait?"leads_unlinked":"leads_bio_s")}</p>${btn}</div>`;
+}
 const canEditLead=m=>Boolean(S.user)&&Boolean(m)&&(isStaff()||m.user_id===S.user.id);
 function leadTag(m){
   const r=lang==="fr"?m.role_fr:(m.role_en||m.role_fr);
@@ -7152,15 +7168,15 @@ function leadAvatar(m){
 }
 function leadsSection(){
   if(!leadsShown())return "";
-  const list=sortedLeads(),staff=isStaff(),canCreate=!staff&&isAnyLead()&&!myLeadCard()&&!XT.leadsMissing;
-  const btn=staff&&!XT.leadsMissing?`<button class="btn sm" onclick="editLead()">+ ${t("leads_add")}</button>`:canCreate?`<button class="btn sm" onclick="editLead(null,true)">${t("leads_mine")}</button>`:"";
+  const list=sortedLeads(),staff=isStaff();
+  const btn=staff&&!XT.leadsMissing?`<button class="btn sm" onclick="editLead()">+ ${t("leads_add")}</button>`:myLeadBtn();
   const cards=list.length?`<div class="bx-ls">${list.map(m=>`<button type="button" class="bx-l em" onclick="openLeadBio(${idArg(m.id)})">
         ${leadAvatar(m)}
         <span class="bx-l-tx"><b>${esc(protectProperNames(m.name))}</b><span>${esc(leadTag(m))}</span></span><i aria-hidden="true">→</i>
       </button>`).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
   return `<section class="ld-sec" id="respos" aria-labelledby="respos-h"><div class="bx-lin">
     <div class="ld-head"><div><h2 class="bx-h2 em" id="respos-h">${t("leads_t")}</h2><p class="em">${t("leads_s")}</p></div>${btn}</div>
-    ${staff&&XT.leadsMissing?`<div class="cf-warn">${t("leads_missing")}</div>`:""}${cards}
+    ${staff&&XT.leadsMissing?`<div class="cf-warn">${t("leads_missing")}</div>`:""}${!staff&&!myLeadCard()&&myUnlinkedLead()?myLeadBox():""}${cards}
   </div></section>`;
 }
 function openLeadBio(id){
@@ -7187,7 +7203,7 @@ function openLeadBio(id){
     </div>
   </div>`,"bio-sheet");
 }
-function editLead(id,self){
+function editLead(id,self,toBio){
   const m=id!=null?D.leads.find(x=>String(x.id)===String(id)):null,staff=isStaff();
   if(m?!canEditLead(m):!(staff||(self&&isAnyLead())))return toast(t("admin_only"));
   const v=k=>esc(m&&m[k]!=null?String(m[k]):"");
@@ -7215,6 +7231,7 @@ function editLead(id,self){
     <br><button class="btn" type="submit" style="width:100%">${t("save")}</button>
    </form><button class="btn ghost" style="width:100%;margin-top:8px" onclick="${m?`openLeadBio(${idArg(m.id)})`:"closeSheet()"}">${m?t("back"):t("cancel")}</button>`);
   sigInit($("#sheet"));
+  if(toBio){const b=$("#sheet textarea[name=bio]");if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"center"})}}
 }
 async function saveLead(ev,id){
   ev.preventDefault();
@@ -8169,7 +8186,7 @@ function vPole(){
   const visible=isStaff()?D.poles:D.poles.filter(p=>D.myPoles.includes(p.id));
   if(poleSel==null){
     if(!visible.length)return `<h1>${t("poles_t")}</h1><div class="card empty" style="margin-top:14px">${t("no_pole_yet")}</div>`;
-    return `<h1>${t("poles_t")}</h1><p class="mute">${t("poles_s")}</p>${myTasksHTML()}<div class="pole-pick">${visible.map(p=>`<button class="reveal" onclick="openPole(${idArg(p.id)})">${esc(p.icon||"🏛️")} ${esc(poleName(p))}<small>${esc(poleDesc(p))}</small></button>`).join("")}</div>`;
+    return `<h1>${t("poles_t")}</h1><p class="mute">${t("poles_s")}</p>${myLeadBox()}${myTasksHTML()}<div class="pole-pick">${visible.map(p=>`<button class="reveal" onclick="openPole(${idArg(p.id)})">${esc(p.icon||"🏛️")} ${esc(poleName(p))}<small>${esc(poleDesc(p))}</small></button>`).join("")}</div>`;
   }
   const p=visible.find(x=>String(x.id)===String(poleSel));if(!p){poleSel=null;return vPole()}
   const cols=["todo","doing","done"],drive=safeUrl(p.drive_url),pid=idArg(p.id),canWrite=true;
@@ -8229,6 +8246,7 @@ function vPole(){
     </div>
   </div>
   <p class="mute">${esc(poleDesc(p))}</p>
+  ${D.myPoleRoles[p.id]==="lead"?myLeadBox():""}
   ${teamHtml}
   ${subBar}
   <form onsubmit="addTask(event,${pid})" style="background:var(--carte);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px;box-shadow:var(--shadow-sm)">
