@@ -2124,6 +2124,9 @@ body.on-home main:has(.jn){padding-bottom:0}
 @media(prefers-reduced-motion:reduce){.pil::after{display:none}}
 /* Transitions douces partout */
 html{overflow-x:clip}
+/* Safari sur iPad (fenêtre) arrondit la largeur de la page un pixel trop court et y coupe les voiles et les fonds, mais pas les photos :
+   la page déborde donc de 2px à droite, sans changer la place du contenu */
+@media(min-width:600px){body{margin-right:-2px;padding-right:2px}body>footer{margin-right:-2px}body:not(.on-home) header.scrolled::before{right:-2px}}
 @keyframes vtOutL{to{opacity:0;transform:translate3d(-26px,0,0)}}
 @keyframes vtOutR{to{opacity:0;transform:translate3d(26px,0,0)}}
 @keyframes vtInFromR{from{opacity:0;transform:translate3d(26px,0,0)}}
@@ -2517,6 +2520,10 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 .bx-ls,.bx-row,.bx-lin,.bx-hero-in{position:relative}
 @media(prefers-reduced-motion:reduce){.bx .fx-t,.bx .em{opacity:1;filter:none;transform:none;transition:none}}
 /* Glissement : la photo d'équipe s'éloigne et s'efface dans le bleu nuit quand on descend (--sout, comme l'accueil) */
+.bx-hero::after{will-change:transform} /* même couche que la photo : le voile la couvre jusqu'au bord */
+/* Le bouton « Mode édition » reste sous les boutons et le compte à rebours de la grande photo */
+@media(min-width:900px){body.is-staff .bx-hero-in{padding-bottom:max(88px,7vh)}}
+@media(max-width:899px){body.is-staff .bx .bx-hero-in{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
 .bx-hero-bg{transform:translate3d(0,calc(var(--sout,0)*70px),0) scale(calc(1 + var(--sout,0)*.07));opacity:calc(1 - var(--sout,0)*.85);will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.bx-hero-bg{transform:none;opacity:1}}
 /* Sur la photo d'équipe et les portraits, voile bleu nuit sous le menu (au lieu du blanc) et logo sur fond clair */
