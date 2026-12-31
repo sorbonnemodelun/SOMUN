@@ -3523,13 +3523,16 @@ function render(keep,instantThumb){
   if(keep&&!MAP_FLY&&LAST_VIEW.route===route&&CLICK_T<BX_T0&&performance.now()-BX_T0<BX_IN&&bxRoute()&&appEl.querySelector(":scope>.view:not(.view-ghost) .bx")){
     BX_LATE=setTimeout(()=>render(true),BX_IN+20-(performance.now()-BX_T0));return;
   }
+  const same=keep&&route==="bureau"&&LAST_VIEW.route===route&&bxMorph(appEl,LAST_VIEW.html,viewHtml);
   LAST_VIEW={route,html:viewHtml};
+  if(!same){
   const pics=keep?imgPark(appEl):null;
   const kept=keep?keepCollect(appEl):null;
   const parked=keep?vidPark(appEl):null;
   appEl.innerHTML=`<div class="view ${animCls}">${viewHtml}</div>`;
   if(kept)keepRestore(appEl,kept);
   vidRestore(appEl,parked);imgRestore(appEl,pics);
+  }
   if(ghost){appEl.appendChild(ghost);const kill=()=>ghost.remove();ghost.addEventListener("animationend",kill);setTimeout(kill,600)}
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo({top:0,left:0,behavior:"instant"});
@@ -3562,6 +3565,44 @@ function homeVideoHtml(){
   const small=window.matchMedia&&matchMedia("(max-width: 760px)").matches;
   const play=homeVideoOk();
   return `<div class="vid-wrap" aria-hidden="true" style="background-image:url('${HOME_VIDEO.poster}')">${play?`<video class="vid-bg" src="${small?HOME_VIDEO.sd:HOME_VIDEO.hd}" poster="${HOME_VIDEO.poster}" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>`:""}</div><div class="vid-shade"></div>`;
+}
+/* Bureau : après la connexion, les données arrivent en plusieurs fois pendant qu'on fait défiler. Seuls les morceaux qui changent
+   sont remplacés : les cartes en train d'apparaître restent les mêmes et finissent leur fondu (redessinées, elles surgissaient d'un coup).
+   On compare l'ancien et le nouveau code de la page, jamais la page vivante, qui porte en plus les classes d'animation. */
+let BX_FRESH=new WeakSet(),BX_MORPH=false;
+function bxMorph(root,was,now){
+  const live=root.querySelector(":scope>.view:not(.view-ghost)");
+  if(!was||!live||!live.querySelector(".bx"))return false;
+  const parse=h=>{const d=document.createElement("div");d.innerHTML=h;return d},kids=e=>[...e.childNodes];
+  const alike=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&(a.nodeType!==1||a.getAttribute("onclick")===b.getAttribute("onclick")&&a.id===b.id&&a.classList[0]===b.classList[0]);
+  const fresh=n=>{if(n.nodeType===1)[n,...n.querySelectorAll(".em")].forEach(e=>BX_FRESH.add(e));return n};
+  const walk=(a,b,l)=>{
+    if(a.isEqualNode(b))return;
+    if(a.nodeType!==1){l.nodeValue=b.nodeValue;return}
+    if(a.nodeName==="IMG"||l.nodeName!==b.nodeName){l.replaceWith(fresh(b));return}
+    new Set([...a.getAttributeNames(),...b.getAttributeNames()]).forEach(k=>{
+      const v=b.getAttribute(k);if(a.getAttribute(k)===v)return;
+      if(k==="class"){l.classList.remove(...a.classList);l.classList.add(...b.classList)}
+      else if(v===null)l.removeAttribute(k);else l.setAttribute(k,v);
+    });
+    const A=kids(a),B=kids(b),L=kids(l);
+    if(A.length!==L.length){l.replaceChildren(...B.map(fresh));return}
+    let i=0,j=0;
+    while(i<A.length&&i<B.length&&alike(A[i],B[i]))i++;
+    while(j<A.length-i&&j<B.length-i&&alike(A[A.length-1-j],B[B.length-1-j]))j++;
+    const after=L[L.length-j]||null;
+    L.slice(i,L.length-j).forEach(n=>n.remove());
+    B.slice(i,B.length-j).forEach(n=>l.insertBefore(fresh(n),after));
+    for(let k=0;k<i;k++)walk(A[k],B[k],L[k]);
+    for(let k=1;k<=j;k++)walk(A[A.length-k],B[B.length-k],L[L.length-k]);
+  };
+  const a=parse(was),b=parse(now);
+  if(a.childNodes.length!==live.childNodes.length)return false;
+  /* L'enveloppe « .view » n'est pas dans le code de la page : on part de ses enfants */
+  if(a.childNodes.length!==b.childNodes.length)return false;
+  const A=kids(a),B=kids(b),L=kids(live);if(!A.every((n,i)=>alike(n,B[i])))return false;
+  A.forEach((n,i)=>walk(n,B[i],L[i]));
+  return BX_MORPH=true;
 }
 /* Photos : celles qui ne sont pas encore chargées apparaissent en fondu au lieu de surgir d'un coup */
 function imgFadeIn(root){
@@ -7187,7 +7228,7 @@ function leadsSection(){
         <span class="bx-l-tx"><b>${esc(protectProperNames(m.name))}</b><span>${esc(leadTag(m))}</span></span><i aria-hidden="true">→</i>
       </button>`).join("")}</div>`:(XT.leadsMissing?"":`<div class="card ld-empty">${t("leads_none")}</div>`);
   return `<section class="ld-sec" id="respos" aria-labelledby="respos-h"><div class="bx-lin">
-    <div class="ld-head"><div><h2 class="bx-h2 em" id="respos-h">${t("leads_t")}</h2><p class="em">${t("leads_s")}</p></div>${btn}</div>
+    <div class="ld-head"><div><h2 class="bx-h2 em" id="respos-h">${t("leads_t")}</h2><p class="em">${t("leads_s")}</p></div>${btn?`<span class="em">${btn}</span>`:""}</div>
     ${staff&&XT.leadsMissing?`<div class="cf-warn">${t("leads_missing")}</div>`:""}${!staff&&!myLeadCard()&&myUnlinkedLead()?myLeadBox():""}${cards}
   </div></section>`;
 }
@@ -9805,7 +9846,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";if(bx){if(again)bx.classList.add("landed");else BX_T0=performance.now();if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(true);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";const morph=BX_MORPH;BX_MORPH=false;if(bx){if(again){if(!morph)bx.classList.add("landed")}else BX_T0=performance.now();if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(!morph);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -9832,7 +9873,7 @@ function bxEmerge(instant){
     if(!on&&top<vh*(e.closest(".bx-hero")?1.2:card(e)?1:W<860||e.closest(".ny-rt-in")?.9:.8)){
       const hero=e.closest(".bx-hero");
       e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*(card(e)?.16:.55)).toFixed(2)+"s");
-      e.classList.toggle("now",Boolean(instant));e.classList.add("in");
+      e.classList.toggle("now",Boolean(instant)||BX_FRESH.has(e));e.classList.add("in");
     }else if(on&&top>vh+30&&!card(e))e.classList.remove("in","now");
   });
 }
