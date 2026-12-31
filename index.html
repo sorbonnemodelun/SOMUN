@@ -2518,9 +2518,8 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 /* Téléphone et tablette : même naissance depuis le fond, mais sans flou animé, ni masque sur le bloc, ni flou derrière le « + ».
    Safari redessinait tout à chaque image : cartes saccadées, encore floues au milieu de l'écran. Le fondu du bas est peint dans le fond. */
 @media(hover:none) and (prefers-reduced-motion:no-preference),(max-width:859px) and (prefers-reduced-motion:no-preference){
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em{filter:none;transform:scale(.96);transition:opacity .6s cubic-bezier(.33,0,.2,1) var(--ed,0s),transform .8s cubic-bezier(.16,1,.3,1) var(--ed,0s)}
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em.in{transform:none}
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em.now{transition:none}
+  /* Opacité et taille écrites image par image par bxFadeStep : sur iPhone, les transitions CSS démarraient puis sautaient à la fin */
+  .bx :is(.bx-team,.ld-sec,.cx-sec) .em,.bx :is(.bx-team,.ld-sec,.cx-sec) .em.in{filter:none;transition:none}
 }
 @media(hover:none),(max-width:859px){
   .bx .bx-team{-webkit-mask-image:none;mask-image:none;background:linear-gradient(180deg,var(--marine) calc(100% - var(--mb)),rgba(2,2,89,0))}
@@ -9846,7 +9845,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";const morph=BX_MORPH;BX_MORPH=false;if(bx){if(again){if(!morph)bx.classList.add("landed")}else BX_T0=performance.now();if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(!morph);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";const morph=BX_MORPH;BX_MORPH=false;if(bx){if(again){if(!morph)bx.classList.add("landed")}else{BX_T0=performance.now();BX_FADE.clear();BX_RUN.clear()}if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(morph?false:"redessin");else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -9864,18 +9863,39 @@ const BX_IN=2700; /* durée de l'apparition d'une page */
 function bxEmerge(instant){
   if(!bxRoute())return;
   const vh=innerHeight,W=innerWidth||1,all=[...document.querySelectorAll("#app>.view:not(.view-ghost) .bx .em")];
-  /* Au doigt, on défile vite : une carte part dès qu'elle touche l'écran, et une fois là elle y reste (pas de seconde apparition en remontant) */
-  const touch=matchMedia("(hover:none),(max-width:859px)").matches,card=e=>touch&&e.closest(".bx-team,.ld-sec,.cx-sec");
+  /* Au doigt : une carte part dès qu'elle dépasse la barre du bas (cachée derrière, son apparition passait inaperçue), et une fois là elle y reste */
+  const touch=bxTouch(),bar=touch&&document.getElementById("tabbar"),bt=bar&&bar.offsetHeight?bar.getBoundingClientRect().top:0,line=bt>vh*.5?Math.min(vh,bt)-12:vh*.94,card=e=>touch&&e.closest(".bx-team,.ld-sec,.cx-sec");
+  if(touch)all.forEach(e=>{if(!e.classList.contains("in")&&BX_FADE.has(bxKey(e))&&card(e)){e.classList.add("in");bxFadeSet(e,BX_FADE.get(bxKey(e)));BX_RUN.add(e)}});
   const pos=all.map(e=>{const b=(e.offsetParent||document.body).getBoundingClientRect();return [b.top+e.offsetTop,b.left+e.offsetLeft]});
   let n=0;
   all.forEach((e,i)=>{
     const [top,left]=pos[i],on=e.classList.contains("in");
-    if(!on&&top<vh*(e.closest(".bx-hero")?1.2:card(e)?1:W<860||e.closest(".ny-rt-in")?.9:.8)){
+    if(!on&&card(e)){
+      if(top<line){const p=instant===true?1:-Math.max(0,left/W)*.2;BX_FADE.set(bxKey(e),p);e.classList.add("in");bxFadeSet(e,p);BX_RUN.add(e)}
+    }else if(!on&&top<vh*(e.closest(".bx-hero")?1.2:W<860||e.closest(".ny-rt-in")?.9:.8)){
       const hero=e.closest(".bx-hero");
-      e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*(card(e)?.16:.55)).toFixed(2)+"s");
+      e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*.55).toFixed(2)+"s");
       e.classList.toggle("now",Boolean(instant)||BX_FRESH.has(e));e.classList.add("in");
     }else if(on&&top>vh+30&&!card(e))e.classList.remove("in","now");
   });
+  if(BX_RUN.size&&!BX_RAF){BX_TK=0;BX_RAF=requestAnimationFrame(bxFadeStep)}
+}
+/* Fondu des cartes au doigt. L'avancement (0 à 1, négatif = attente) est gardé par carte : si la page se redessine, la carte reprend où elle en était.
+   Il avance d'au plus 34 ms par image, donc un ralentissement du téléphone ne le fait jamais sauter. */
+const BX_FADE=new Map(),BX_RUN=new Set();let BX_RAF=0,BX_TK=0;
+function bxTouch(){return matchMedia("(hover:none),(max-width:859px)").matches&&!reduceMotionGlobe()}
+function bxKey(e){return e.getAttribute("onclick")||e.id||e.tagName+(e.parentElement?[...e.parentElement.children].indexOf(e):"")+(e.closest("section")||{}).id}
+function bxFadeSet(e,p){
+  const q=Math.max(0,Math.min(1,p)),k=q*q*(3-2*q);
+  e.style.opacity=k.toFixed(3);e.style.transform=q<1?`scale(${(.96+.04*k).toFixed(4)})`:"none";e.style.willChange=q<1?"opacity,transform":"";
+}
+function bxFadeStep(now){
+  const d=BX_TK?Math.min(34,now-BX_TK):16;BX_TK=now;BX_RAF=0;
+  BX_RUN.forEach(e=>{
+    if(!e.isConnected){BX_RUN.delete(e);return}
+    const k=bxKey(e),p=Math.min(1,(BX_FADE.get(k)??1)+d/700);BX_FADE.set(k,p);bxFadeSet(e,p);if(p>=1)BX_RUN.delete(e);
+  });
+  if(BX_RUN.size)BX_RAF=requestAnimationFrame(bxFadeStep);
 }
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ou sur le pied de page */
