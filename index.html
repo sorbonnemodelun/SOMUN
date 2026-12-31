@@ -2518,9 +2518,8 @@ body:has(.ny),body:has(.cfx.last){background:var(--marine)}
 /* Téléphone et tablette : même naissance depuis le fond, mais sans flou animé, ni masque sur le bloc, ni flou derrière le « + ».
    Safari redessinait tout à chaque image : cartes saccadées, encore floues au milieu de l'écran. Le fondu du bas est peint dans le fond. */
 @media(hover:none) and (prefers-reduced-motion:no-preference),(max-width:859px) and (prefers-reduced-motion:no-preference){
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em{filter:none;transform:scale(.96);transition:opacity .6s cubic-bezier(.33,0,.2,1) var(--ed,0s),transform .8s cubic-bezier(.16,1,.3,1) var(--ed,0s)}
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em.in{transform:none}
-  .bx :is(.bx-team,.ld-sec,.cx-sec) .em.now{transition:none}
+  /* Opacité et taille écrites image par image par bxFadeStep : sur iPhone, les transitions CSS démarraient puis sautaient à la fin */
+  .bx>:not(.bx-hero) .em,.bx>:not(.bx-hero) .em.in{filter:none;transition:none}
 }
 @media(hover:none),(max-width:859px){
   .bx .bx-team{-webkit-mask-image:none;mask-image:none;background:linear-gradient(180deg,var(--marine) calc(100% - var(--mb)),rgba(2,2,89,0))}
@@ -2776,7 +2775,7 @@ fr:{cd_now:"En cours",cd_tomorrow:"Demain",cd_title:"Compte à rebours",edit_mod
  ag_join_t:"Adhère pour l'Année 2026-2027 {s}",ag_join_txt:"Ton adhésion t'ouvre les événements réservés aux adhérents.",ag_visit_txt:"Crée ton compte pour t'inscrire aux trainings, conférences, voyages et soirées.",
  ag_next_mine:"Ton prochain rendez-vous",ag_next:"Prochain rendez-vous",ag_held:"Ta place est réservée",ag_held_pend:"Ta place t'attend",ag_sg:"Study guide",ag_ics:"Ajouter à mon calendrier",ag_ics_all:"Tout ajouter au calendrier",ag_ics_none:"Aucune inscription à venir.",
  ag_ribbon_t:"Le programme en un coup d'œil",ag_ribbon_s:"Une ligne par type d'activité, un trait par événement.",ag_ribbon_me:"Les traits cerclés d'or sont tes inscriptions.",ag_today:"aujourd'hui, {d}",h2_prog:"Cette année à SOMUN",h2_disc:"Découvrir",h2_agenda:"L'agenda",ag_odj:"À l'ordre du jour",ag_news_all:"Toutes les actualités",ag_aside:"Calendrier et actualités",
- ag_sub:"Tous les événements de l'année 2026-2027 {s}.",ag_search:"Un événement, un lieu…",ag_view:"Affichage",ag_filter:"Filtrer les événements",ag_month:"Mois",ag_list:"Liste",ag_months:"Mois de l'année",ag_trips:"Voyages et conférences",ag_past_t:"Événements passés",
+ ag_sub:"Tous les événements de l'année {s}.",ag_search:"Un événement, un lieu…",ag_view:"Affichage",ag_filter:"Filtrer les événements",ag_month:"Mois",ag_list:"Liste",ag_months:"Mois de l'année",ag_trips:"Voyages et conférences",ag_past_t:"Événements passés",
  ag_msum:"{c} ce mois-ci",ag_mmine_1:", dont 1 à ton nom",ag_mmine_n:", dont {n} à ton nom",ag_mnone:"Rien de prévu ce mois-ci.",ag_this_month:"Aujourd'hui",ag_more_n:"+ {n} autres",agm_more_1:"autre",agm_more_n:"autres",ag_dsum:"{c} ce jour-là",ag_dnone:"Rien de prévu ce jour-là.",ag_full_sheet:"Voir la fiche complète",
  ag_map:"Voir le plan",ag_odj_ev:"Ordre du jour",ag_docs:"Documents de séance",ag_sg_go:"Ouvrir le document",ag_sg_locked:"Il s'ouvre dès que ta place est confirmée.",ag_sg_none:"Pas encore de study guide pour cet événement.",
  ag_reg_t:"Inscription",ag_s1_t:"Tu réserves ta place",ag_s1_d:"Elle est gardée 2 jours, le temps de payer.",ag_s1_done:"Place réservée",ag_s1_dd:"Elle est gardée 2 jours après ta réservation.",ag_s2_t:"Tu règles {p} € sur HelloAsso",ag_s2_d:"Avec la même adresse e-mail que ton compte SOMUN.",ag_s2_dd:"Avec {m}, l'adresse de ton compte, pour que le paiement soit reconnu.",ag_s3_t:"Ta place est confirmée",ag_s3_d:"Automatiquement, dès que le paiement est reçu.",
@@ -3054,7 +3053,9 @@ const isoDay=d=>String(d??"").slice(0,10);
 const dd=d=>new Date(isoDay(d)+"T12:00:00");
 const loc=()=>lang==="fr"?"fr-FR":"en-GB";
 const mon=d=>isNaN(dd(d))?"":dd(d).toLocaleDateString(loc(),{month:"short"});
-const long=d=>isNaN(dd(d))?isoDay(d):dd(d).toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+/* En français, le 1 du mois s'écrit « 1er » */
+const frPremier=x=>lang==="fr"?x.replace(/^(\D*)1 (?=\p{L})/u,"$11er "):x;
+const long=d=>isNaN(dd(d))?isoDay(d):frPremier(dd(d).toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
 const daysTo=d=>{const t0=new Date(todayStr()+"T12:00:00");return Math.round((dd(d)-t0)/864e5)};
 
 const cfg=k=>{
@@ -3523,8 +3524,9 @@ function render(keep,instantThumb){
   if(keep&&!MAP_FLY&&LAST_VIEW.route===route&&CLICK_T<BX_T0&&performance.now()-BX_T0<BX_IN&&bxRoute()&&appEl.querySelector(":scope>.view:not(.view-ghost) .bx")){
     BX_LATE=setTimeout(()=>render(true),BX_IN+20-(performance.now()-BX_T0));return;
   }
-  const same=keep&&route==="bureau"&&LAST_VIEW.route===route&&bxMorph(appEl,LAST_VIEW.html,viewHtml);
-  LAST_VIEW={route,html:viewHtml};
+  const vkey=route+"|"+(evSel??"");
+  const same=keep&&!MAP_FLY&&MORPH_ROUTES.has(route)&&LAST_VIEW.key===vkey&&bxMorph(appEl,LAST_VIEW.html,viewHtml);
+  LAST_VIEW={route,key:vkey,html:viewHtml};
   if(!same){
   const pics=keep?imgPark(appEl):null;
   const kept=keep?keepCollect(appEl):null;
@@ -3537,7 +3539,7 @@ function render(keep,instantThumb){
   requestAnimationFrame(()=>moveNavThumb(Boolean(keep||instantThumb)));
   if(!keep)window.scrollTo({top:0,left:0,behavior:"instant"});
   imgFadeIn(appEl);
-  observe(keep);if(!keep)stagger();animateStats();agAfterRender();
+  observe(keep,same);if(!keep)stagger();if(!same)animateStats();agAfterRender();
   if(typeof pbgSync==="function")pbgSync();
   if(typeof homeAfter==="function")homeAfter();
   if(typeof auSync==="function")auSync();
@@ -3566,25 +3568,29 @@ function homeVideoHtml(){
   const play=homeVideoOk();
   return `<div class="vid-wrap" aria-hidden="true" style="background-image:url('${HOME_VIDEO.poster}')">${play?`<video class="vid-bg" src="${small?HOME_VIDEO.sd:HOME_VIDEO.hd}" poster="${HOME_VIDEO.poster}" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>`:""}</div><div class="vid-shade"></div>`;
 }
-/* Bureau : après la connexion, les données arrivent en plusieurs fois pendant qu'on fait défiler. Seuls les morceaux qui changent
+/* Pages publiques : après la connexion, les données arrivent en plusieurs fois pendant qu'on fait défiler. Seuls les morceaux qui changent
    sont remplacés : les cartes en train d'apparaître restent les mêmes et finissent leur fondu (redessinées, elles surgissaient d'un coup).
    On compare l'ancien et le nouveau code de la page, jamais la page vivante, qui porte en plus les classes d'animation. */
+const MORPH_ROUTES=new Set(["accueil","activites","event","conferences","bureau","partenaires","histoire","new-york"]);
 let BX_FRESH=new WeakSet(),BX_MORPH=false;
 function bxMorph(root,was,now){
   const live=root.querySelector(":scope>.view:not(.view-ghost)");
-  if(!was||!live||!live.querySelector(".bx"))return false;
+  if(!was||!live)return false;
   const parse=h=>{const d=document.createElement("div");d.innerHTML=h;return d},kids=e=>[...e.childNodes];
   const alike=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&(a.nodeType!==1||a.getAttribute("onclick")===b.getAttribute("onclick")&&a.id===b.id&&a.classList[0]===b.classList[0]);
-  const fresh=n=>{if(n.nodeType===1)[n,...n.querySelectorAll(".em")].forEach(e=>BX_FRESH.add(e));return n};
+  const fresh=n=>{if(n.nodeType===1){[n,...n.querySelectorAll(".em")].forEach(e=>BX_FRESH.add(e));[n,...n.querySelectorAll(".reveal")].forEach(e=>{if(e.classList.contains("reveal"))e.classList.add("show")})}return n};
   const walk=(a,b,l)=>{
     if(a.isEqualNode(b))return;
     if(a.nodeType!==1){l.nodeValue=b.nodeValue;return}
     if(a.nodeName==="IMG"||l.nodeName!==b.nodeName){l.replaceWith(fresh(b));return}
     new Set([...a.getAttributeNames(),...b.getAttributeNames()]).forEach(k=>{
       const v=b.getAttribute(k);if(a.getAttribute(k)===v)return;
-      if(k==="class"){l.classList.remove(...a.classList);l.classList.add(...b.classList)}
+      if(k==="class"){l.classList.remove(...a.classList);l.classList.add(...[...b.classList].filter(c=>c!=="seen"))}
       else if(v===null)l.removeAttribute(k);else l.setAttribute(k,v);
     });
+    inner(a,b,l);
+  };
+  const inner=(a,b,l)=>{
     const A=kids(a),B=kids(b),L=kids(l);
     if(A.length!==L.length){l.replaceChildren(...B.map(fresh));return}
     let i=0,j=0;
@@ -3597,11 +3603,16 @@ function bxMorph(root,was,now){
     for(let k=1;k<=j;k++)walk(A[A.length-k],B[B.length-k],L[L.length-k]);
   };
   const a=parse(was),b=parse(now);
-  if(a.childNodes.length!==live.childNodes.length)return false;
-  /* L'enveloppe « .view » n'est pas dans le code de la page : on part de ses enfants */
-  if(a.childNodes.length!==b.childNodes.length)return false;
-  const A=kids(a),B=kids(b),L=kids(live);if(!A.every((n,i)=>alike(n,B[i])))return false;
-  A.forEach((n,i)=>walk(n,B[i],L[i]));
+  /* L'enveloppe « .view » n'est pas dans le code de la page : on part de ses enfants. Rien en commun : redessin complet */
+  const A=kids(a),B=kids(b);if(A.length!==live.childNodes.length||!A.some(n=>n.nodeType===1&&B.some(m=>alike(n,m))))return false;
+  inner(a,b,live);
+  /* Les champs repartent de leur valeur d'origine, comme lorsque la page était redessinée en entier */
+  live.querySelectorAll("input,textarea,select").forEach(e=>{
+    if(e.tagName==="SELECT"){const d=[...e.options].findIndex(o=>o.defaultSelected);e.selectedIndex=d<0&&!e.multiple?0:d}
+    else if(e.type==="checkbox"||e.type==="radio")e.checked=e.defaultChecked;
+    else if(e.type==="file")e.value="";
+    else e.value=e.defaultValue;
+  });
   return BX_MORPH=true;
 }
 /* Photos : celles qui ne sont pas encore chargées apparaissent en fondu au lieu de surgir d'un coup */
@@ -3660,7 +3671,8 @@ function keepRestore(root,kept){
   const n={};
   root.querySelectorAll(":scope>.view details").forEach(d=>{const k=d.className;n[k]=n[k]||0;const o=kept.det.get(k+"#"+n[k]++);if(o!==undefined)d.open=o});
 }
-function observe(keep){
+function observe(keep,same){
+  if(same&&"IntersectionObserver" in window&&!LEARN.includes(route))return; /* mêmes éléments : l'observateur en place continue */
   /* Pages « Se former » : la page glisse déjà en entier, ses cartes ne réapparaissent pas une seconde fois */
   if(keep||LEARN.includes(route)||!("IntersectionObserver" in window)){document.querySelectorAll(".reveal").forEach(e=>e.classList.add("show"));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target)}}),{threshold:.08});
@@ -3943,7 +3955,7 @@ const agPast=e=>agEnd(e)<todayStr();
 const agCapOf=e=>Math.max(0,Number(e.places)||0);
 const agLeft=e=>Math.max(0,agCapOf(e)-(D.taken[e.id]||0));
 const agPaid=e=>Number(e.prix)>0;
-const agF=(d,o)=>dd(d).toLocaleDateString(loc(),o);
+const agF=(d,o)=>frPremier(dd(d).toLocaleDateString(loc(),o));
 const agSeason=()=>currentSeason().replace("-","–");
 const agSeasonOf=iso=>{const [y,m]=String(iso).split("-").map(Number);const a=m>=8?y:y-1;return `${a}–${a+1}`};
 const agCmp=(a,b)=>isoDay(a.date).localeCompare(isoDay(b.date))||hhmm(a.heure).localeCompare(hhmm(b.heure));
@@ -4154,7 +4166,9 @@ Object.assign(AGI,{
 
 /* --- Chiffres clés --- */
 const HS_DEF=()=>[{v:"200",l:t("hs_l1")},{v:"7",l:t("hs_l2")},{v:"1 à 2",l:t("hs_l3")}];
-const hsList=()=>jsonCfg("accueil_chiffres",null)||HS_DEF();
+/* Chiffres enregistrés pendant que le site était en anglais : on reconnaît le libellé d'origine et on l'affiche dans la langue choisie */
+const HS_EN=[[/^members$/i,"hs_l1"],[/^international conferences in 2026.2027$/i,"hs_l2"],[/^trainings a week$/i,"hs_l3"]];
+const hsList=()=>{const L=jsonCfg("accueil_chiffres",null);if(!Array.isArray(L))return HS_DEF();return L.map(x=>{const k=x&&HS_EN.find(e=>e[0].test(String(x.l||"").trim()));return k?{...x,l:t(k[1])}:x})};
 const hsNum=v=>{const m=String(v).match(/^(\D*)(\d+)(.*)$/);return m?m:null};
 function hsHTML(cls=""){
   const L=hsList().filter(x=>x&&String(x.v||"").trim());if(!L.length&&!isStaff())return "";
@@ -4167,7 +4181,7 @@ function hsCount(root){
   const els=(root||document).querySelectorAll(".hs-v[data-n]:not([data-done])");
   if(!els.length)return;
   const run=el=>{
-    el.dataset.done=1;const n=Number(el.dataset.n),pre=el.dataset.pre||"",suf=el.dataset.suf||"";
+    if(el.dataset.done)return;el.dataset.done=1;const n=Number(el.dataset.n),pre=el.dataset.pre||"",suf=el.dataset.suf||"";
     if(reduceMotionGlobe()||n<2)return;
     const t0=performance.now(),dur=1300;
     const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(n*e)+suf;if(k<1)requestAnimationFrame(step)};
@@ -9846,7 +9860,7 @@ function vHistoire(){
 let PX_T=0;
 function pxAfter(){
   clearInterval(PX_T);PX_T=0;bxSync();
-  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";const morph=BX_MORPH;BX_MORPH=false;if(bx){if(again){if(!morph)bx.classList.add("landed")}else BX_T0=performance.now();if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(!morph);else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
+  {const bx=bxRoute()&&document.querySelector("#app>.view:not(.view-ghost) .bx"),key=route+(evSel??""),again=BX_ON===key;BX_ON=bx?key:"";const morph=BX_MORPH;BX_MORPH=false;if(bx){if(again){if(!morph)bx.classList.add("landed")}else{BX_T0=performance.now();BX_FADE.clear();BX_RUN.clear()}if(route==="bureau")sigPreload();bx.querySelectorAll(".em img").forEach(im=>{im.loading="eager";if(im.decode)im.decode().catch(()=>{})});fxScroll();if(again)bxEmerge(morph?false:"redessin");else requestAnimationFrame(()=>requestAnimationFrame(()=>bxEmerge()))}}
   if(route!=="partenaires"&&route!=="histoire")return;
   hsCount();fxScroll();
   const imgs=[...document.querySelectorAll("#app>.view:not(.view-ghost) .px-hero-bg img,#app>.view:not(.view-ghost) .hx-hero-bg img")];
@@ -9864,18 +9878,39 @@ const BX_IN=2700; /* durée de l'apparition d'une page */
 function bxEmerge(instant){
   if(!bxRoute())return;
   const vh=innerHeight,W=innerWidth||1,all=[...document.querySelectorAll("#app>.view:not(.view-ghost) .bx .em")];
-  /* Au doigt, on défile vite : une carte part dès qu'elle touche l'écran, et une fois là elle y reste (pas de seconde apparition en remontant) */
-  const touch=matchMedia("(hover:none),(max-width:859px)").matches,card=e=>touch&&e.closest(".bx-team,.ld-sec,.cx-sec");
+  /* Au doigt : une carte part dès qu'elle dépasse la barre du bas (cachée derrière, son apparition passait inaperçue), et une fois là elle y reste */
+  const touch=bxTouch(),bar=touch&&document.getElementById("tabbar"),bt=bar&&bar.offsetHeight?bar.getBoundingClientRect().top:0,line=bt>vh*.5?Math.min(vh,bt)-12:vh*.94,card=e=>touch&&!e.closest(".bx-hero");
+  if(touch)all.forEach(e=>{if(!e.classList.contains("in")&&BX_FADE.has(bxKey(e))&&card(e)){e.classList.add("in");bxFadeSet(e,BX_FADE.get(bxKey(e)));BX_RUN.add(e)}});
   const pos=all.map(e=>{const b=(e.offsetParent||document.body).getBoundingClientRect();return [b.top+e.offsetTop,b.left+e.offsetLeft]});
   let n=0;
   all.forEach((e,i)=>{
     const [top,left]=pos[i],on=e.classList.contains("in");
-    if(!on&&top<vh*(e.closest(".bx-hero")?1.2:card(e)?1:W<860||e.closest(".ny-rt-in")?.9:.8)){
+    if(!on&&card(e)){
+      if(top<line){const p=instant===true?1:-Math.max(0,left/W)*.2;BX_FADE.set(bxKey(e),p);e.classList.add("in");bxFadeSet(e,p);BX_RUN.add(e)}
+    }else if(!on&&top<vh*(e.closest(".bx-hero")?1.2:W<860||e.closest(".ny-rt-in")?.9:.8)){
       const hero=e.closest(".bx-hero");
-      e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*(card(e)?.16:.55)).toFixed(2)+"s");
+      e.style.setProperty("--ed",(hero?.35+.16*n++:Math.max(0,left/W)*.55).toFixed(2)+"s");
       e.classList.toggle("now",Boolean(instant)||BX_FRESH.has(e));e.classList.add("in");
     }else if(on&&top>vh+30&&!card(e))e.classList.remove("in","now");
   });
+  if(BX_RUN.size&&!BX_RAF){BX_TK=0;BX_RAF=requestAnimationFrame(bxFadeStep)}
+}
+/* Fondu des cartes au doigt. L'avancement (0 à 1, négatif = attente) est gardé par carte : si la page se redessine, la carte reprend où elle en était.
+   Il avance d'au plus 34 ms par image, donc un ralentissement du téléphone ne le fait jamais sauter. */
+const BX_FADE=new Map(),BX_RUN=new Set();let BX_RAF=0,BX_TK=0;
+function bxTouch(){return matchMedia("(hover:none),(max-width:859px)").matches&&!reduceMotionGlobe()}
+function bxKey(e){return e.getAttribute("onclick")||e.id||e.tagName+(e.parentElement?[...e.parentElement.children].indexOf(e):"")+(e.closest("section")||{}).id}
+function bxFadeSet(e,p){
+  const q=Math.max(0,Math.min(1,p)),k=q*q*(3-2*q);
+  e.style.opacity=k.toFixed(3);e.style.transform=q<1?`scale(${(.96+.04*k).toFixed(4)})`:"none";e.style.willChange=q<1?"opacity,transform":"";
+}
+function bxFadeStep(now){
+  const d=BX_TK?Math.min(34,now-BX_TK):16;BX_TK=now;BX_RAF=0;
+  BX_RUN.forEach(e=>{
+    if(!e.isConnected){BX_RUN.delete(e);return}
+    const k=bxKey(e),p=Math.min(1,(BX_FADE.get(k)??1)+d/700);BX_FADE.set(k,p);bxFadeSet(e,p);if(p>=1)BX_RUN.delete(e);
+  });
+  if(BX_RUN.size)BX_RAF=requestAnimationFrame(bxFadeStep);
 }
 window.addEventListener("scroll",()=>bxEmerge(),{passive:true});window.addEventListener("resize",()=>bxEmerge(),{passive:true});
 /* Menu sur voile bleu nuit tant qu'on est sur les blocs sombres du Bureau ou sur le pied de page */
